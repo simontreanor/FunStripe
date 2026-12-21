@@ -4,7 +4,7 @@ open System.Text.Json.Serialization
 open FunStripe
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type DeletedRadarValueList =
     {
         /// Always true for a deleted object
@@ -42,6 +42,35 @@ type DeletedRadarValueListItem with
 module DeletedRadarValueListItem =
     ///String representing the object's type. Objects of the same type share the same value.
     let object = "radar.value_list_item"
+
+[<Struct>]
+type InsightsResourcesPaymentEvaluationNameVerificationOutcome =
+    | Fail
+    | NotProvided
+    | PartialMatch
+    | Pass
+    | Unavailable
+
+type InsightsResourcesPaymentEvaluationNameVerification =
+    {
+        /// The name verification result.
+        Outcome: InsightsResourcesPaymentEvaluationNameVerificationOutcome
+    }
+
+type InsightsResourcesPaymentEvaluationNameVerification with
+    static member New(outcome: InsightsResourcesPaymentEvaluationNameVerificationOutcome) =
+        {
+            Outcome = outcome
+        }
+
+type InsightsResourcesPaymentEvaluationAdditionalDetails =
+    { NameVerification: InsightsResourcesPaymentEvaluationNameVerification option }
+
+type InsightsResourcesPaymentEvaluationAdditionalDetails with
+    static member New(?nameVerification: InsightsResourcesPaymentEvaluationNameVerification) =
+        {
+            NameVerification = nameVerification
+        }
 
 /// Address data.
 type InsightsResourcesPaymentEvaluationAddress =
@@ -613,6 +642,10 @@ type InsightsResourcesPaymentEvaluationSignalV2 with
 /// Collection of signals for this payment evaluation.
 type InsightsResourcesPaymentEvaluationSignals =
     {
+        /// The likelihood that a bot, agent, or automated process is responsible for this `PaymentEvaluation`.
+        Bot: InsightsResourcesPaymentEvaluationSignalV2 option
+        /// The likelihood that this `PaymentEvaluation` is part of a card testing attack.
+        CardTesting: InsightsResourcesPaymentEvaluationSignalV2 option
         /// The likelihood that this `PaymentEvaluation` results in an early fraud warning.
         EarlyFraudWarning: InsightsResourcesPaymentEvaluationSignalV2 option
         /// The likelihood that this `PaymentEvaluation` results in a dispute with reason code `fraudulent`.
@@ -621,11 +654,13 @@ type InsightsResourcesPaymentEvaluationSignals =
     }
 
 type InsightsResourcesPaymentEvaluationSignals with
-    static member New(earlyFraudWarning: InsightsResourcesPaymentEvaluationSignalV2 option, fraudulentDispute: InsightsResourcesPaymentEvaluationSignalV2 option, fraudulentPayment: InsightsResourcesPaymentEvaluationSignalV2) =
+    static member New(earlyFraudWarning: InsightsResourcesPaymentEvaluationSignalV2 option, fraudulentDispute: InsightsResourcesPaymentEvaluationSignalV2 option, fraudulentPayment: InsightsResourcesPaymentEvaluationSignalV2, ?bot: InsightsResourcesPaymentEvaluationSignalV2 option, ?cardTesting: InsightsResourcesPaymentEvaluationSignalV2 option) =
         {
             EarlyFraudWarning = earlyFraudWarning
             FraudulentDispute = fraudulentDispute
             FraudulentPayment = fraudulentPayment
+            Bot = bot |> Option.flatten
+            CardTesting = cardTesting |> Option.flatten
         }
 
 /// An early fraud warning indicates that the card issuer has notified us that a
@@ -643,7 +678,7 @@ type RadarEarlyFraudWarning =
         FraudType: string
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// ID of the Payment Intent this early fraud warning is for, optionally expanded.
         PaymentIntent: StripeId<Markers.PaymentIntent> option
@@ -691,6 +726,7 @@ type RadarPaymentEvaluationRecommendedAction =
 /// Payment Evaluations represent the risk lifecycle of an externally processed payment. It includes the Radar risk score from Stripe, payment outcome taken by the merchant or processor, and any post transaction events, such as refunds or disputes. See the [Radar API guide](/radar/multiprocessor) for integration steps.
 type RadarPaymentEvaluation =
     {
+        AdditionalDetails: InsightsResourcesPaymentEvaluationAdditionalDetails option
         ClientDeviceMetadataDetails: InsightsResourcesPaymentEvaluationClientDeviceMetadata option
         /// Time at which the object was created. Measured in seconds since the Unix epoch.
         CreatedAt: DateTime
@@ -699,20 +735,20 @@ type RadarPaymentEvaluation =
         Events: InsightsResourcesPaymentEvaluationEvent list option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string> option
         /// Indicates the final outcome for the payment evaluation.
         Outcome: InsightsResourcesPaymentEvaluationOutcome option
         PaymentDetails: InsightsResourcesPaymentEvaluationPaymentDetails option
-        /// Recommended action based on the score of the `fraudulent_payment` signal. Possible values are `block`, `continue` and `request_three_d_secure`.
+        /// Recommended action for this payment based on its evaluated signals and rules.
         RecommendedAction: RadarPaymentEvaluationRecommendedAction
         Signals: InsightsResourcesPaymentEvaluationSignals
     }
 
 type RadarPaymentEvaluation with
-    static member New(createdAt: DateTime, id: string, livemode: bool, metadata: Map<string, string> option, recommendedAction: RadarPaymentEvaluationRecommendedAction, signals: InsightsResourcesPaymentEvaluationSignals, ?clientDeviceMetadataDetails: InsightsResourcesPaymentEvaluationClientDeviceMetadata, ?customerDetails: InsightsResourcesPaymentEvaluationCustomerDetails, ?events: InsightsResourcesPaymentEvaluationEvent list, ?outcome: InsightsResourcesPaymentEvaluationOutcome option, ?paymentDetails: InsightsResourcesPaymentEvaluationPaymentDetails) =
+    static member New(createdAt: DateTime, id: string, livemode: bool, metadata: Map<string, string> option, recommendedAction: RadarPaymentEvaluationRecommendedAction, signals: InsightsResourcesPaymentEvaluationSignals, ?additionalDetails: InsightsResourcesPaymentEvaluationAdditionalDetails, ?clientDeviceMetadataDetails: InsightsResourcesPaymentEvaluationClientDeviceMetadata, ?customerDetails: InsightsResourcesPaymentEvaluationCustomerDetails, ?events: InsightsResourcesPaymentEvaluationEvent list, ?outcome: InsightsResourcesPaymentEvaluationOutcome option, ?paymentDetails: InsightsResourcesPaymentEvaluationPaymentDetails) =
         {
             CreatedAt = createdAt
             Id = id
@@ -720,6 +756,7 @@ type RadarPaymentEvaluation with
             Metadata = metadata
             RecommendedAction = recommendedAction
             Signals = signals
+            AdditionalDetails = additionalDetails
             ClientDeviceMetadataDetails = clientDeviceMetadataDetails
             CustomerDetails = customerDetails
             Events = events
@@ -831,7 +868,7 @@ type RadarValueListItem =
         CreatedBy: string
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The value of the item.
         Value: string
@@ -893,7 +930,7 @@ type RadarValueList =
         ItemType: RadarValueListItemType
         /// List of items contained within this value list.
         ListItems: RadarValueListListItems
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string>

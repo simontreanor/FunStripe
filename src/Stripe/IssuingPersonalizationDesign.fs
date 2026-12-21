@@ -4,7 +4,7 @@ open System.Text.Json.Serialization
 open FunStripe
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type IssuingPersonalizationDesignCarrierText =
     {
         /// The footer body text of the carrier letter.
@@ -93,7 +93,7 @@ type IssuingPersonalizationDesign =
         Created: DateTime
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// A lookup key used to retrieve personalization designs dynamically from a static string. This may be up to 200 characters.
         LookupKey: string option

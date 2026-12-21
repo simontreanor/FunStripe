@@ -3,10 +3,10 @@ namespace Stripe.Identity
 open System.Text.Json.Serialization
 open FunStripe
 open System
-open Stripe.FundingInstructions
+open Stripe.PaymentMethod
 
 /// Point in Time
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type GelatoDataDocumentReportDateOfBirth =
     {
         /// Numerical day between 1 and 31.
@@ -692,7 +692,7 @@ type IdentityVerificationReport =
         /// Unique identifier for the object.
         Id: string
         IdNumber: GelatoIdNumberReport option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         Options: GelatoVerificationReportOptions option
         Phone: GelatoPhoneReport option
@@ -781,7 +781,7 @@ type IdentityVerificationSession =
         LastError: GelatoSessionLastError option
         /// ID of the most recent VerificationReport. [Learn more about accessing detailed verification results.](https://docs.stripe.com/identity/verification-sessions#results)
         LastVerificationReport: StripeId<Markers.IdentityVerificationReport> option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string>

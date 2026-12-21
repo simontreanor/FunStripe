@@ -5,7 +5,7 @@ open FunStripe
 open System
 open Stripe.PaymentMethod
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type PromotionCodeCustomer'AnyOf =
     | String of string
     | Customer of Customer
@@ -68,7 +68,7 @@ type PromotionCode =
     {
         /// Whether the promotion code is currently active. A promotion code is only active if the coupon is also valid.
         Active: bool
-        /// The customer-facing code. Regardless of case, this code must be unique across all active promotion codes for each customer. Valid characters are lower case letters (a-z), upper case letters (A-Z), digits (0-9), and dashes (-).
+        /// The customer-facing code. Regardless of case, this code must be unique across all active promotion codes for each customer. Valid characters are lower case letters (a-z), upper case letters (A-Z), digits (0-9), dashes (-), and underscores (_).
         Code: string
         /// Time at which the object was created. Measured in seconds since the Unix epoch.
         Created: DateTime
@@ -80,7 +80,7 @@ type PromotionCode =
         ExpiresAt: DateTime option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Maximum number of times this promotion code can be redeemed.
         MaxRedemptions: int option

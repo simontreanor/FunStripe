@@ -5,7 +5,7 @@ open System.Text.Json.Serialization
 open Stripe.PaymentMethod
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module Invoices =
 
     type ListOptions =
@@ -36,7 +36,7 @@ module Invoices =
             /// A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list.
             [<Config.Query>]
             StartingAfter: string option
-            /// The status of the invoice, one of `draft`, `open`, `paid`, `uncollectible`, or `void`. [Learn more](https://docs.stripe.com/billing/invoices/workflow#workflow-overview)
+            /// The status of the invoice, one of `draft`, `open`, `paid`, `uncollectible`, or `void`. [Learn more](https://docs.stripe.com/invoicing/overview#invoice-statuses)
             [<Config.Query>]
             Status: string option
             /// Only return invoices for the subscription specified by this subscription ID.
@@ -2340,7 +2340,7 @@ module Invoices =
         $"/v1/invoices/{options.Invoice}"
         |> RestApi.getAsync<Invoice> settings qs
 
-    ///<p>Draft invoices are fully editable. Once an invoice is <a href="/docs/billing/invoices/workflow#finalized">finalized</a>,
+    ///<p>Draft invoices are fully editable. Once an invoice is <a href="/docs/invoicing/integration/workflow-transitions#finalized">finalized</a>,
     ///you can no longer change most of its details, including monetary values and <code>collection_method</code>. For most invoices,
     ///this also includes <code>description</code>.</p>
     ///<p>If you would like to stop the Stripe Billing engine from automatically finalizing, reattempting payments on,
@@ -2755,7 +2755,7 @@ module InvoicesCreatePreview =
             /// The ID of the [Product](https://docs.stripe.com/api/products) that this [Price](https://docs.stripe.com/api/prices) will belong to.
             [<Config.Form>]
             Product: string option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: CreatePreview'InvoiceItemsPriceDataTaxBehavior option
             /// A positive integer in cents (or local equivalent) (or 0 for a free price) representing how much to charge.
@@ -2819,7 +2819,7 @@ module InvoicesCreatePreview =
             /// Non-negative decimal with at most 12 decimal places. The quantity of units for the invoice item.
             [<Config.Form>]
             QuantityDecimal: string option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: CreatePreview'InvoiceItemsTaxBehavior option
             /// A [tax code](https://docs.stripe.com/tax/tax-categories) ID.
@@ -3264,7 +3264,7 @@ module InvoicesCreatePreview =
             /// The ID of the [Product](https://docs.stripe.com/api/products) that this [Price](https://docs.stripe.com/api/prices) will belong to.
             [<Config.Form>]
             Product: string option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: CreatePreview'ScheduleDetailsPhasesAddInvoiceItemsPriceDataTaxBehavior option
             /// A positive integer in cents (or local equivalent) (or 0 for a free price) representing how much to charge or a negative integer representing the amount to credit to the customer.
@@ -3461,7 +3461,7 @@ module InvoicesCreatePreview =
             /// The account tax IDs associated with this phase of the subscription schedule. Will be set on invoices generated by this phase of the subscription schedule.
             [<Config.Form>]
             AccountTaxIds: Choice<string list,string> option
-            /// Number of days within which a customer must pay invoices generated by this subscription schedule. This value will be `null` for subscription schedules where `billing=charge_automatically`.
+            /// Number of days within which a customer must pay invoices generated by this subscription schedule. This value will be `null` for subscription schedules where `collection_method=charge_automatically`.
             [<Config.Form>]
             DaysUntilDue: int option
             /// The connected account that issues the invoice. The invoice is presented with the branding and support information of the specified account.
@@ -3550,7 +3550,7 @@ module InvoicesCreatePreview =
             /// The recurring components of a price such as `interval` and `interval_count`.
             [<Config.Form>]
             Recurring: CreatePreview'ScheduleDetailsPhasesItemsPriceDataRecurring option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: CreatePreview'ScheduleDetailsPhasesItemsPriceDataTaxBehavior option
             /// A positive integer in cents (or local equivalent) (or 0 for a free price) representing how much to charge.
@@ -3645,7 +3645,7 @@ module InvoicesCreatePreview =
             /// A list of prices and quantities that will generate invoice items appended to the next invoice for this phase. You may pass up to 20 items.
             [<Config.Form>]
             AddInvoiceItems: CreatePreview'ScheduleDetailsPhasesAddInvoiceItems list option
-            /// A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. The request must be made by a platform account on a connected account in order to set an application fee percentage. For more information, see the application fees [documentation](https://stripe.com/docs/connect/subscriptions#collecting-fees-on-subscriptions).
+            /// A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. The request must be made by a platform account on a connected account in order to set an application fee percentage. For more information, see the application fees [documentation](https://docs.stripe.com/connect/subscriptions#collect-fees).
             [<Config.Form>]
             ApplicationFeePercent: decimal option
             /// Automatic tax settings for this phase.
@@ -3666,7 +3666,7 @@ module InvoicesCreatePreview =
             /// ID of the default payment method for the subscription schedule. It must belong to the customer associated with the subscription schedule. If not set, invoices will use the default payment method in the customer's invoice settings.
             [<Config.Form>]
             DefaultPaymentMethod: string option
-            /// A list of [Tax Rate](https://docs.stripe.com/api/tax_rates) ids. These Tax Rates will set the Subscription's [`default_tax_rates`](https://docs.stripe.com/api/subscriptions/create#create_subscription-default_tax_rates), which means they will be the Invoice's [`default_tax_rates`](https://docs.stripe.com/api/invoices/create#create_invoice-default_tax_rates) for any Invoices issued by the Subscription during this Phase.
+            /// A list of [Tax Rate](https://docs.stripe.com/api/tax_rates) ids. These Tax Rates will set the Subscription's [`default_tax_rates`](https://docs.stripe.com/api/subscriptions/create#create_subscription-default_tax_rates), which means they will be the Invoice's [`default_tax_rates`](https://docs.stripe.com/api/invoices/create#create-default_tax_rates) for any Invoices issued by the Subscription during this Phase.
             [<Config.Form>]
             DefaultTaxRates: Choice<string list,string> option
             /// Subscription description, meant to be displayable to the customer. Use this field to optionally store an explanation of the subscription for rendering in Stripe surfaces and certain local payment methods UIs.
@@ -3778,7 +3778,7 @@ module InvoicesCreatePreview =
 
     type CreatePreview'SubscriptionDetailsBillingCycleAnchor =
         {
-            /// A timestamp to use as the subscription's billing cycle anchor. Only valid when `type` is `timestamp`.
+            /// A Unix timestamp to use as the subscription's billing cycle anchor in the preview. For a new subscription, the timestamp must be in the future. For an existing subscription, the timestamp must be within one price interval of the current time. If the existing subscription has multiple items, Stripe considers the smallest interval among the recurring prices in the preview. Only valid when `type` is `timestamp`.
             [<Config.Form>]
             Timestamp: DateTime option
             /// Determines how the subscription's billing cycle anchor behaves for the invoice preview.
@@ -4010,7 +4010,7 @@ module InvoicesCreatePreview =
             /// The recurring components of a price such as `interval` and `interval_count`.
             [<Config.Form>]
             Recurring: CreatePreview'SubscriptionDetailsItemsPriceDataRecurring option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: CreatePreview'SubscriptionDetailsItemsPriceDataTaxBehavior option
             /// A positive integer in cents (or local equivalent) (or 0 for a free price) representing how much to charge.
@@ -4405,7 +4405,7 @@ module InvoicesAddLines =
 
     type AddLines'LinesPriceDataProductDataTaxDetails =
         {
-            /// A tax location ID. Depending on the [tax code](/tax/tax-for-tickets/reference/tax-location-performance), this is required, optional, or not supported.
+            /// A tax location ID. Depending on the [tax code](/tax/tax-codes), this is required, optional, or not supported.
             [<Config.Form>]
             PerformanceLocation: string option
             /// A [tax code](https://docs.stripe.com/tax/tax-categories) ID.
@@ -4473,7 +4473,7 @@ module InvoicesAddLines =
             /// Data used to generate a new [Product](https://docs.stripe.com/api/products) object inline. One of `product` or `product_data` is required.
             [<Config.Form>]
             ProductData: AddLines'LinesPriceDataProductData option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: AddLines'LinesPriceDataTaxBehavior option
             /// A non-negative integer in cents (or local equivalent) representing how much to charge. One of `unit_amount` or `unit_amount_decimal` is required.
@@ -4669,7 +4669,7 @@ module InvoicesAddLines =
             /// Non-negative decimal with at most 12 decimal places. The quantity of units for the line item.
             [<Config.Form>]
             QuantityDecimal: string option
-            /// A list of up to 20 tax amounts for this line item. This can be useful if you calculate taxes on your own or use a third-party to calculate them. You cannot set tax amounts if any line item has [tax_rates](https://docs.stripe.com/api/invoices/line_item#invoice_line_item_object-tax_rates) or if the invoice has [default_tax_rates](https://docs.stripe.com/api/invoices/object#invoice_object-default_tax_rates) or uses [automatic tax](https://docs.stripe.com/tax/invoicing). Pass an empty string to remove previously defined tax amounts.
+            /// A list of up to 20 tax amounts for this line item. This can be useful if you calculate taxes on your own or use a third-party to calculate them. You cannot set tax amounts if any line item has [tax_rates](/api/invoice-line-item/bulk#bulk_add_lines-lines-tax_rates) or if the invoice has [default_tax_rates](https://docs.stripe.com/api/invoices/object#invoice_object-default_tax_rates) or uses [automatic tax](https://docs.stripe.com/tax/invoicing). Pass an empty string to remove previously defined tax amounts.
             [<Config.Form>]
             TaxAmounts: Choice<AddLines'LinesTaxAmounts list,string> option
             /// The tax rates which apply to the line item. When set, the `default_tax_rates` on the invoice do not apply to this line item. Pass an empty string to remove previously-defined tax rates.
@@ -4862,7 +4862,7 @@ module InvoicesLines =
 
     type Update'PriceDataProductDataTaxDetails =
         {
-            /// A tax location ID. Depending on the [tax code](/tax/tax-for-tickets/reference/tax-location-performance), this is required, optional, or not supported.
+            /// A tax location ID. Depending on the [tax code](/tax/tax-codes), this is required, optional, or not supported.
             [<Config.Form>]
             PerformanceLocation: string option
             /// A [tax code](https://docs.stripe.com/tax/tax-categories) ID.
@@ -4930,7 +4930,7 @@ module InvoicesLines =
             /// Data used to generate a new [Product](https://docs.stripe.com/api/products) object inline. One of `product` or `product_data` is required.
             [<Config.Form>]
             ProductData: Update'PriceDataProductData option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: Update'PriceDataTaxBehavior option
             /// A non-negative integer in cents (or local equivalent) representing how much to charge. One of `unit_amount` or `unit_amount_decimal` is required.
@@ -5114,7 +5114,7 @@ module InvoicesLines =
             /// Specifies which fields in the response should be expanded.
             [<Config.Form>]
             Expand: string list option
-            /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. For [type=subscription](/api/invoices/line_item) line items, the incoming metadata specified on the request is directly used to set this value, in contrast to [type=invoiceitem](/api/invoices/line_item) line items, where any existing metadata on the invoice line is merged with the incoming data.
+            /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. For line items whose [parent.type](/api/invoice-line-item/object#invoice_line_item_object-parent-type) is `subscription_item_details` and that weren't generated from an invoice item, the incoming metadata specified on the request is directly used to set this value, in contrast to line items generated from an invoice item (`parent.type` is `invoice_item_details`, or `parent.subscription_item_details.invoice_item` is set, as for prorations), where any existing metadata on the invoice line is merged with the incoming data.
             [<Config.Form>]
             Metadata: Map<string, string> option
             /// The period associated with this invoice item. When set to different values, the period will be rendered on the invoice. If you have [Stripe Revenue Recognition](https://docs.stripe.com/revenue-recognition) enabled, the period will be used to recognize and defer revenue. See the [Revenue Recognition documentation](https://docs.stripe.com/revenue-recognition/methodology/subscriptions-and-invoicing) for details.
@@ -5132,7 +5132,7 @@ module InvoicesLines =
             /// Non-negative decimal with at most 12 decimal places. The quantity of units for the line item.
             [<Config.Form>]
             QuantityDecimal: string option
-            /// A list of up to 20 tax amounts for this line item. This can be useful if you calculate taxes on your own or use a third-party to calculate them. You cannot set tax amounts if any line item has [tax_rates](https://docs.stripe.com/api/invoices/line_item#invoice_line_item_object-tax_rates) or if the invoice has [default_tax_rates](https://docs.stripe.com/api/invoices/object#invoice_object-default_tax_rates) or uses [automatic tax](https://docs.stripe.com/tax/invoicing). Pass an empty string to remove previously defined tax amounts.
+            /// A list of up to 20 tax amounts for this line item. This can be useful if you calculate taxes on your own or use a third-party to calculate them. You cannot set tax amounts if any line item has [tax_rates](/api/invoice-line-item/bulk#bulk_add_lines-lines-tax_rates) or if the invoice has [default_tax_rates](https://docs.stripe.com/api/invoices/object#invoice_object-default_tax_rates) or uses [automatic tax](https://docs.stripe.com/tax/invoicing). Pass an empty string to remove previously defined tax amounts.
             [<Config.Form>]
             TaxAmounts: Choice<Update'TaxAmounts list,string> option
             /// The tax rates which apply to the line item. When set, the `default_tax_rates` on the invoice do not apply to this line item. Pass an empty string to remove previously-defined tax rates.
@@ -5320,7 +5320,7 @@ module InvoicesSend =
             }
 
     ///<p>Stripe will automatically send invoices to customers according to your <a href="https://dashboard.stripe.com/account/billing/automatic">subscriptions settings</a>. However, if you’d like to manually send an invoice to your customer out of the normal schedule, you can do so. When sending invoices that have already been paid, there will be no reference to the payment in the email.</p>
-    ///<p>Requests made in test-mode result in no emails being sent, despite sending an <code>invoice.sent</code> event.</p>
+    ///<p>Requests made in a sandbox result in no emails being sent, despite sending an <code>invoice.sent</code> event.</p>
     let SendInvoice settings (options: SendInvoiceOptions) =
         $"/v1/invoices/{options.Invoice}/send"
         |> RestApi.postAsync<_, Invoice> settings (Map.empty) options
@@ -5367,7 +5367,7 @@ module InvoicesUpdateLines =
 
     type UpdateLines'LinesPriceDataProductDataTaxDetails =
         {
-            /// A tax location ID. Depending on the [tax code](/tax/tax-for-tickets/reference/tax-location-performance), this is required, optional, or not supported.
+            /// A tax location ID. Depending on the [tax code](/tax/tax-codes), this is required, optional, or not supported.
             [<Config.Form>]
             PerformanceLocation: string option
             /// A [tax code](https://docs.stripe.com/tax/tax-categories) ID.
@@ -5435,7 +5435,7 @@ module InvoicesUpdateLines =
             /// Data used to generate a new [Product](https://docs.stripe.com/api/products) object inline. One of `product` or `product_data` is required.
             [<Config.Form>]
             ProductData: UpdateLines'LinesPriceDataProductData option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: UpdateLines'LinesPriceDataTaxBehavior option
             /// A non-negative integer in cents (or local equivalent) representing how much to charge. One of `unit_amount` or `unit_amount_decimal` is required.
@@ -5613,7 +5613,7 @@ module InvoicesUpdateLines =
             /// ID of an existing line item on the invoice.
             [<Config.Form>]
             Id: string option
-            /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. For [type=subscription](https://docs.stripe.com/api/invoices/line_item#invoice_line_item_object-type) line items, the incoming metadata specified on the request is directly used to set this value, in contrast to [type=invoiceitem](api/invoices/line_item#invoice_line_item_object-type) line items, where any existing metadata on the invoice line is merged with the incoming data.
+            /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. For line items whose [parent.type](/api/invoice-line-item/object#invoice_line_item_object-parent-type) is `subscription_item_details` and that weren't generated from an invoice item, the incoming metadata specified on the request is directly used to set this value, in contrast to line items generated from an invoice item (`parent.type` is `invoice_item_details`, or `parent.subscription_item_details.invoice_item` is set, as for prorations), where any existing metadata on the invoice line is merged with the incoming data.
             [<Config.Form>]
             Metadata: Map<string, string> option
             /// The period associated with this invoice item. When set to different values, the period will be rendered on the invoice. If you have [Stripe Revenue Recognition](https://docs.stripe.com/revenue-recognition) enabled, the period will be used to recognize and defer revenue. See the [Revenue Recognition documentation](https://docs.stripe.com/revenue-recognition/methodology/subscriptions-and-invoicing) for details.
@@ -5631,7 +5631,7 @@ module InvoicesUpdateLines =
             /// Non-negative decimal with at most 12 decimal places. The quantity of units for the line item.
             [<Config.Form>]
             QuantityDecimal: string option
-            /// A list of up to 20 tax amounts for this line item. This can be useful if you calculate taxes on your own or use a third-party to calculate them. You cannot set tax amounts if any line item has [tax_rates](https://docs.stripe.com/api/invoices/line_item#invoice_line_item_object-tax_rates) or if the invoice has [default_tax_rates](https://docs.stripe.com/api/invoices/object#invoice_object-default_tax_rates) or uses [automatic tax](https://docs.stripe.com/tax/invoicing). Pass an empty string to remove previously defined tax amounts.
+            /// A list of up to 20 tax amounts for this line item. This can be useful if you calculate taxes on your own or use a third-party to calculate them. You cannot set tax amounts if any line item has [tax_rates](/api/invoice-line-item/bulk#bulk_add_lines-lines-tax_rates) or if the invoice has [default_tax_rates](https://docs.stripe.com/api/invoices/object#invoice_object-default_tax_rates) or uses [automatic tax](https://docs.stripe.com/tax/invoicing). Pass an empty string to remove previously defined tax amounts.
             [<Config.Form>]
             TaxAmounts: Choice<UpdateLines'LinesTaxAmounts list,string> option
             /// The tax rates which apply to the line item. When set, the `default_tax_rates` on the invoice do not apply to this line item. Pass an empty string to remove previously-defined tax rates.
@@ -5665,7 +5665,7 @@ module InvoicesUpdateLines =
             /// Specifies which fields in the response should be expanded.
             [<Config.Form>]
             Expand: string list option
-            /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. For [type=subscription](https://docs.stripe.com/api/invoices/line_item#invoice_line_item_object-type) line items, the incoming metadata specified on the request is directly used to set this value, in contrast to [type=invoiceitem](api/invoices/line_item#invoice_line_item_object-type) line items, where any existing metadata on the invoice line is merged with the incoming data.
+            /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`.
             [<Config.Form>]
             InvoiceMetadata: Choice<Map<string, string>,string> option
             /// The line items to update.

@@ -3,9 +3,9 @@ namespace Stripe.ProductCatalog
 open System.Text.Json.Serialization
 open FunStripe
 open System
-open Stripe.Price
+open Stripe.PaymentMethod
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type ProductCatalogImplEndpointsTrialOfferResourceRelativeDuration =
     {
         /// The number of iterations of the price's interval for this trial offer.
@@ -79,7 +79,7 @@ type ProductCatalogTrialOffer =
         EndBehavior: ProductCatalogImplEndpointsTrialOfferResourceTrialOfferEndBehavior
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// A brief description of the trial offer, hidden from customers.
         Nickname: string option

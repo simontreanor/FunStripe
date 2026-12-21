@@ -2,10 +2,10 @@ namespace StripeRequest.Prices
 
 open FunStripe
 open System.Text.Json.Serialization
-open Stripe.Price
+open Stripe.PaymentMethod
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module Prices =
 
     type ListOptions =
@@ -92,7 +92,7 @@ module Prices =
 
     type Create'ProductDataTaxDetails =
         {
-            /// A tax location ID. Depending on the [tax code](/tax/tax-for-tickets/reference/tax-location-performance), this is required, optional, or not supported.
+            /// A tax location ID. Depending on the [tax code](/tax/tax-codes), this is required, optional, or not supported.
             [<Config.Form>]
             PerformanceLocation: string option
             /// A [tax code](https://docs.stripe.com/tax/tax-categories) ID.
@@ -173,7 +173,7 @@ module Prices =
             /// Default number of trial days when subscribing a customer to this price using [`trial_from_plan=true`](https://docs.stripe.com/api#create_subscription-trial_from_plan).
             [<Config.Form>]
             TrialPeriodDays: int option
-            /// Configures how the quantity per period should be determined. Can be either `metered` or `licensed`. `licensed` automatically bills the `quantity` set when adding it to a subscription. `metered` aggregates the total usage based on usage records. Defaults to `licensed`.
+            /// Configures how the quantity per period should be determined. Can be either `metered` or `licensed`. `licensed` automatically bills the `quantity` set when adding it to a subscription. `metered` bills the total usage reported for the period, such as meter events sent to the [meter](https://docs.stripe.com/api/billing/meter) attached to the price. Defaults to `licensed`.
             [<Config.Form>]
             UsageType: Create'RecurringUsageType option
         }
@@ -287,7 +287,7 @@ module Prices =
             /// The recurring components of a price such as `interval` and `usage_type`.
             [<Config.Form>]
             Recurring: Create'Recurring option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: Create'TaxBehavior option
             /// Each element represents a pricing tier. This parameter requires `billing_scheme` to be set to `tiered`. See also the documentation for `billing_scheme`.
@@ -379,7 +379,7 @@ module Prices =
             /// A brief description of the price, hidden from customers.
             [<Config.Form>]
             Nickname: string option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: Update'TaxBehavior option
             /// If set to true, will atomically remove the lookup key from the existing price, and assign it to this price.
@@ -401,7 +401,7 @@ module Prices =
                 TransferLookupKey = transferLookupKey
             }
 
-    ///<p>Returns a list of your active prices, excluding <a href="/docs/products-prices/pricing-models#inline-pricing">inline prices</a>. For the list of inactive prices, set <code>active</code> to false.</p>
+    ///<p>Returns a list of your active prices, excluding <a href="/docs/products-prices/how-products-and-prices-work#inline-pricing">inline prices</a>. For the list of inactive prices, set <code>active</code> to false.</p>
     let List settings (options: ListOptions) =
         let qs = [("active", options.Active |> box); ("created", options.Created |> box); ("currency", options.Currency |> box); ("ending_before", options.EndingBefore |> box); ("expand", options.Expand |> box); ("limit", options.Limit |> box); ("lookup_keys", options.LookupKeys |> box); ("product", options.Product |> box); ("recurring", options.Recurring |> box); ("starting_after", options.StartingAfter |> box); ("type", options.Type |> box)] |> Map.ofList
         $"/v1/prices"

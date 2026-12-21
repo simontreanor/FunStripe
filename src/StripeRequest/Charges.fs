@@ -5,7 +5,7 @@ open System.Text.Json.Serialization
 open Stripe.PaymentMethod
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module Charges =
 
     type ListOptions =
@@ -344,6 +344,7 @@ module Charges =
 
     type UpdateOptions =
         {
+            /// Unique identifier for the object.
             [<Config.Path>]
             Charge: string
             /// The ID of an existing customer that will be associated with this request. This field may only be updated if there is no existing associated customer with this charge.

@@ -4,7 +4,7 @@ open System.Text.Json.Serialization
 open FunStripe
 open System
 
-[<Struct; System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<Struct; System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type ReserveHoldCreatedBy =
     | Application
     | Stripe
@@ -56,7 +56,7 @@ type ReservesReserveHoldsResourcesReleaseSchedule with
             ScheduledRelease = scheduledRelease
         }
 
-/// ReserveHolds are used to place a temporary ReserveHold on a merchant's funds.
+/// A ReserveHold holds a portion of an account's funds until it's released. Stripe or the account's platform can create a ReserveHold directly, and a ReservePlan creates ReserveHolds automatically from incoming Charges.
 type ReserveHold =
     {
         /// Amount reserved. A positive integer representing how much is reserved in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal).
@@ -75,7 +75,7 @@ type ReserveHold =
         Id: string
         /// Whether there are any funds available to release on this ReserveHold. Note that if the ReserveHold is in the process of being released, this could be false, even though the funds haven't been fully released yet.
         IsReleasable: bool option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string> option
@@ -202,6 +202,8 @@ type ReservesReservePlansResourcesRollingRelease with
 /// ReservePlans are used to automatically place holds on a merchant's funds until the plan expires. It takes a portion of each incoming Charge (including those resulting from a Transfer from a platform account).
 type ReservePlan =
     {
+        /// The amount, in the smallest unit of the plan's currency, at or above which the plan pauses collection. Stripe compares the threshold with the amount in the plan's destination balance in that currency. The plan stays `active` and resumes collection when the balance falls below the threshold. Omitted if no threshold is set. The plan may briefly collect above the threshold while the collection status update propagates.
+        CollectionThreshold: int option
         /// Time at which the object was created. Measured in seconds since the Unix epoch.
         Created: DateTime
         /// Indicates which party created this ReservePlan.
@@ -215,7 +217,7 @@ type ReservePlan =
         FixedRelease: ReservesReservePlansResourcesFixedRelease option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         ManualRelease: ReservesReservePlansResourcesManualRelease option
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
@@ -230,7 +232,7 @@ type ReservePlan =
     }
 
 type ReservePlan with
-    static member New(created: DateTime, createdBy: ReservePlanCreatedBy, currency: IsoTypes.IsoCurrencyCode option, destination: ReservePlanDestination, disabledAt: DateTime option, id: string, livemode: bool, percent: int, status: ReservePlanStatus, ``type``: ReservePlanType, ?fixedRelease: ReservesReservePlansResourcesFixedRelease, ?manualRelease: ReservesReservePlansResourcesManualRelease, ?metadata: Map<string, string>, ?rollingRelease: ReservesReservePlansResourcesRollingRelease) =
+    static member New(created: DateTime, createdBy: ReservePlanCreatedBy, currency: IsoTypes.IsoCurrencyCode option, destination: ReservePlanDestination, disabledAt: DateTime option, id: string, livemode: bool, percent: int, status: ReservePlanStatus, ``type``: ReservePlanType, ?collectionThreshold: int, ?fixedRelease: ReservesReservePlansResourcesFixedRelease, ?manualRelease: ReservesReservePlansResourcesManualRelease, ?metadata: Map<string, string>, ?rollingRelease: ReservesReservePlansResourcesRollingRelease) =
         {
             Created = created
             CreatedBy = createdBy
@@ -242,6 +244,7 @@ type ReservePlan with
             Percent = percent
             Status = status
             Type = ``type``
+            CollectionThreshold = collectionThreshold
             FixedRelease = fixedRelease
             ManualRelease = manualRelease
             Metadata = metadata
@@ -343,7 +346,7 @@ type ReserveRelease =
         Destination: ReserveReleaseDestination
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string> option

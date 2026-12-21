@@ -2,9 +2,6 @@ namespace StripeRequest.TestHelpers
 
 open FunStripe
 open System.Text.Json.Serialization
-open Stripe.ConfirmationToken
-open Stripe.FundingInstructions
-open Stripe.IssuingCard
 open Stripe.IssuingPersonalizationDesign
 open Stripe.PaymentMethod
 open Stripe.Terminal
@@ -12,7 +9,7 @@ open Stripe.TestHelpers
 open Stripe.Treasury
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module TestHelpersConfirmationTokens =
 
     type Create'PaymentMethodDataAcssDebit =
@@ -523,6 +520,7 @@ module TestHelpersConfirmationTokens =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Create'PaymentMethodDataUpiMandateOptionsAmountType =
@@ -592,16 +590,20 @@ module TestHelpersConfirmationTokens =
             /// Routing number of the bank account.
             [<Config.Form>]
             RoutingNumber: string option
+            /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+            [<Config.Form>]
+            Token: string option
         }
 
     type Create'PaymentMethodDataUsBankAccount with
-        static member New(?accountHolderType: Create'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Create'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string) =
+        static member New(?accountHolderType: Create'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Create'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string, ?token: string) =
             {
                 AccountHolderType = accountHolderType
                 AccountNumber = accountNumber
                 AccountType = accountType
                 FinancialConnectionsAccount = financialConnectionsAccount
                 RoutingNumber = routingNumber
+                Token = token
             }
 
     type Create'PaymentMethodData =
@@ -786,13 +788,16 @@ module TestHelpersConfirmationTokens =
             /// If this is an `wechat_pay` PaymentMethod, this hash contains details about the wechat_pay payment method.
             [<Config.Form>]
             WechatPay: string option
+            /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+            [<Config.Form>]
+            Wero: string option
             /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
             [<Config.Form>]
             Zip: string option
         }
 
     type Create'PaymentMethodData with
-        static member New(?acssDebit: Create'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Create'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Create'PaymentMethodDataAuBecsDebit, ?bacsDebit: Create'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Create'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Create'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Create'PaymentMethodDataEps, ?fpx: Create'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Create'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Create'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Create'PaymentMethodDataNaverPay, ?nzBankAccount: Create'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Create'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Create'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Create'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Create'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Create'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Create'PaymentMethodDataType, ?upi: Create'PaymentMethodDataUpi, ?usBankAccount: Create'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?zip: string) =
+        static member New(?acssDebit: Create'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Create'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Create'PaymentMethodDataAuBecsDebit, ?bacsDebit: Create'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Create'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Create'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Create'PaymentMethodDataEps, ?fpx: Create'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Create'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Create'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Create'PaymentMethodDataNaverPay, ?nzBankAccount: Create'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Create'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Create'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Create'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Create'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Create'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Create'PaymentMethodDataType, ?upi: Create'PaymentMethodDataUpi, ?usBankAccount: Create'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?wero: string, ?zip: string) =
             {
                 AcssDebit = acssDebit
                 Affirm = affirm
@@ -854,6 +859,7 @@ module TestHelpersConfirmationTokens =
                 Upi = upi
                 UsBankAccount = usBankAccount
                 WechatPay = wechatPay
+                Wero = wero
                 Zip = zip
             }
 
@@ -1022,7 +1028,7 @@ module TestHelpersConfirmationTokens =
                 Shipping = shipping
             }
 
-    ///<p>Creates a test mode Confirmation Token server side for your integration tests.</p>
+    ///<p>Creates a test Confirmation Token server side for your integration tests.</p>
     let Create settings (options: CreateOptions) =
         $"/v1/test_helpers/confirmation_tokens"
         |> RestApi.postAsync<_, ConfirmationToken> settings (Map.empty) options
@@ -1855,7 +1861,7 @@ module TestHelpersIssuingAuthorizations =
             /// Information about fuel that was purchased with this transaction.
             [<Config.Form>]
             Fuel: Create'Fuel option
-            /// If set `true`, you may provide [amount](https://docs.stripe.com/api/issuing/authorizations/approve#approve_issuing_authorization-amount) to control how much to hold for the authorization.
+            /// If set `true`, you may provide [amount](https://docs.stripe.com/api/issuing/authorizations/approve#approve_issuing_authorization-amount) to approve a lower amount than requested. You can't approve more than the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations#fuel-dispenser-authorizations).
             [<Config.Form>]
             IsAmountControllable: bool option
             /// The total amount to attempt to authorize. This amount is in the provided merchant currency, and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal).
@@ -1864,7 +1870,7 @@ module TestHelpersIssuingAuthorizations =
             /// The currency of the authorization. If not provided, defaults to the currency of the card. Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).
             [<Config.Form>]
             MerchantCurrency: IsoTypes.IsoCurrencyCode option
-            /// Details about the seller (grocery store, e-commerce website, etc.) where the card authorization happened.
+            /// Details about the seller (grocery store, e-commerce website, etc.) where the card authorization happened. Provide `merchant_data.state` and `merchant_data.postal_code` only if `merchant_data.country` is `US` or `CA`, or they will be ignored.
             [<Config.Form>]
             MerchantData: Create'MerchantData option
             /// Details about the authorization, such as identifiers, set by the card network.
@@ -1903,7 +1909,7 @@ module TestHelpersIssuingAuthorizations =
                 Wallet = wallet
             }
 
-    ///<p>Create a test-mode authorization.</p>
+    ///<p>Create an Authorization in a sandbox.</p>
     let Create settings (options: CreateOptions) =
         $"/v1/test_helpers/issuing/authorizations"
         |> RestApi.postAsync<_, IssuingAuthorization> settings (Map.empty) options
@@ -2244,7 +2250,7 @@ module TestHelpersIssuingAuthorizationsCapture =
                 PurchaseDetails = purchaseDetails
             }
 
-    ///<p>Capture a test-mode authorization.</p>
+    ///<p>Capture an Authorization in a sandbox.</p>
     let Capture settings (options: CaptureOptions) =
         $"/v1/test_helpers/issuing/authorizations/{options.Authorization}/capture"
         |> RestApi.postAsync<_, IssuingAuthorization> settings (Map.empty) options
@@ -2268,7 +2274,7 @@ module TestHelpersIssuingAuthorizationsExpire =
                 Expand = expand
             }
 
-    ///<p>Expire a test-mode Authorization.</p>
+    ///<p>Expire an Authorization in a sandbox.</p>
     let Expire settings (options: ExpireOptions) =
         $"/v1/test_helpers/issuing/authorizations/{options.Authorization}/expire"
         |> RestApi.postAsync<_, IssuingAuthorization> settings (Map.empty) options
@@ -2506,7 +2512,7 @@ module TestHelpersIssuingAuthorizationsFraudChallengesRespond =
                 Expand = expand
             }
 
-    ///<p>Respond to a fraud challenge on a testmode Issuing authorization, simulating either a confirmation of fraud or a correction of legitimacy.</p>
+    ///<p>Respond to a fraud challenge on an Issuing Authorization in a sandbox, simulating either a confirmation of fraud or a correction of legitimacy.</p>
     let Respond settings (options: RespondOptions) =
         $"/v1/test_helpers/issuing/authorizations/{options.Authorization}/fraud_challenges/respond"
         |> RestApi.postAsync<_, IssuingAuthorization> settings (Map.empty) options
@@ -2524,7 +2530,7 @@ module TestHelpersIssuingAuthorizationsIncrement =
             /// The amount to increment the authorization by. This amount is in the authorization currency and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal).
             [<Config.Form>]
             IncrementAmount: int
-            /// If set `true`, you may provide [amount](https://docs.stripe.com/api/issuing/authorizations/approve#approve_issuing_authorization-amount) to control how much to hold for the authorization.
+            /// If set `true`, you may provide [amount](https://docs.stripe.com/api/issuing/authorizations/approve#approve_issuing_authorization-amount) to approve a lower amount than requested. You can't approve more than the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations#fuel-dispenser-authorizations).
             [<Config.Form>]
             IsAmountControllable: bool option
         }
@@ -2538,7 +2544,7 @@ module TestHelpersIssuingAuthorizationsIncrement =
                 IsAmountControllable = isAmountControllable
             }
 
-    ///<p>Increment a test-mode Authorization.</p>
+    ///<p>Increment an Authorization in a sandbox.</p>
     let Increment settings (options: IncrementOptions) =
         $"/v1/test_helpers/issuing/authorizations/{options.Authorization}/increment"
         |> RestApi.postAsync<_, IssuingAuthorization> settings (Map.empty) options
@@ -2566,7 +2572,7 @@ module TestHelpersIssuingAuthorizationsReverse =
                 ReverseAmount = reverseAmount
             }
 
-    ///<p>Reverse a test-mode Authorization.</p>
+    ///<p>Reverse an Authorization in a sandbox.</p>
     let Reverse settings (options: ReverseOptions) =
         $"/v1/test_helpers/issuing/authorizations/{options.Authorization}/reverse"
         |> RestApi.postAsync<_, IssuingAuthorization> settings (Map.empty) options
@@ -2710,7 +2716,7 @@ module TestHelpersIssuingPersonalizationDesignsActivate =
                 Expand = expand
             }
 
-    ///<p>Updates the <code>status</code> of the specified testmode personalization design object to <code>active</code>.</p>
+    ///<p>Updates the <code>status</code> of the specified personalization design object in a sandbox to <code>active</code>.</p>
     let Activate settings (options: ActivateOptions) =
         $"/v1/test_helpers/issuing/personalization_designs/{options.PersonalizationDesign}/activate"
         |> RestApi.postAsync<_, IssuingPersonalizationDesign> settings (Map.empty) options
@@ -2734,7 +2740,7 @@ module TestHelpersIssuingPersonalizationDesignsDeactivate =
                 Expand = expand
             }
 
-    ///<p>Updates the <code>status</code> of the specified testmode personalization design object to <code>inactive</code>.</p>
+    ///<p>Updates the <code>status</code> of the specified personalization design object in a sandbox to <code>inactive</code>.</p>
     let Deactivate settings (options: DeactivateOptions) =
         $"/v1/test_helpers/issuing/personalization_designs/{options.PersonalizationDesign}/deactivate"
         |> RestApi.postAsync<_, IssuingPersonalizationDesign> settings (Map.empty) options
@@ -2798,7 +2804,7 @@ module TestHelpersIssuingPersonalizationDesignsReject =
                 Expand = expand
             }
 
-    ///<p>Updates the <code>status</code> of the specified testmode personalization design object to <code>rejected</code>.</p>
+    ///<p>Updates the <code>status</code> of the specified personalization design object in a sandbox to <code>rejected</code>.</p>
     let Reject settings (options: RejectOptions) =
         $"/v1/test_helpers/issuing/personalization_designs/{options.PersonalizationDesign}/reject"
         |> RestApi.postAsync<_, IssuingPersonalizationDesign> settings (Map.empty) options
@@ -4198,7 +4204,7 @@ module TestHelpersIssuingTransactionsRefund =
                 RefundAmount = refundAmount
             }
 
-    ///<p>Refund a test-mode Transaction.</p>
+    ///<p>Refund a Transaction in a sandbox.</p>
     let Refund settings (options: RefundOptions) =
         $"/v1/test_helpers/issuing/transactions/{options.Transaction}/refund"
         |> RestApi.postAsync<_, IssuingTransaction> settings (Map.empty) options
@@ -4497,7 +4503,7 @@ module TestHelpersTestClocksAdvance =
             /// Specifies which fields in the response should be expanded.
             [<Config.Form>]
             Expand: string list option
-            /// The time to advance the test clock. Must be after the test clock's current frozen time. Cannot be more than two intervals in the future from the shortest subscription in this test clock. If there are no subscriptions in this test clock, it cannot be more than two years in the future.
+            /// The time to advance the test clock. Must be after the test clock's current frozen time. Cannot be more than two intervals in the future from the shortest subscription in this test clock. If the test clock has no subscriptions, subscription schedules or other objects that bill on a recurring interval, it cannot be more than six years (72 months) in the future.
             [<Config.Form>]
             FrozenTime: DateTime
         }
@@ -4510,7 +4516,7 @@ module TestHelpersTestClocksAdvance =
                 Expand = expand
             }
 
-    ///<p>Starts advancing a test clock to a specified time in the future. Advancement is done when status changes to <code>Ready</code>.</p>
+    ///<p>Starts advancing a test clock to a specified time in the future. Advancement is done when status changes to <code>ready</code>.</p>
     let Advance settings (options: AdvanceOptions) =
         $"/v1/test_helpers/test_clocks/{options.TestClock}/advance"
         |> RestApi.postAsync<_, TestHelpersTestClock> settings (Map.empty) options
@@ -4532,17 +4538,53 @@ module TestHelpersTreasuryInboundTransfersFail =
         | NoAccount
         | Other
 
+    type Fail'FailureDetailsNetworkDetailsAch =
+        {
+            /// NACHA ACH return code.
+            [<Config.Form>]
+            ReturnCode: string option
+        }
+
+    type Fail'FailureDetailsNetworkDetailsAch with
+        static member New(?returnCode: string) =
+            {
+                ReturnCode = returnCode
+            }
+
+    type Fail'FailureDetailsNetworkDetailsType = | Ach
+
+    type Fail'FailureDetailsNetworkDetails =
+        {
+            /// ACH network failure details.
+            [<Config.Form>]
+            Ach: Fail'FailureDetailsNetworkDetailsAch option
+            /// The network used to transfer funds.
+            [<Config.Form>]
+            Type: Fail'FailureDetailsNetworkDetailsType option
+        }
+
+    type Fail'FailureDetailsNetworkDetails with
+        static member New(?ach: Fail'FailureDetailsNetworkDetailsAch, ?type': Fail'FailureDetailsNetworkDetailsType) =
+            {
+                Ach = ach
+                Type = type'
+            }
+
     type Fail'FailureDetails =
         {
             /// Reason for the failure.
             [<Config.Form>]
             Code: Fail'FailureDetailsCode option
+            /// Network specific details for the failure.
+            [<Config.Form>]
+            NetworkDetails: Fail'FailureDetailsNetworkDetails option
         }
 
     type Fail'FailureDetails with
-        static member New(?code: Fail'FailureDetailsCode) =
+        static member New(?code: Fail'FailureDetailsCode, ?networkDetails: Fail'FailureDetailsNetworkDetails) =
             {
                 Code = code
+                NetworkDetails = networkDetails
             }
 
     type FailOptions =
@@ -4566,12 +4608,76 @@ module TestHelpersTreasuryInboundTransfersFail =
                 FailureDetails = failureDetails
             }
 
-    ///<p>Transitions a test mode created InboundTransfer to the <code>failed</code> status. The InboundTransfer must already be in the <code>processing</code> state.</p>
+    ///<p>Transitions a test <code>InboundTransfer</code> to the <code>failed</code> status. The <code>InboundTransfer</code> must already be in the <code>processing</code> state.</p>
     let Fail settings (options: FailOptions) =
         $"/v1/test_helpers/treasury/inbound_transfers/{options.Id}/fail"
         |> RestApi.postAsync<_, TreasuryInboundTransfer> settings (Map.empty) options
 
 module TestHelpersTreasuryInboundTransfersReturn =
+
+    type ReturnInboundTransfer'FailureDetailsCode =
+        | AccountClosed
+        | AccountFrozen
+        | BankAccountRestricted
+        | BankOwnershipChanged
+        | DebitNotAuthorized
+        | IncorrectAccountHolderAddress
+        | IncorrectAccountHolderName
+        | IncorrectAccountHolderTaxId
+        | InsufficientFunds
+        | InvalidAccountNumber
+        | InvalidCurrency
+        | NoAccount
+        | Other
+
+    type ReturnInboundTransfer'FailureDetailsNetworkDetailsAch =
+        {
+            /// NACHA ACH return code.
+            [<Config.Form>]
+            ReturnCode: string option
+        }
+
+    type ReturnInboundTransfer'FailureDetailsNetworkDetailsAch with
+        static member New(?returnCode: string) =
+            {
+                ReturnCode = returnCode
+            }
+
+    type ReturnInboundTransfer'FailureDetailsNetworkDetailsType = | Ach
+
+    type ReturnInboundTransfer'FailureDetailsNetworkDetails =
+        {
+            /// ACH network failure details.
+            [<Config.Form>]
+            Ach: ReturnInboundTransfer'FailureDetailsNetworkDetailsAch option
+            /// The network used to transfer funds.
+            [<Config.Form>]
+            Type: ReturnInboundTransfer'FailureDetailsNetworkDetailsType option
+        }
+
+    type ReturnInboundTransfer'FailureDetailsNetworkDetails with
+        static member New(?ach: ReturnInboundTransfer'FailureDetailsNetworkDetailsAch, ?type': ReturnInboundTransfer'FailureDetailsNetworkDetailsType) =
+            {
+                Ach = ach
+                Type = type'
+            }
+
+    type ReturnInboundTransfer'FailureDetails =
+        {
+            /// Reason for the failure.
+            [<Config.Form>]
+            Code: ReturnInboundTransfer'FailureDetailsCode option
+            /// Network specific details for the failure.
+            [<Config.Form>]
+            NetworkDetails: ReturnInboundTransfer'FailureDetailsNetworkDetails option
+        }
+
+    type ReturnInboundTransfer'FailureDetails with
+        static member New(?code: ReturnInboundTransfer'FailureDetailsCode, ?networkDetails: ReturnInboundTransfer'FailureDetailsNetworkDetails) =
+            {
+                Code = code
+                NetworkDetails = networkDetails
+            }
 
     type ReturnInboundTransferOptions =
         {
@@ -4581,16 +4687,20 @@ module TestHelpersTreasuryInboundTransfersReturn =
             /// Specifies which fields in the response should be expanded.
             [<Config.Form>]
             Expand: string list option
+            /// Details about a returned InboundTransfer.
+            [<Config.Form>]
+            FailureDetails: ReturnInboundTransfer'FailureDetails option
         }
 
     type ReturnInboundTransferOptions with
-        static member New(id: string, ?expand: string list) =
+        static member New(id: string, ?expand: string list, ?failureDetails: ReturnInboundTransfer'FailureDetails) =
             {
                 Id = id
                 Expand = expand
+                FailureDetails = failureDetails
             }
 
-    ///<p>Marks the test mode InboundTransfer object as returned and links the InboundTransfer to a ReceivedDebit. The InboundTransfer must already be in the <code>succeeded</code> state.</p>
+    ///<p>Marks the test <code>InboundTransfer</code> object as returned and links the <code>InboundTransfer</code> to a <code>ReceivedDebit</code>. The <code>InboundTransfer</code> must already be in the <code>succeeded</code> state.</p>
     let ReturnInboundTransfer settings (options: ReturnInboundTransferOptions) =
         $"/v1/test_helpers/treasury/inbound_transfers/{options.Id}/return"
         |> RestApi.postAsync<_, TreasuryInboundTransfer> settings (Map.empty) options
@@ -4614,7 +4724,7 @@ module TestHelpersTreasuryInboundTransfersSucceed =
                 Expand = expand
             }
 
-    ///<p>Transitions a test mode created InboundTransfer to the <code>succeeded</code> status. The InboundTransfer must already be in the <code>processing</code> state.</p>
+    ///<p>Transitions a test <code>InboundTransfer</code> to the <code>succeeded</code> status. The <code>InboundTransfer</code> must already be in the <code>processing</code> state.</p>
     let Succeed settings (options: SucceedOptions) =
         $"/v1/test_helpers/treasury/inbound_transfers/{options.Id}/succeed"
         |> RestApi.postAsync<_, TreasuryInboundTransfer> settings (Map.empty) options
@@ -4701,7 +4811,7 @@ module TestHelpersTreasuryOutboundPayments =
                 Expand = expand
             }
 
-    ///<p>Updates a test mode created OutboundPayment with tracking details. The OutboundPayment must not be cancelable, and cannot be in the <code>canceled</code> or <code>failed</code> states.</p>
+    ///<p>Updates a test <code>OutboundPayment</code> with tracking details. The <code>OutboundPayment</code> must not be cancelable, and can’t be in the <code>canceled</code> or <code>failed</code> states.</p>
     let Update settings (options: UpdateOptions) =
         $"/v1/test_helpers/treasury/outbound_payments/{options.Id}"
         |> RestApi.postAsync<_, TreasuryOutboundPayment> settings (Map.empty) options
@@ -4725,7 +4835,7 @@ module TestHelpersTreasuryOutboundPaymentsFail =
                 Expand = expand
             }
 
-    ///<p>Transitions a test mode created OutboundPayment to the <code>failed</code> status. The OutboundPayment must already be in the <code>processing</code> state.</p>
+    ///<p>Transitions a test <code>OutboundPayment</code> to the <code>failed</code> status. The <code>OutboundPayment</code> must already be in the <code>processing</code> state.</p>
     let Fail settings (options: FailOptions) =
         $"/v1/test_helpers/treasury/outbound_payments/{options.Id}/fail"
         |> RestApi.postAsync<_, TreasuryOutboundPayment> settings (Map.empty) options
@@ -4749,7 +4859,7 @@ module TestHelpersTreasuryOutboundPaymentsPost =
                 Expand = expand
             }
 
-    ///<p>Transitions a test mode created OutboundPayment to the <code>posted</code> status. The OutboundPayment must already be in the <code>processing</code> state.</p>
+    ///<p>Transitions a test <code>OutboundPayment</code> to the <code>posted</code> status. The <code>OutboundPayment</code> must already be in the <code>processing</code> state.</p>
     let Post settings (options: PostOptions) =
         $"/v1/test_helpers/treasury/outbound_payments/{options.Id}/post"
         |> RestApi.postAsync<_, TreasuryOutboundPayment> settings (Map.empty) options
@@ -4802,7 +4912,7 @@ module TestHelpersTreasuryOutboundPaymentsReturn =
                 ReturnedDetails = returnedDetails
             }
 
-    ///<p>Transitions a test mode created OutboundPayment to the <code>returned</code> status. The OutboundPayment must already be in the <code>processing</code> state.</p>
+    ///<p>Transitions a test <code>OutboundPayment</code> to the <code>returned</code> status. The <code>OutboundPayment</code> must already be in the <code>posted</code> state.</p>
     let ReturnOutboundPayment settings (options: ReturnOutboundPaymentOptions) =
         $"/v1/test_helpers/treasury/outbound_payments/{options.Id}/return"
         |> RestApi.postAsync<_, TreasuryOutboundPayment> settings (Map.empty) options
@@ -4889,7 +4999,7 @@ module TestHelpersTreasuryOutboundTransfers =
                 Expand = expand
             }
 
-    ///<p>Updates a test mode created OutboundTransfer with tracking details. The OutboundTransfer must not be cancelable, and cannot be in the <code>canceled</code> or <code>failed</code> states.</p>
+    ///<p>Updates a test <code>OutboundTransfer</code> with tracking details. The <code>OutboundTransfer</code> must not be cancelable, and can’t be in the <code>canceled</code> or <code>failed</code> states.</p>
     let Update settings (options: UpdateOptions) =
         $"/v1/test_helpers/treasury/outbound_transfers/{options.OutboundTransfer}"
         |> RestApi.postAsync<_, TreasuryOutboundTransfer> settings (Map.empty) options
@@ -4913,7 +5023,7 @@ module TestHelpersTreasuryOutboundTransfersFail =
                 Expand = expand
             }
 
-    ///<p>Transitions a test mode created OutboundTransfer to the <code>failed</code> status. The OutboundTransfer must already be in the <code>processing</code> state.</p>
+    ///<p>Transitions a test <code>OutboundTransfer</code> to the <code>failed</code> status. The <code>OutboundTransfer</code> must already be in the <code>processing</code> state.</p>
     let Fail settings (options: FailOptions) =
         $"/v1/test_helpers/treasury/outbound_transfers/{options.OutboundTransfer}/fail"
         |> RestApi.postAsync<_, TreasuryOutboundTransfer> settings (Map.empty) options
@@ -4937,7 +5047,7 @@ module TestHelpersTreasuryOutboundTransfersPost =
                 Expand = expand
             }
 
-    ///<p>Transitions a test mode created OutboundTransfer to the <code>posted</code> status. The OutboundTransfer must already be in the <code>processing</code> state.</p>
+    ///<p>Transitions a test <code>OutboundTransfer</code> to the <code>posted</code> status. The <code>OutboundTransfer</code> must already be in the <code>processing</code> state.</p>
     let Post settings (options: PostOptions) =
         $"/v1/test_helpers/treasury/outbound_transfers/{options.OutboundTransfer}/post"
         |> RestApi.postAsync<_, TreasuryOutboundTransfer> settings (Map.empty) options
@@ -4990,7 +5100,7 @@ module TestHelpersTreasuryOutboundTransfersReturn =
                 ReturnedDetails = returnedDetails
             }
 
-    ///<p>Transitions a test mode created OutboundTransfer to the <code>returned</code> status. The OutboundTransfer must already be in the <code>processing</code> state.</p>
+    ///<p>Transitions a test <code>OutboundTransfer</code> to the <code>returned</code> status. The <code>OutboundTransfer</code> must already be in the <code>posted</code> state.</p>
     let ReturnOutboundTransfer settings (options: ReturnOutboundTransferOptions) =
         $"/v1/test_helpers/treasury/outbound_transfers/{options.OutboundTransfer}/return"
         |> RestApi.postAsync<_, TreasuryOutboundTransfer> settings (Map.empty) options
@@ -5079,7 +5189,7 @@ module TestHelpersTreasuryReceivedCredits =
                 InitiatingPaymentMethodDetails = initiatingPaymentMethodDetails
             }
 
-    ///<p>Use this endpoint to simulate a test mode ReceivedCredit initiated by a third party. In live mode, you can’t directly create ReceivedCredits initiated by third parties.</p>
+    ///<p>Simulates a test <code>ReceivedCredit</code> initiated by a third party. In live mode, you can’t directly create <code>ReceivedCredit</code> objects initiated by third parties.</p>
     let Create settings (options: CreateOptions) =
         $"/v1/test_helpers/treasury/received_credits"
         |> RestApi.postAsync<_, TreasuryReceivedCredit> settings (Map.empty) options
@@ -5165,7 +5275,7 @@ module TestHelpersTreasuryReceivedDebits =
                 InitiatingPaymentMethodDetails = initiatingPaymentMethodDetails
             }
 
-    ///<p>Use this endpoint to simulate a test mode ReceivedDebit initiated by a third party. In live mode, you can’t directly create ReceivedDebits initiated by third parties.</p>
+    ///<p>Simulates a test <code>ReceivedDebit</code> initiated by a third party. In live mode, you can’t directly create <code>ReceivedDebit</code> objects initiated by third parties.</p>
     let Create settings (options: CreateOptions) =
         $"/v1/test_helpers/treasury/received_debits"
         |> RestApi.postAsync<_, TreasuryReceivedDebit> settings (Map.empty) options

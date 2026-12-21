@@ -6,7 +6,7 @@ open System
 open Stripe.PaymentMethod
 open Stripe.ThreeDSecure
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type SetupAttemptCustomer'AnyOf =
     | String of string
     | Customer of Customer
@@ -153,10 +153,10 @@ type SetupAttemptPaymentMethodDetailsCardChecksCvcCheck =
 
 type SetupAttemptPaymentMethodDetailsCardChecks =
     {
-        /// If a address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+        /// If an address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
         [<JsonPropertyName("address_line1_check")>]
         AddressLine1Check: SetupAttemptPaymentMethodDetailsCardChecksAddressLine1Check option
-        /// If a address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+        /// If an address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
         AddressPostalCodeCheck: SetupAttemptPaymentMethodDetailsCardChecksAddressPostalCodeCheck option
         /// If a CVC was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
         CvcCheck: SetupAttemptPaymentMethodDetailsCardChecksCvcCheck option
@@ -643,7 +643,7 @@ type SetupAttempt =
         FlowDirections: SetupAttemptFlowDirections list option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The value of [on_behalf_of](https://docs.stripe.com/api/setup_intents/object#setup_intent_object-on_behalf_of) on the SetupIntent at the time of this confirmation.
         OnBehalfOf: StripeId<Markers.Account> option

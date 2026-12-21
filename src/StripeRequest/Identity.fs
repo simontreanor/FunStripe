@@ -5,7 +5,7 @@ open System.Text.Json.Serialization
 open Stripe.Identity
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module IdentityVerificationReports =
 
     type ListOptions =
@@ -381,7 +381,7 @@ module IdentityVerificationSessions =
 
     ///<p>Creates a VerificationSession object.</p>
     ///<p>After the VerificationSession is created, display a verification modal using the session <code>client_secret</code> or send your users to the session’s <code>url</code>.</p>
-    ///<p>If your API key is in test mode, verification checks won’t actually process, though everything else will occur as if in live mode.</p>
+    ///<p>If you use a sandbox API key, verification checks don’t process, though everything else occurs as if in live mode.</p>
     ///<p>Related guide: <a href="/docs/identity/verify-identity-documents">Verify your users’ identity documents</a></p>
     let Create settings (options: CreateOptions) =
         $"/v1/identity/verification_sessions"
@@ -449,8 +449,8 @@ module IdentityVerificationSessionsRedact =
     ///<p>Redact a VerificationSession to remove all collected information from Stripe. This will redact
     ///the VerificationSession and all objects related to it, including VerificationReports, Events,
     ///request logs, etc.</p>
-    ///<p>A VerificationSession object can be redacted when it is in <code>requires_input</code> or <code>verified</code>
-    ///<a href="/docs/identity/how-sessions-work">status</a>. Redacting a VerificationSession in <code>requires_action</code>
+    ///<p>A VerificationSession object can be redacted when it is in <code>requires_input</code>, <code>verified</code> or <code>canceled</code>
+    ///<a href="/docs/identity/how-sessions-work">status</a>. Redacting a VerificationSession in <code>requires_input</code>
     ///state will automatically cancel it.</p>
     ///<p>The redaction process may take up to four days. When the redaction process is in progress, the
     ///VerificationSession’s <code>redaction.status</code> field will be set to <code>processing</code>; when the process is

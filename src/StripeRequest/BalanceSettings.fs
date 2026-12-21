@@ -5,7 +5,7 @@ open System.Text.Json.Serialization
 open Stripe.BalanceSettings
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module BalanceSettings =
 
     type RetrieveOptions =
@@ -63,7 +63,7 @@ module BalanceSettings =
             /// The minimum balance amount to retain per currency after automatic payouts. Only funds that exceed these amounts are paid out. Learn more about the [minimum balances for automatic payouts](/payouts/minimum-balances-for-automatic-payouts).
             [<Config.Form>]
             MinimumBalanceByCurrency: Choice<Map<string, string>,string> option
-            /// Details on when funds from charges are available, and when they are paid out to an external account. For details, see our [Setting Bank and Debit Card Payouts](/connect/bank-transfers#payout-information) documentation.
+            /// Details on when funds from charges are available, and when they are paid out to an external account. For details, see [Manage payout schedule](/connect/manage-payout-schedule).
             [<Config.Form>]
             Schedule: Update'PaymentsPayoutsSchedule option
             /// The text that appears on the bank account statement for payouts. If not set, this defaults to the platform's bank descriptor as set in the Dashboard.
@@ -126,16 +126,20 @@ module BalanceSettings =
             /// Settings specific to the account's payouts.
             [<Config.Form>]
             Payouts: Update'PaymentsPayouts option
+            /// A hash of settlement currencies to update. Each key is an ISO 4217 currency code, and the value is either `enabled` or `disabled`.
+            [<Config.Form>]
+            SettlementCurrencies: Map<string, string> option
             /// Settings related to the account's balance settlement timing.
             [<Config.Form>]
             SettlementTiming: Update'PaymentsSettlementTiming option
         }
 
     type Update'Payments with
-        static member New(?debitNegativeBalances: bool, ?payouts: Update'PaymentsPayouts, ?settlementTiming: Update'PaymentsSettlementTiming) =
+        static member New(?debitNegativeBalances: bool, ?payouts: Update'PaymentsPayouts, ?settlementCurrencies: Map<string, string>, ?settlementTiming: Update'PaymentsSettlementTiming) =
             {
                 DebitNegativeBalances = debitNegativeBalances
                 Payouts = payouts
+                SettlementCurrencies = settlementCurrencies
                 SettlementTiming = settlementTiming
             }
 

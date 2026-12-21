@@ -6,7 +6,7 @@ open Stripe.PaymentMethod
 open Stripe.Quote
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module Quotes =
 
     type ListOptions =
@@ -257,7 +257,7 @@ module Quotes =
             /// The recurring components of a price such as `interval` and `interval_count`.
             [<Config.Form>]
             Recurring: Create'LineItemsPriceDataRecurring option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: Create'LineItemsPriceDataTaxBehavior option
             /// A positive integer in cents (or local equivalent) (or 0 for a free price) representing how much to charge.
@@ -281,7 +281,7 @@ module Quotes =
 
     type Create'LineItems =
         {
-            /// The discounts applied to this line item.
+            /// The discounts applied to this line item. Repeating coupons are only supported for recurring prices.
             [<Config.Form>]
             Discounts: Choice<Create'LineItemsDiscounts list,string> option
             /// The ID of the price object. One of `price` or `price_data` is required.
@@ -698,7 +698,7 @@ module Quotes =
             /// The recurring components of a price such as `interval` and `interval_count`.
             [<Config.Form>]
             Recurring: Update'LineItemsPriceDataRecurring option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: Update'LineItemsPriceDataTaxBehavior option
             /// A positive integer in cents (or local equivalent) (or 0 for a free price) representing how much to charge.
@@ -722,7 +722,7 @@ module Quotes =
 
     type Update'LineItems =
         {
-            /// The discounts applied to this line item.
+            /// The discounts applied to this line item. Repeating coupons are only supported for recurring prices.
             [<Config.Form>]
             Discounts: Choice<Update'LineItemsDiscounts list,string> option
             /// The ID of an existing line item on the quote.

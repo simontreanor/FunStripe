@@ -5,7 +5,7 @@ open FunStripe
 open System
 
 /// This hash contains whether the active entitlements is enabled.
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type CustomerSessionResourceComponentsResourceActiveEntitlements =
     {
         /// Whether the active entitlements is enabled.
@@ -137,7 +137,7 @@ type CustomerSessionResourceComponentsResourceMobilePaymentElementResourceFeatur
         /// If a customer checks the box, the [`allow_redisplay`](https://docs.stripe.com/api/payment_methods/object#payment_method_object-allow_redisplay) value on the PaymentMethod is set to `'always'` at confirmation time. For PaymentIntents, the [`setup_future_usage`](https://docs.stripe.com/api/payment_intents/object#payment_intent_object-setup_future_usage) value is also set to the value defined in `payment_method_save_usage`.
         PaymentMethodSave:
             CustomerSessionResourceComponentsResourceMobilePaymentElementResourceFeaturesPaymentMethodSave option
-        /// Allows overriding the value of allow_override when saving a new payment method when payment_method_save is set to disabled. Use values: "always", "limited", or "unspecified".
+        /// Allows overriding the value of [`allow_redisplay`](https://docs.stripe.com/api/payment_methods/object#payment_method_object-allow_redisplay) when saving a new payment method when payment_method_save is set to disabled. Use values: "always", "limited", or "unspecified".
         /// If not specified, defaults to `nil` (no override value).
         PaymentMethodSaveAllowRedisplayOverride:
             CustomerSessionResourceComponentsResourceMobilePaymentElementResourceFeaturesPaymentMethodSaveAllowRedisplayOverride option
@@ -300,7 +300,7 @@ type CustomerSession =
         CustomerAccount: string option
         /// The timestamp at which this Customer Session will expire.
         ExpiresAt: DateTime
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
     }
 

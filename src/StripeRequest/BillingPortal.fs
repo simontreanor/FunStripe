@@ -5,7 +5,7 @@ open System.Text.Json.Serialization
 open Stripe.BillingPortal
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module BillingPortalConfigurations =
 
     type ListOptions =
@@ -60,6 +60,19 @@ module BillingPortalConfigurations =
                 Headline = headline
                 PrivacyPolicyUrl = privacyPolicyUrl
                 TermsOfServiceUrl = termsOfServiceUrl
+            }
+
+    type Create'FeaturesBrowserBinding =
+        {
+            /// Whether the feature is enabled.
+            [<Config.Form>]
+            Enabled: bool option
+        }
+
+    type Create'FeaturesBrowserBinding with
+        static member New(?enabled: bool) =
+            {
+                Enabled = enabled
             }
 
     type Create'FeaturesCustomerUpdateAllowedUpdates =
@@ -254,7 +267,7 @@ module BillingPortalConfigurations =
 
     type Create'FeaturesSubscriptionUpdateProductsAdjustableQuantity =
         {
-            /// Set to true if the quantity can be adjusted to any non-negative integer.
+            /// Set to true if the quantity can be adjusted within the `minimum` and `maximum` bounds.
             [<Config.Form>]
             Enabled: bool option
             /// The maximum quantity that can be set for the product.
@@ -347,7 +360,7 @@ module BillingPortalConfigurations =
             /// The list of up to 10 products that support subscription updates.
             [<Config.Form>]
             Products: Choice<Create'FeaturesSubscriptionUpdateProducts list,string> option
-            /// Determines how to handle prorations resulting from subscription updates. Valid values are `none`, `create_prorations`, and `always_invoice`.
+            /// Determines how to handle prorations resulting from subscription updates. Valid values are `none`, `create_prorations`, and `always_invoice`. Defaults to `none`.
             [<Config.Form>]
             ProrationBehavior: Create'FeaturesSubscriptionUpdateProrationBehavior option
             /// Setting to control when an update should be scheduled at the end of the period instead of applying immediately.
@@ -372,6 +385,9 @@ module BillingPortalConfigurations =
 
     type Create'Features =
         {
+            /// Information about binding new portal sessions to their first browser.
+            [<Config.Form>]
+            BrowserBinding: Create'FeaturesBrowserBinding option
             /// Information about updating the customer details in the portal.
             [<Config.Form>]
             CustomerUpdate: Create'FeaturesCustomerUpdate option
@@ -393,8 +409,9 @@ module BillingPortalConfigurations =
         }
 
     type Create'Features with
-        static member New(?customerUpdate: Create'FeaturesCustomerUpdate, ?invoiceHistory: Create'FeaturesInvoiceHistory, ?paymentMethodUpdate: Create'FeaturesPaymentMethodUpdate, ?subscriptionCancel: Create'FeaturesSubscriptionCancel, ?subscriptionPause: Create'FeaturesSubscriptionPause, ?subscriptionUpdate: Create'FeaturesSubscriptionUpdate) =
+        static member New(?browserBinding: Create'FeaturesBrowserBinding, ?customerUpdate: Create'FeaturesCustomerUpdate, ?invoiceHistory: Create'FeaturesInvoiceHistory, ?paymentMethodUpdate: Create'FeaturesPaymentMethodUpdate, ?subscriptionCancel: Create'FeaturesSubscriptionCancel, ?subscriptionPause: Create'FeaturesSubscriptionPause, ?subscriptionUpdate: Create'FeaturesSubscriptionUpdate) =
             {
+                BrowserBinding = browserBinding
                 CustomerUpdate = customerUpdate
                 InvoiceHistory = invoiceHistory
                 PaymentMethodUpdate = paymentMethodUpdate
@@ -430,7 +447,7 @@ module BillingPortalConfigurations =
             /// Information about the features available in the portal.
             [<Config.Form>]
             Features: Create'Features
-            /// The hosted login page for this configuration. Learn more about the portal login page in our [integration docs](https://stripe.com/docs/billing/subscriptions/integrating-customer-portal#share).
+            /// The hosted login page for this configuration. Learn more about the portal login page in our [integration docs](https://docs.stripe.com/customer-management/activate-no-code-customer-portal#share).
             [<Config.Form>]
             LoginPage: Create'LoginPage option
             /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`.
@@ -489,6 +506,19 @@ module BillingPortalConfigurations =
                 Headline = headline
                 PrivacyPolicyUrl = privacyPolicyUrl
                 TermsOfServiceUrl = termsOfServiceUrl
+            }
+
+    type Update'FeaturesBrowserBinding =
+        {
+            /// Whether the feature is enabled.
+            [<Config.Form>]
+            Enabled: bool option
+        }
+
+    type Update'FeaturesBrowserBinding with
+        static member New(?enabled: bool) =
+            {
+                Enabled = enabled
             }
 
     type Update'FeaturesCustomerUpdateAllowedUpdates =
@@ -683,7 +713,7 @@ module BillingPortalConfigurations =
 
     type Update'FeaturesSubscriptionUpdateProductsAdjustableQuantity =
         {
-            /// Set to true if the quantity can be adjusted to any non-negative integer.
+            /// Set to true if the quantity can be adjusted within the `minimum` and `maximum` bounds.
             [<Config.Form>]
             Enabled: bool option
             /// The maximum quantity that can be set for the product.
@@ -776,7 +806,7 @@ module BillingPortalConfigurations =
             /// The list of up to 10 products that support subscription updates.
             [<Config.Form>]
             Products: Choice<Update'FeaturesSubscriptionUpdateProducts list,string> option
-            /// Determines how to handle prorations resulting from subscription updates. Valid values are `none`, `create_prorations`, and `always_invoice`.
+            /// Determines how to handle prorations resulting from subscription updates. Valid values are `none`, `create_prorations`, and `always_invoice`. If omitted, the proration behavior is unchanged.
             [<Config.Form>]
             ProrationBehavior: Update'FeaturesSubscriptionUpdateProrationBehavior option
             /// Setting to control when an update should be scheduled at the end of the period instead of applying immediately.
@@ -801,6 +831,9 @@ module BillingPortalConfigurations =
 
     type Update'Features =
         {
+            /// Information about binding new portal sessions to their first browser.
+            [<Config.Form>]
+            BrowserBinding: Update'FeaturesBrowserBinding option
             /// Information about updating the customer details in the portal.
             [<Config.Form>]
             CustomerUpdate: Update'FeaturesCustomerUpdate option
@@ -822,8 +855,9 @@ module BillingPortalConfigurations =
         }
 
     type Update'Features with
-        static member New(?customerUpdate: Update'FeaturesCustomerUpdate, ?invoiceHistory: Update'FeaturesInvoiceHistory, ?paymentMethodUpdate: Update'FeaturesPaymentMethodUpdate, ?subscriptionCancel: Update'FeaturesSubscriptionCancel, ?subscriptionPause: Update'FeaturesSubscriptionPause, ?subscriptionUpdate: Update'FeaturesSubscriptionUpdate) =
+        static member New(?browserBinding: Update'FeaturesBrowserBinding, ?customerUpdate: Update'FeaturesCustomerUpdate, ?invoiceHistory: Update'FeaturesInvoiceHistory, ?paymentMethodUpdate: Update'FeaturesPaymentMethodUpdate, ?subscriptionCancel: Update'FeaturesSubscriptionCancel, ?subscriptionPause: Update'FeaturesSubscriptionPause, ?subscriptionUpdate: Update'FeaturesSubscriptionUpdate) =
             {
+                BrowserBinding = browserBinding
                 CustomerUpdate = customerUpdate
                 InvoiceHistory = invoiceHistory
                 PaymentMethodUpdate = paymentMethodUpdate
@@ -866,7 +900,7 @@ module BillingPortalConfigurations =
             /// Information about the features available in the portal.
             [<Config.Form>]
             Features: Update'Features option
-            /// The hosted login page for this configuration. Learn more about the portal login page in our [integration docs](https://stripe.com/docs/billing/subscriptions/integrating-customer-portal#share).
+            /// The hosted login page for this configuration. Learn more about the portal login page in our [integration docs](https://docs.stripe.com/customer-management/activate-no-code-customer-portal#share).
             [<Config.Form>]
             LoginPage: Update'LoginPage option
             /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`.

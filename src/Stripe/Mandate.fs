@@ -5,7 +5,7 @@ open FunStripe
 open System
 open Stripe.PaymentMethod
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type MandateMultiUse =
     {
         /// The amount of the payment on a multi use mandate.
@@ -468,7 +468,7 @@ type Mandate =
         CustomerAcceptance: CustomerAcceptance
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         MultiUse: MandateMultiUse option
         /// The account (if any) that the mandate is intended for.

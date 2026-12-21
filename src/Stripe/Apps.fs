@@ -4,7 +4,7 @@ open System.Text.Json.Serialization
 open FunStripe
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type AppServiceResourceInstallContentSecurityPolicy =
     {
         /// The URLs that the app can make network requests to.
@@ -64,7 +64,7 @@ type AppsInstall =
         EndpointsPending: string list
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The permissions authorized by the installer.
         PermissionsGranted: string list
@@ -161,7 +161,7 @@ type AppsSecret =
         ExpiresAt: DateTime option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// A name for the secret that's unique within the scope.
         Name: string

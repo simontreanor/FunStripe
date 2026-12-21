@@ -5,7 +5,7 @@ open System.Text.Json.Serialization
 open Stripe.Radar
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module RadarEarlyFraudWarnings =
 
     type ListOptions =
@@ -331,6 +331,13 @@ module RadarPaymentEvaluations =
                 StatementDescriptor = statementDescriptor
             }
 
+    type Create'RequestedSignals =
+        | Bot
+        | CardTesting
+        | EarlyFraudWarning
+        | FraudulentDispute
+        | FraudulentPayment
+
     type CreateOptions =
         {
             /// Details about the Client Device Metadata to associate with the payment evaluation.
@@ -348,16 +355,20 @@ module RadarPaymentEvaluations =
             /// Details about the payment.
             [<Config.Form>]
             PaymentDetails: Create'PaymentDetails
+            /// The signals to return in the Payment Evaluation response. Must include `fraudulent_payment`. If omitted for a tokenized card payment, the default signals are `fraudulent_payment`, `fraudulent_dispute`, and `early_fraud_warning`.
+            [<Config.Form>]
+            RequestedSignals: Create'RequestedSignals list option
         }
 
     type CreateOptions with
-        static member New(customerDetails: Create'CustomerDetails, paymentDetails: Create'PaymentDetails, ?clientDeviceMetadataDetails: Create'ClientDeviceMetadataDetails, ?expand: string list, ?metadata: Map<string, string>) =
+        static member New(customerDetails: Create'CustomerDetails, paymentDetails: Create'PaymentDetails, ?clientDeviceMetadataDetails: Create'ClientDeviceMetadataDetails, ?expand: string list, ?metadata: Map<string, string>, ?requestedSignals: Create'RequestedSignals list) =
             {
                 CustomerDetails = customerDetails
                 PaymentDetails = paymentDetails
                 ClientDeviceMetadataDetails = clientDeviceMetadataDetails
                 Expand = expand
                 Metadata = metadata
+                RequestedSignals = requestedSignals
             }
 
     ///<p>Request a Radar API fraud risk score from Stripe for a payment before sending it for external processor authorization.</p>

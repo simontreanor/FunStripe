@@ -5,7 +5,7 @@ open System.Text.Json.Serialization
 open Stripe.Climate
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module ClimateOrders =
 
     type ListOptions =
@@ -48,7 +48,7 @@ module ClimateOrders =
 
     type CreateOptions =
         {
-            /// Requested amount of carbon removal units. Either this or `metric_tons` must be specified.
+            /// Requested amount of carbon removal to purchase, in the order currency's smallest unit (for example, 1000 for 10.00 USD), including fees. Stripe orders the largest quantity that fits within this amount, so the order's total can differ from it slightly because of currency rounding. Either this or `metric_tons` must be specified.
             [<Config.Form>]
             Amount: int option
             /// Publicly sharable reference for the end beneficiary of carbon removal. Assumed to be the Stripe account if not set.

@@ -3,12 +3,10 @@ namespace StripeRequest.Customers
 open FunStripe
 open System.Text.Json.Serialization
 open Stripe.CustomerBalanceTransaction
-open Stripe.FundingInstructions
 open Stripe.PaymentMethod
-open Stripe.TaxId
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module Customers =
 
     type ListOptions =
@@ -982,6 +980,7 @@ module CustomersBalanceTransactions =
 
     type RetrieveOptions =
         {
+            /// The ID of the customer that owns the balance transaction.
             [<Config.Path>]
             Customer: string
             /// Specifies which fields in the response should be expanded.
@@ -1002,6 +1001,7 @@ module CustomersBalanceTransactions =
 
     type UpdateOptions =
         {
+            /// The ID of the customer that owns the balance transaction.
             [<Config.Path>]
             Customer: string
             /// Unique identifier for the object.
@@ -1152,6 +1152,7 @@ module CustomersCashBalanceTransactions =
 
     type RetrieveOptions =
         {
+            /// The ID of the customer.
             [<Config.Path>]
             Customer: string
             /// Specifies which fields in the response should be expanded.
@@ -1331,6 +1332,7 @@ module CustomersPaymentMethods =
 
     type RetrievePaymentMethodOptions =
         {
+            /// The ID of the customer whose PaymentMethod to retrieve.
             [<Config.Path>]
             Customer: string
             /// Specifies which fields in the response should be expanded.
@@ -1365,6 +1367,7 @@ module CustomersSources =
 
     type ListOptions =
         {
+            /// The ID of the customer whose sources to list.
             [<Config.Path>]
             Customer: string
             /// A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.
