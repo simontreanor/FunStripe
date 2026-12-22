@@ -4,7 +4,7 @@ open System.Text.Json.Serialization
 open FunStripe
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type EventType =
     | [<JsonPropertyName("account.application.authorized")>] AccountApplicationAuthorized
     | [<JsonPropertyName("account.application.deauthorized")>] AccountApplicationDeauthorized
@@ -228,9 +228,14 @@ type EventType =
     | [<JsonPropertyName("tax.settings.updated")>] TaxSettingsUpdated
     | [<JsonPropertyName("tax_rate.created")>] TaxRateCreated
     | [<JsonPropertyName("tax_rate.updated")>] TaxRateUpdated
+    | [<JsonPropertyName("terminal.device_asset_version.app_review_approved")>] TerminalDeviceAssetVersionAppReviewApproved
+    | [<JsonPropertyName("terminal.device_asset_version.app_review_rejected")>] TerminalDeviceAssetVersionAppReviewRejected
     | [<JsonPropertyName("terminal.reader.action_failed")>] TerminalReaderActionFailed
     | [<JsonPropertyName("terminal.reader.action_succeeded")>] TerminalReaderActionSucceeded
     | [<JsonPropertyName("terminal.reader.action_updated")>] TerminalReaderActionUpdated
+    | [<JsonPropertyName("terminal.reader.deployment_deferred")>] TerminalReaderDeploymentDeferred
+    | [<JsonPropertyName("terminal.reader.deployment_failed")>] TerminalReaderDeploymentFailed
+    | [<JsonPropertyName("terminal.reader.deployment_succeeded")>] TerminalReaderDeploymentSucceeded
     | [<JsonPropertyName("test_helpers.test_clock.advancing")>] TestHelpersTestClockAdvancing
     | [<JsonPropertyName("test_helpers.test_clock.created")>] TestHelpersTestClockCreated
     | [<JsonPropertyName("test_helpers.test_clock.deleted")>] TestHelpersTestClockDeleted
@@ -341,9 +346,9 @@ type Event =
         Data: NotificationEventData
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
-        /// Number of webhooks that haven't been successfully delivered (for example, to return a 20x response) to the URLs you specify.
+        /// Number of webhooks that haven't been successfully delivered (for example, to return a 20x response). This count can include deliveries to endpoints that belong to Connect platforms or apps with access to your account. These endpoints don't appear when you list your account's webhook endpoints or event destinations. To see the delivery status for each endpoint, view the event in [Workbench](https://docs.stripe.com/workbench/overview#events).
         PendingWebhooks: int
         /// Information on the API request that triggers the event.
         Request: NotificationEventRequest option

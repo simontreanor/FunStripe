@@ -5,7 +5,7 @@ open FunStripe
 open System
 open Stripe.Issuing
 
-[<Struct; System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<Struct; System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type IssuingTokenNetwork =
     | Mastercard
     | Visa
@@ -37,7 +37,7 @@ type IssuingToken =
         /// The last four digits of the token.
         [<JsonPropertyName("last4")>]
         Last4: string option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The token service provider / card network associated with the token.
         Network: IssuingTokenNetwork

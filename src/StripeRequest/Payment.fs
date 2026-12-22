@@ -8,7 +8,7 @@ open Stripe.PaymentMethod
 open Stripe.PaymentRecord
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module PaymentAttemptRecords =
 
     type ListOptions =
@@ -517,6 +517,7 @@ module PaymentIntents =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Create'HooksInputsTax =
@@ -621,12 +622,885 @@ module PaymentIntents =
         | OneOff
         | Recurring
 
+    type Create'PaymentDetailsCarRentalDataAffiliate =
+        {
+            /// Affiliate partner code.
+            [<Config.Form>]
+            Code: string option
+            /// Name of affiliate partner.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Create'PaymentDetailsCarRentalDataAffiliate with
+        static member New(?code: string, ?name: string) =
+            {
+                Code = code
+                Name = name
+            }
+
+    type Create'PaymentDetailsCarRentalDataDistanceUnit =
+        | Kilometers
+        | Miles
+
+    type Create'PaymentDetailsCarRentalDataDistance =
+        {
+            /// Distance traveled.
+            [<Config.Form>]
+            Amount: int option
+            /// Unit of measurement for the distance traveled. One of `miles` or `kilometers`.
+            [<Config.Form>]
+            Unit: Create'PaymentDetailsCarRentalDataDistanceUnit option
+        }
+
+    type Create'PaymentDetailsCarRentalDataDistance with
+        static member New(?amount: int, ?unit: Create'PaymentDetailsCarRentalDataDistanceUnit) =
+            {
+                Amount = amount
+                Unit = unit
+            }
+
+    type Create'PaymentDetailsCarRentalDataDriversDateOfBirth =
+        {
+            /// Day of birth (1-31).
+            [<Config.Form>]
+            Day: int option
+            /// Month of birth (1-12).
+            [<Config.Form>]
+            Month: int option
+            /// Year of birth (1900 or later).
+            [<Config.Form>]
+            Year: int option
+        }
+
+    type Create'PaymentDetailsCarRentalDataDriversDateOfBirth with
+        static member New(?day: int, ?month: int, ?year: int) =
+            {
+                Day = day
+                Month = month
+                Year = year
+            }
+
+    type Create'PaymentDetailsCarRentalDataDrivers =
+        {
+            /// Driver's date of birth.
+            [<Config.Form>]
+            DateOfBirth: Create'PaymentDetailsCarRentalDataDriversDateOfBirth option
+            /// Driver's identification number.
+            [<Config.Form>]
+            DriverIdentificationNumber: string option
+            /// Driver's tax number.
+            [<Config.Form>]
+            DriverTaxNumber: string option
+            /// Driver's full name.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Create'PaymentDetailsCarRentalDataDrivers with
+        static member New(?dateOfBirth: Create'PaymentDetailsCarRentalDataDriversDateOfBirth, ?driverIdentificationNumber: string, ?driverTaxNumber: string, ?name: string) =
+            {
+                DateOfBirth = dateOfBirth
+                DriverIdentificationNumber = driverIdentificationNumber
+                DriverTaxNumber = driverTaxNumber
+                Name = name
+            }
+
+    type Create'PaymentDetailsCarRentalDataDropOffAddress =
+        {
+            /// City, district, suburb, town, or village.
+            [<Config.Form>]
+            City: string option
+            /// Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
+            [<Config.Form>]
+            Country: IsoTypes.IsoCountryCode option
+            /// Address line 1, such as the street, PO Box, or company name.
+            [<JsonPropertyName("line1"); Config.Form>]
+            Line1: string option
+            /// Address line 2, such as the apartment, suite, unit, or building.
+            [<JsonPropertyName("line2"); Config.Form>]
+            Line2: string option
+            /// ZIP or postal code.
+            [<Config.Form>]
+            PostalCode: string option
+            /// State, county, province, or region ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2)).
+            [<Config.Form>]
+            State: string option
+        }
+
+    type Create'PaymentDetailsCarRentalDataDropOffAddress with
+        static member New(?city: string, ?country: IsoTypes.IsoCountryCode, ?line1: string, ?line2: string, ?postalCode: string, ?state: string) =
+            {
+                City = city
+                Country = country
+                Line1 = line1
+                Line2 = line2
+                PostalCode = postalCode
+                State = state
+            }
+
+    type Create'PaymentDetailsCarRentalDataDropOff =
+        {
+            /// Address of the rental location.
+            [<Config.Form>]
+            Address: Create'PaymentDetailsCarRentalDataDropOffAddress option
+            /// Location name.
+            [<Config.Form>]
+            LocationName: string option
+            /// Timestamp for the location.
+            [<Config.Form>]
+            Time: DateTime option
+        }
+
+    type Create'PaymentDetailsCarRentalDataDropOff with
+        static member New(?address: Create'PaymentDetailsCarRentalDataDropOffAddress, ?locationName: string, ?time: DateTime) =
+            {
+                Address = address
+                LocationName = locationName
+                Time = time
+            }
+
+    type Create'PaymentDetailsCarRentalDataInsurancesInsuranceType =
+        | LiabilitySupplement
+        | LossDamageWaiver
+        | Other
+        | PartialDamageWaiver
+        | PersonalAccident
+        | PersonalEffects
+
+    type Create'PaymentDetailsCarRentalDataInsurances =
+        {
+            /// Amount of the insurance coverage in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Currency of the insurance amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Name of the insurance company.
+            [<Config.Form>]
+            InsuranceCompanyName: string option
+            /// Type of insurance coverage.
+            [<Config.Form>]
+            InsuranceType: Create'PaymentDetailsCarRentalDataInsurancesInsuranceType option
+        }
+
+    type Create'PaymentDetailsCarRentalDataInsurances with
+        static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?insuranceCompanyName: string, ?insuranceType: Create'PaymentDetailsCarRentalDataInsurancesInsuranceType) =
+            {
+                Amount = amount
+                Currency = currency
+                InsuranceCompanyName = insuranceCompanyName
+                InsuranceType = insuranceType
+            }
+
+    type Create'PaymentDetailsCarRentalDataPickupAddress =
+        {
+            /// City, district, suburb, town, or village.
+            [<Config.Form>]
+            City: string option
+            /// Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
+            [<Config.Form>]
+            Country: IsoTypes.IsoCountryCode option
+            /// Address line 1, such as the street, PO Box, or company name.
+            [<JsonPropertyName("line1"); Config.Form>]
+            Line1: string option
+            /// Address line 2, such as the apartment, suite, unit, or building.
+            [<JsonPropertyName("line2"); Config.Form>]
+            Line2: string option
+            /// ZIP or postal code.
+            [<Config.Form>]
+            PostalCode: string option
+            /// State, county, province, or region ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2)).
+            [<Config.Form>]
+            State: string option
+        }
+
+    type Create'PaymentDetailsCarRentalDataPickupAddress with
+        static member New(?city: string, ?country: IsoTypes.IsoCountryCode, ?line1: string, ?line2: string, ?postalCode: string, ?state: string) =
+            {
+                City = city
+                Country = country
+                Line1 = line1
+                Line2 = line2
+                PostalCode = postalCode
+                State = state
+            }
+
+    type Create'PaymentDetailsCarRentalDataPickup =
+        {
+            /// Address of the rental location.
+            [<Config.Form>]
+            Address: Create'PaymentDetailsCarRentalDataPickupAddress option
+            /// Location name.
+            [<Config.Form>]
+            LocationName: string option
+            /// Timestamp for the location.
+            [<Config.Form>]
+            Time: DateTime option
+        }
+
+    type Create'PaymentDetailsCarRentalDataPickup with
+        static member New(?address: Create'PaymentDetailsCarRentalDataPickupAddress, ?locationName: string, ?time: DateTime) =
+            {
+                Address = address
+                LocationName = locationName
+                Time = time
+            }
+
+    type Create'PaymentDetailsCarRentalDataTotalDiscounts =
+        {
+            /// Corporate client discount code.
+            [<Config.Form>]
+            CorporateClientCode: string option
+            /// Coupon code applied to the rental.
+            [<Config.Form>]
+            Coupon: string option
+            /// Maximum number of free miles or kilometers included.
+            [<Config.Form>]
+            MaximumFreeMilesOrKilometers: int option
+        }
+
+    type Create'PaymentDetailsCarRentalDataTotalDiscounts with
+        static member New(?corporateClientCode: string, ?coupon: string, ?maximumFreeMilesOrKilometers: int) =
+            {
+                CorporateClientCode = corporateClientCode
+                Coupon = coupon
+                MaximumFreeMilesOrKilometers = maximumFreeMilesOrKilometers
+            }
+
+    type Create'PaymentDetailsCarRentalDataTotalExtraChargesType =
+        | ExtraMileage
+        | Gas
+        | Gps
+        | LateCharge
+        | OneWayDropOff
+        | Other
+        | Parking
+        | Phone
+        | RegularMileage
+        | Towing
+
+    type Create'PaymentDetailsCarRentalDataTotalExtraCharges =
+        {
+            /// Amount of the extra charge in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Type of extra charge.
+            [<Config.Form>]
+            Type: Create'PaymentDetailsCarRentalDataTotalExtraChargesType option
+        }
+
+    type Create'PaymentDetailsCarRentalDataTotalExtraCharges with
+        static member New(?amount: int, ?type': Create'PaymentDetailsCarRentalDataTotalExtraChargesType) =
+            {
+                Amount = amount
+                Type = type'
+            }
+
+    type Create'PaymentDetailsCarRentalDataTotalRateUnit =
+        | Days
+        | Kilometers
+        | Miles
+        | Months
+        | Weeks
+
+    type Create'PaymentDetailsCarRentalDataTotalTaxTaxItems =
+        {
+            /// Tax amount.
+            [<Config.Form>]
+            Amount: int option
+            /// Tax rate applied.
+            [<Config.Form>]
+            Rate: int option
+            /// Type of tax applied.
+            [<Config.Form>]
+            Type: string option
+        }
+
+    type Create'PaymentDetailsCarRentalDataTotalTaxTaxItems with
+        static member New(?amount: int, ?rate: int, ?type': string) =
+            {
+                Amount = amount
+                Rate = rate
+                Type = type'
+            }
+
+    type Create'PaymentDetailsCarRentalDataTotalTax =
+        {
+            /// Indicates if the transaction is tax exempt.
+            [<Config.Form>]
+            TaxExemptIndicator: bool option
+            /// Array of tax details.
+            [<Config.Form>]
+            TaxItems: Create'PaymentDetailsCarRentalDataTotalTaxTaxItems list option
+        }
+
+    type Create'PaymentDetailsCarRentalDataTotalTax with
+        static member New(?taxExemptIndicator: bool, ?taxItems: Create'PaymentDetailsCarRentalDataTotalTaxTaxItems list) =
+            {
+                TaxExemptIndicator = taxExemptIndicator
+                TaxItems = taxItems
+            }
+
+    type Create'PaymentDetailsCarRentalDataTotal =
+        {
+            /// Total amount in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Currency of the amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Discount details for the rental.
+            [<Config.Form>]
+            Discounts: Create'PaymentDetailsCarRentalDataTotalDiscounts option
+            /// Additional charges for the rental.
+            [<Config.Form>]
+            ExtraCharges: Create'PaymentDetailsCarRentalDataTotalExtraCharges list option
+            /// Rate per unit for the rental.
+            [<Config.Form>]
+            RatePerUnit: int option
+            /// Unit of measurement for the rate.
+            [<Config.Form>]
+            RateUnit: Create'PaymentDetailsCarRentalDataTotalRateUnit option
+            /// Tax breakdown for the rental.
+            [<Config.Form>]
+            Tax: Create'PaymentDetailsCarRentalDataTotalTax option
+        }
+
+    type Create'PaymentDetailsCarRentalDataTotal with
+        static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?discounts: Create'PaymentDetailsCarRentalDataTotalDiscounts, ?extraCharges: Create'PaymentDetailsCarRentalDataTotalExtraCharges list, ?ratePerUnit: int, ?rateUnit: Create'PaymentDetailsCarRentalDataTotalRateUnit, ?tax: Create'PaymentDetailsCarRentalDataTotalTax) =
+            {
+                Amount = amount
+                Currency = currency
+                Discounts = discounts
+                ExtraCharges = extraCharges
+                RatePerUnit = ratePerUnit
+                RateUnit = rateUnit
+                Tax = tax
+            }
+
+    type Create'PaymentDetailsCarRentalDataVehicleType =
+        | CargoVan
+        | Compact
+        | Economy
+        | Exotic
+        | ExoticSuv
+        | FifteenPassengerVan
+        | FourWheelDrive
+        | FullSize
+        | Intermediate
+        | LargeSuv
+        | LargeTruck
+        | Luxury
+        | MediumSuv
+        | Midsize
+        | Mini
+        | Minivan
+        | Miscellaneous
+        | Moped
+        | MovingVan
+        | Premium
+        | Regular
+        | SmallMediumTruck
+        | SmallSuv
+        | Special
+        | Standard
+        | Stretch
+        | Subcompact
+        | Taxi
+        | TwelveFootTruck
+        | TwelvePassengerVan
+        | TwentyFootTruck
+        | TwentyFourFootTruck
+        | TwentySixFootTruck
+        | Unique
+
+    type Create'PaymentDetailsCarRentalDataVehicleVehicleClass =
+        | Business
+        | Economy
+        | FirstClass
+        | PremiumEconomy
+
+    type Create'PaymentDetailsCarRentalDataVehicle =
+        {
+            /// Make of the rental vehicle.
+            [<Config.Form>]
+            Make: string option
+            /// Model of the rental vehicle.
+            [<Config.Form>]
+            Model: string option
+            /// Odometer reading at the time of rental.
+            [<Config.Form>]
+            Odometer: int option
+            /// Type of the rental vehicle.
+            [<Config.Form>]
+            Type: Create'PaymentDetailsCarRentalDataVehicleType option
+            /// Class of the rental vehicle.
+            [<Config.Form>]
+            VehicleClass: Create'PaymentDetailsCarRentalDataVehicleVehicleClass option
+            /// Vehicle identification number (VIN).
+            [<Config.Form>]
+            VehicleIdentificationNumber: string option
+        }
+
+    type Create'PaymentDetailsCarRentalDataVehicle with
+        static member New(?make: string, ?model: string, ?odometer: int, ?type': Create'PaymentDetailsCarRentalDataVehicleType, ?vehicleClass: Create'PaymentDetailsCarRentalDataVehicleVehicleClass, ?vehicleIdentificationNumber: string) =
+            {
+                Make = make
+                Model = model
+                Odometer = odometer
+                Type = type'
+                VehicleClass = vehicleClass
+                VehicleIdentificationNumber = vehicleIdentificationNumber
+            }
+
+    type Create'PaymentDetailsCarRentalData =
+        {
+            /// Affiliate (such as travel agency) details for the rental.
+            [<Config.Form>]
+            Affiliate: Create'PaymentDetailsCarRentalDataAffiliate option
+            /// Booking confirmation number for the car rental.
+            [<Config.Form>]
+            BookingNumber: string option
+            /// Name of the car rental company.
+            [<Config.Form>]
+            CarrierName: string option
+            /// Customer service phone number for the car rental company.
+            [<Config.Form>]
+            CustomerServicePhoneNumber: string option
+            /// Number of days the car is being rented.
+            [<Config.Form>]
+            DaysRented: int option
+            /// Distance details for the rental.
+            [<Config.Form>]
+            Distance: Create'PaymentDetailsCarRentalDataDistance option
+            /// List of drivers for the rental.
+            [<Config.Form>]
+            Drivers: Create'PaymentDetailsCarRentalDataDrivers list option
+            /// Drop-off location details.
+            [<Config.Form>]
+            DropOff: Create'PaymentDetailsCarRentalDataDropOff option
+            /// Insurance details for the rental.
+            [<Config.Form>]
+            Insurances: Create'PaymentDetailsCarRentalDataInsurances list option
+            /// Indicates if the customer was a no-show.
+            [<Config.Form>]
+            NoShowIndicator: bool option
+            /// Pickup location details.
+            [<Config.Form>]
+            Pickup: Create'PaymentDetailsCarRentalDataPickup option
+            /// Name of the person renting the vehicle.
+            [<Config.Form>]
+            RenterName: string option
+            /// Total cost breakdown for the rental.
+            [<Config.Form>]
+            Total: Create'PaymentDetailsCarRentalDataTotal option
+            /// Vehicle details for the rental.
+            [<Config.Form>]
+            Vehicle: Create'PaymentDetailsCarRentalDataVehicle option
+        }
+
+    type Create'PaymentDetailsCarRentalData with
+        static member New(?affiliate: Create'PaymentDetailsCarRentalDataAffiliate, ?bookingNumber: string, ?carrierName: string, ?customerServicePhoneNumber: string, ?daysRented: int, ?distance: Create'PaymentDetailsCarRentalDataDistance, ?drivers: Create'PaymentDetailsCarRentalDataDrivers list, ?dropOff: Create'PaymentDetailsCarRentalDataDropOff, ?insurances: Create'PaymentDetailsCarRentalDataInsurances list, ?noShowIndicator: bool, ?pickup: Create'PaymentDetailsCarRentalDataPickup, ?renterName: string, ?total: Create'PaymentDetailsCarRentalDataTotal, ?vehicle: Create'PaymentDetailsCarRentalDataVehicle) =
+            {
+                Affiliate = affiliate
+                BookingNumber = bookingNumber
+                CarrierName = carrierName
+                CustomerServicePhoneNumber = customerServicePhoneNumber
+                DaysRented = daysRented
+                Distance = distance
+                Drivers = drivers
+                DropOff = dropOff
+                Insurances = insurances
+                NoShowIndicator = noShowIndicator
+                Pickup = pickup
+                RenterName = renterName
+                Total = total
+                Vehicle = vehicle
+            }
+
+    type Create'PaymentDetailsLodgingDataAccommodationAccommodationType =
+        | Apartment
+        | Cabana
+        | House
+        | Penthouse
+        | Room
+        | Standard
+        | Suite
+        | Villa
+
+    type Create'PaymentDetailsLodgingDataAccommodation =
+        {
+            /// Type of accommodation.
+            [<Config.Form>]
+            AccommodationType: Create'PaymentDetailsLodgingDataAccommodationAccommodationType option
+            /// Bed type.
+            [<Config.Form>]
+            BedType: string option
+            /// Daily accommodation rate in cents.
+            [<Config.Form>]
+            DailyRateAmount: int option
+            /// Number of nights.
+            [<Config.Form>]
+            Nights: int option
+            /// Number of rooms, cabanas, apartments, and so on.
+            [<Config.Form>]
+            NumberOfRooms: int option
+            /// Rate type.
+            [<Config.Form>]
+            RateType: string option
+            /// Whether smoking is allowed.
+            [<Config.Form>]
+            SmokingIndicator: bool option
+        }
+
+    type Create'PaymentDetailsLodgingDataAccommodation with
+        static member New(?accommodationType: Create'PaymentDetailsLodgingDataAccommodationAccommodationType, ?bedType: string, ?dailyRateAmount: int, ?nights: int, ?numberOfRooms: int, ?rateType: string, ?smokingIndicator: bool) =
+            {
+                AccommodationType = accommodationType
+                BedType = bedType
+                DailyRateAmount = dailyRateAmount
+                Nights = nights
+                NumberOfRooms = numberOfRooms
+                RateType = rateType
+                SmokingIndicator = smokingIndicator
+            }
+
+    type Create'PaymentDetailsLodgingDataAffiliate =
+        {
+            /// Affiliate partner code.
+            [<Config.Form>]
+            Code: string option
+            /// Affiliate partner name.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Create'PaymentDetailsLodgingDataAffiliate with
+        static member New(?code: string, ?name: string) =
+            {
+                Code = code
+                Name = name
+            }
+
+    type Create'PaymentDetailsLodgingDataGuests =
+        {
+            /// Guest's full name.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Create'PaymentDetailsLodgingDataGuests with
+        static member New(?name: string) =
+            {
+                Name = name
+            }
+
+    type Create'PaymentDetailsLodgingDataHostAddress =
+        {
+            /// City, district, suburb, town, or village.
+            [<Config.Form>]
+            City: string option
+            /// Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
+            [<Config.Form>]
+            Country: IsoTypes.IsoCountryCode option
+            /// Address line 1, such as the street, PO Box, or company name.
+            [<JsonPropertyName("line1"); Config.Form>]
+            Line1: string option
+            /// Address line 2, such as the apartment, suite, unit, or building.
+            [<JsonPropertyName("line2"); Config.Form>]
+            Line2: string option
+            /// ZIP or postal code.
+            [<Config.Form>]
+            PostalCode: string option
+            /// State, county, province, or region ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2)).
+            [<Config.Form>]
+            State: string option
+        }
+
+    type Create'PaymentDetailsLodgingDataHostAddress with
+        static member New(?city: string, ?country: IsoTypes.IsoCountryCode, ?line1: string, ?line2: string, ?postalCode: string, ?state: string) =
+            {
+                City = city
+                Country = country
+                Line1 = line1
+                Line2 = line2
+                PostalCode = postalCode
+                State = state
+            }
+
+    type Create'PaymentDetailsLodgingDataHostHostType =
+        | Hostel
+        | Hotel
+        | Owner
+        | RentalAgency
+
+    type Create'PaymentDetailsLodgingDataHost =
+        {
+            /// Address of the host.
+            [<Config.Form>]
+            Address: Create'PaymentDetailsLodgingDataHostAddress option
+            /// Host's country of domicile.
+            [<Config.Form>]
+            CountryOfDomicile: string option
+            /// Reference number for the host.
+            [<Config.Form>]
+            HostReference: string option
+            /// Type of host.
+            [<Config.Form>]
+            HostType: Create'PaymentDetailsLodgingDataHostHostType option
+            /// Name of the lodging property or host.
+            [<Config.Form>]
+            Name: string option
+            /// Total number of reservations for the host.
+            [<Config.Form>]
+            NumberOfReservations: int option
+            /// Property phone number.
+            [<Config.Form>]
+            PropertyPhoneNumber: string option
+            /// Host's registration date.
+            [<Config.Form>]
+            RegisteredAt: DateTime option
+        }
+
+    type Create'PaymentDetailsLodgingDataHost with
+        static member New(?address: Create'PaymentDetailsLodgingDataHostAddress, ?countryOfDomicile: string, ?hostReference: string, ?hostType: Create'PaymentDetailsLodgingDataHostHostType, ?name: string, ?numberOfReservations: int, ?propertyPhoneNumber: string, ?registeredAt: DateTime) =
+            {
+                Address = address
+                CountryOfDomicile = countryOfDomicile
+                HostReference = hostReference
+                HostType = hostType
+                Name = name
+                NumberOfReservations = numberOfReservations
+                PropertyPhoneNumber = propertyPhoneNumber
+                RegisteredAt = registeredAt
+            }
+
+    type Create'PaymentDetailsLodgingDataInsurancesInsuranceType =
+        | Bankruptcy
+        | Cancelation
+        | Emergency
+        | Medical
+
+    type Create'PaymentDetailsLodgingDataInsurances =
+        {
+            /// Price of the insurance coverage in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Currency of the insurance amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Name of the insurance company.
+            [<Config.Form>]
+            InsuranceCompanyName: string option
+            /// Type of insurance coverage.
+            [<Config.Form>]
+            InsuranceType: Create'PaymentDetailsLodgingDataInsurancesInsuranceType option
+        }
+
+    type Create'PaymentDetailsLodgingDataInsurances with
+        static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?insuranceCompanyName: string, ?insuranceType: Create'PaymentDetailsLodgingDataInsurancesInsuranceType) =
+            {
+                Amount = amount
+                Currency = currency
+                InsuranceCompanyName = insuranceCompanyName
+                InsuranceType = insuranceType
+            }
+
+    type Create'PaymentDetailsLodgingDataTotalDiscounts =
+        {
+            /// Corporate client discount code.
+            [<Config.Form>]
+            CorporateClientCode: string option
+            /// Coupon code.
+            [<Config.Form>]
+            Coupon: string option
+        }
+
+    type Create'PaymentDetailsLodgingDataTotalDiscounts with
+        static member New(?corporateClientCode: string, ?coupon: string) =
+            {
+                CorporateClientCode = corporateClientCode
+                Coupon = coupon
+            }
+
+    type Create'PaymentDetailsLodgingDataTotalExtraChargesType =
+        | GiftShop
+        | Laundry
+        | MiniBar
+        | Other
+        | Phone
+        | Restaurant
+
+    type Create'PaymentDetailsLodgingDataTotalExtraCharges =
+        {
+            /// Amount of the extra charge in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Type of extra charge.
+            [<Config.Form>]
+            Type: Create'PaymentDetailsLodgingDataTotalExtraChargesType option
+        }
+
+    type Create'PaymentDetailsLodgingDataTotalExtraCharges with
+        static member New(?amount: int, ?type': Create'PaymentDetailsLodgingDataTotalExtraChargesType) =
+            {
+                Amount = amount
+                Type = type'
+            }
+
+    type Create'PaymentDetailsLodgingDataTotalTaxTaxItems =
+        {
+            /// Tax amount in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Tax rate.
+            [<Config.Form>]
+            Rate: int option
+            /// Type of tax applied.
+            [<Config.Form>]
+            Type: string option
+        }
+
+    type Create'PaymentDetailsLodgingDataTotalTaxTaxItems with
+        static member New(?amount: int, ?rate: int, ?type': string) =
+            {
+                Amount = amount
+                Rate = rate
+                Type = type'
+            }
+
+    type Create'PaymentDetailsLodgingDataTotalTax =
+        {
+            /// Indicates whether the transaction is tax exempt.
+            [<Config.Form>]
+            TaxExemptIndicator: bool option
+            /// Tax details.
+            [<Config.Form>]
+            TaxItems: Create'PaymentDetailsLodgingDataTotalTaxTaxItems list option
+        }
+
+    type Create'PaymentDetailsLodgingDataTotalTax with
+        static member New(?taxExemptIndicator: bool, ?taxItems: Create'PaymentDetailsLodgingDataTotalTaxTaxItems list) =
+            {
+                TaxExemptIndicator = taxExemptIndicator
+                TaxItems = taxItems
+            }
+
+    type Create'PaymentDetailsLodgingDataTotal =
+        {
+            /// Total price of the lodging reservation in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Cash advances in cents.
+            [<Config.Form>]
+            CashAdvances: int option
+            /// Currency of the total amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Discount details for the lodging.
+            [<Config.Form>]
+            Discounts: Create'PaymentDetailsLodgingDataTotalDiscounts option
+            /// Additional charges for the lodging.
+            [<Config.Form>]
+            ExtraCharges: Create'PaymentDetailsLodgingDataTotalExtraCharges list option
+            /// Prepaid amount in cents.
+            [<Config.Form>]
+            PrepaidAmount: int option
+            /// Tax breakdown for the lodging reservation.
+            [<Config.Form>]
+            Tax: Create'PaymentDetailsLodgingDataTotalTax option
+        }
+
+    type Create'PaymentDetailsLodgingDataTotal with
+        static member New(?amount: int, ?cashAdvances: int, ?currency: IsoTypes.IsoCurrencyCode, ?discounts: Create'PaymentDetailsLodgingDataTotalDiscounts, ?extraCharges: Create'PaymentDetailsLodgingDataTotalExtraCharges list, ?prepaidAmount: int, ?tax: Create'PaymentDetailsLodgingDataTotalTax) =
+            {
+                Amount = amount
+                CashAdvances = cashAdvances
+                Currency = currency
+                Discounts = discounts
+                ExtraCharges = extraCharges
+                PrepaidAmount = prepaidAmount
+                Tax = tax
+            }
+
+    type Create'PaymentDetailsLodgingData =
+        {
+            /// Accommodation details for the lodging.
+            [<Config.Form>]
+            Accommodation: Create'PaymentDetailsLodgingDataAccommodation option
+            /// Affiliate details if applicable.
+            [<Config.Form>]
+            Affiliate: Create'PaymentDetailsLodgingDataAffiliate option
+            /// Booking confirmation number for the lodging.
+            [<Config.Form>]
+            BookingNumber: string option
+            /// Check-in date.
+            [<Config.Form>]
+            CheckinAt: DateTime option
+            /// Check-out date.
+            [<Config.Form>]
+            CheckoutAt: DateTime option
+            /// Customer service phone number for the lodging company.
+            [<Config.Form>]
+            CustomerServicePhoneNumber: string option
+            /// Whether the lodging is compliant with any hotel fire safety regulations.
+            [<Config.Form>]
+            FireSafetyActComplianceIndicator: bool option
+            /// List of guests for the lodging.
+            [<Config.Form>]
+            Guests: Create'PaymentDetailsLodgingDataGuests list option
+            /// Host details for the lodging.
+            [<Config.Form>]
+            Host: Create'PaymentDetailsLodgingDataHost option
+            /// List of insurances for the lodging.
+            [<Config.Form>]
+            Insurances: Create'PaymentDetailsLodgingDataInsurances list option
+            /// Whether the renter is a no-show.
+            [<Config.Form>]
+            NoShowIndicator: bool option
+            /// Renter ID number for the lodging.
+            [<Config.Form>]
+            RenterIdNumber: string option
+            /// Renter name for the lodging.
+            [<Config.Form>]
+            RenterName: string option
+            /// Total details for the lodging.
+            [<Config.Form>]
+            Total: Create'PaymentDetailsLodgingDataTotal option
+        }
+
+    type Create'PaymentDetailsLodgingData with
+        static member New(?accommodation: Create'PaymentDetailsLodgingDataAccommodation, ?affiliate: Create'PaymentDetailsLodgingDataAffiliate, ?bookingNumber: string, ?checkinAt: DateTime, ?checkoutAt: DateTime, ?customerServicePhoneNumber: string, ?fireSafetyActComplianceIndicator: bool, ?guests: Create'PaymentDetailsLodgingDataGuests list, ?host: Create'PaymentDetailsLodgingDataHost, ?insurances: Create'PaymentDetailsLodgingDataInsurances list, ?noShowIndicator: bool, ?renterIdNumber: string, ?renterName: string, ?total: Create'PaymentDetailsLodgingDataTotal) =
+            {
+                Accommodation = accommodation
+                Affiliate = affiliate
+                BookingNumber = bookingNumber
+                CheckinAt = checkinAt
+                CheckoutAt = checkoutAt
+                CustomerServicePhoneNumber = customerServicePhoneNumber
+                FireSafetyActComplianceIndicator = fireSafetyActComplianceIndicator
+                Guests = guests
+                Host = host
+                Insurances = insurances
+                NoShowIndicator = noShowIndicator
+                RenterIdNumber = renterIdNumber
+                RenterName = renterName
+                Total = total
+            }
+
     type Create'PaymentDetails =
         {
+            /// Car rental data for this PaymentIntent.
+            [<Config.Form>]
+            CarRentalData: Choice<Create'PaymentDetailsCarRentalData list,string> option
             /// A unique value to identify the customer. This field is available only for card payments.
             /// This field is truncated to 25 alphanumeric characters, excluding spaces, before being sent to card networks.
             [<Config.Form>]
             CustomerReference: Choice<string,string> option
+            /// Lodging data for this PaymentIntent.
+            [<Config.Form>]
+            LodgingData: Choice<Create'PaymentDetailsLodgingData list,string> option
             /// A unique value assigned by the business to identify the transaction. Required for L2 and L3 rates.
             /// For Cards, this field is truncated to 25 alphanumeric characters, excluding spaces, before being sent to card networks. For Klarna, this field is truncated to 255 characters and is visible to customers when they view the order in the Klarna app.
             [<Config.Form>]
@@ -634,9 +1508,11 @@ module PaymentIntents =
         }
 
     type Create'PaymentDetails with
-        static member New(?customerReference: Choice<string,string>, ?orderReference: Choice<string,string>) =
+        static member New(?carRentalData: Choice<Create'PaymentDetailsCarRentalData list,string>, ?customerReference: Choice<string,string>, ?lodgingData: Choice<Create'PaymentDetailsLodgingData list,string>, ?orderReference: Choice<string,string>) =
             {
+                CarRentalData = carRentalData
                 CustomerReference = customerReference
+                LodgingData = lodgingData
                 OrderReference = orderReference
             }
 
@@ -1148,6 +2024,7 @@ module PaymentIntents =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Create'PaymentMethodDataUpiMandateOptionsAmountType =
@@ -1217,16 +2094,20 @@ module PaymentIntents =
             /// Routing number of the bank account.
             [<Config.Form>]
             RoutingNumber: string option
+            /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+            [<Config.Form>]
+            Token: string option
         }
 
     type Create'PaymentMethodDataUsBankAccount with
-        static member New(?accountHolderType: Create'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Create'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string) =
+        static member New(?accountHolderType: Create'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Create'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string, ?token: string) =
             {
                 AccountHolderType = accountHolderType
                 AccountNumber = accountNumber
                 AccountType = accountType
                 FinancialConnectionsAccount = financialConnectionsAccount
                 RoutingNumber = routingNumber
+                Token = token
             }
 
     type Create'PaymentMethodData =
@@ -1411,13 +2292,16 @@ module PaymentIntents =
             /// If this is an `wechat_pay` PaymentMethod, this hash contains details about the wechat_pay payment method.
             [<Config.Form>]
             WechatPay: string option
+            /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+            [<Config.Form>]
+            Wero: string option
             /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
             [<Config.Form>]
             Zip: string option
         }
 
     type Create'PaymentMethodData with
-        static member New(?acssDebit: Create'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Create'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Create'PaymentMethodDataAuBecsDebit, ?bacsDebit: Create'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Create'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Create'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Create'PaymentMethodDataEps, ?fpx: Create'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Create'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Create'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Create'PaymentMethodDataNaverPay, ?nzBankAccount: Create'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Create'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Create'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Create'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Create'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Create'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Create'PaymentMethodDataType, ?upi: Create'PaymentMethodDataUpi, ?usBankAccount: Create'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?zip: string) =
+        static member New(?acssDebit: Create'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Create'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Create'PaymentMethodDataAuBecsDebit, ?bacsDebit: Create'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Create'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Create'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Create'PaymentMethodDataEps, ?fpx: Create'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Create'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Create'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Create'PaymentMethodDataNaverPay, ?nzBankAccount: Create'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Create'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Create'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Create'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Create'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Create'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Create'PaymentMethodDataType, ?upi: Create'PaymentMethodDataUpi, ?usBankAccount: Create'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?wero: string, ?zip: string) =
             {
                 AcssDebit = acssDebit
                 Affirm = affirm
@@ -1479,6 +2363,7 @@ module PaymentIntents =
                 Upi = upi
                 UsBankAccount = usBankAccount
                 WechatPay = wechatPay
+                Wero = wero
                 Zip = zip
             }
 
@@ -3909,6 +4794,25 @@ module PaymentIntents =
                 SetupFutureUsage = setupFutureUsage
             }
 
+    type Create'PaymentMethodOptionsWeroPaymentMethodOptionsSetupFutureUsage = | [<JsonPropertyName("none")>] None'
+
+    type Create'PaymentMethodOptionsWeroPaymentMethodOptions =
+        {
+            /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+            /// If you provide a Customer with the PaymentIntent, you can use this parameter to [attach the payment method](/payments/save-during-payment) to the Customer after the PaymentIntent is confirmed and the customer completes any required actions. If you don't provide a Customer, you can still [attach](/api/payment_methods/attach) the payment method to a Customer after the transaction completes.
+            /// If the payment method is `card_present` and isn't a digital wallet, Stripe creates and attaches a [generated_card](/api/charges/object#charge_object-payment_method_details-card_present-generated_card) payment method representing the card to the Customer instead.
+            /// When processing card payments, Stripe uses `setup_future_usage` to help you comply with regional legislation and network rules, such as [SCA](/strong-customer-authentication).
+            /// If you've already set `setup_future_usage` and you're performing a request using a publishable key, you can only update the value from `on_session` to `off_session`.
+            [<Config.Form>]
+            SetupFutureUsage: Create'PaymentMethodOptionsWeroPaymentMethodOptionsSetupFutureUsage option
+        }
+
+    type Create'PaymentMethodOptionsWeroPaymentMethodOptions with
+        static member New(?setupFutureUsage: Create'PaymentMethodOptionsWeroPaymentMethodOptionsSetupFutureUsage) =
+            {
+                SetupFutureUsage = setupFutureUsage
+            }
+
     type Create'PaymentMethodOptionsZipPaymentMethodOptionsSetupFutureUsage = | [<JsonPropertyName("none")>] None'
 
     type Create'PaymentMethodOptionsZipPaymentMethodOptions =
@@ -4102,13 +5006,16 @@ module PaymentIntents =
             /// If this is a `wechat_pay` PaymentMethod, this sub-hash contains details about the WeChat Pay payment method options.
             [<Config.Form>]
             WechatPay: Choice<Create'PaymentMethodOptionsWechatPayPaymentMethodOptions,string> option
+            /// If this is a `wero` PaymentMethod, this sub-hash contains details about the Wero payment method options.
+            [<Config.Form>]
+            Wero: Choice<Create'PaymentMethodOptionsWeroPaymentMethodOptions,string> option
             /// If this is a `zip` PaymentMethod, this sub-hash contains details about the Zip payment method options.
             [<Config.Form>]
             Zip: Choice<Create'PaymentMethodOptionsZipPaymentMethodOptions,string> option
         }
 
     type Create'PaymentMethodOptions with
-        static member New(?acssDebit: Choice<Create'PaymentMethodOptionsAcssDebitPaymentIntentPaymentMethodOptions,string>, ?affirm: Choice<Create'PaymentMethodOptionsAffirmPaymentMethodOptions,string>, ?afterpayClearpay: Choice<Create'PaymentMethodOptionsAfterpayClearpayPaymentMethodOptions,string>, ?alipay: Choice<Create'PaymentMethodOptionsAlipayPaymentMethodOptions,string>, ?alma: Choice<Create'PaymentMethodOptionsAlmaPaymentMethodOptions,string>, ?amazonPay: Choice<Create'PaymentMethodOptionsAmazonPayPaymentMethodOptions,string>, ?auBecsDebit: Choice<Create'PaymentMethodOptionsAuBecsDebitPaymentIntentPaymentMethodOptions,string>, ?bacsDebit: Choice<Create'PaymentMethodOptionsBacsDebitPaymentIntentPaymentMethodOptions,string>, ?bancontact: Choice<Create'PaymentMethodOptionsBancontactPaymentMethodOptions,string>, ?billie: Choice<Create'PaymentMethodOptionsBilliePaymentMethodOptions,string>, ?bizum: Choice<string,string>, ?blik: Choice<Create'PaymentMethodOptionsBlikPaymentIntentPaymentMethodOptions,string>, ?boleto: Choice<Create'PaymentMethodOptionsBoletoPaymentMethodOptions,string>, ?card: Choice<Create'PaymentMethodOptionsCardPaymentIntent,string>, ?cardPresent: Choice<Create'PaymentMethodOptionsCardPresentPaymentMethodOptions,string>, ?cashapp: Choice<Create'PaymentMethodOptionsCashappPaymentIntentPaymentMethodOptions,string>, ?crypto: Choice<Create'PaymentMethodOptionsCryptoPaymentMethodOptions,string>, ?customerBalance: Choice<Create'PaymentMethodOptionsCustomerBalancePaymentIntentPaymentMethodOptions,string>, ?eps: Choice<Create'PaymentMethodOptionsEpsPaymentIntentPaymentMethodOptions,string>, ?fpx: Choice<Create'PaymentMethodOptionsFpxPaymentMethodOptions,string>, ?giropay: Choice<Create'PaymentMethodOptionsGiropayPaymentMethodOptions,string>, ?grabpay: Choice<Create'PaymentMethodOptionsGrabpayPaymentMethodOptions,string>, ?ideal: Choice<Create'PaymentMethodOptionsIdealPaymentMethodOptions,string>, ?interacPresent: Choice<string,string>, ?kakaoPay: Choice<Create'PaymentMethodOptionsKakaoPayPaymentMethodOptions,string>, ?klarna: Choice<Create'PaymentMethodOptionsKlarnaPaymentMethodOptions,string>, ?konbini: Choice<Create'PaymentMethodOptionsKonbiniPaymentMethodOptions,string>, ?krCard: Choice<Create'PaymentMethodOptionsKrCardPaymentMethodOptions,string>, ?link: Choice<Create'PaymentMethodOptionsLinkPaymentIntentPaymentMethodOptions,string>, ?mbWay: Choice<Create'PaymentMethodOptionsMbWayPaymentMethodOptions,string>, ?mobilepay: Choice<Create'PaymentMethodOptionsMobilepayPaymentMethodOptions,string>, ?multibanco: Choice<Create'PaymentMethodOptionsMultibancoPaymentMethodOptions,string>, ?naverPay: Choice<Create'PaymentMethodOptionsNaverPayPaymentMethodOptions,string>, ?nzBankAccount: Choice<Create'PaymentMethodOptionsNzBankAccountPaymentIntentPaymentMethodOptions,string>, ?oxxo: Choice<Create'PaymentMethodOptionsOxxoPaymentMethodOptions,string>, ?p24: Choice<Create'PaymentMethodOptionsP24PaymentMethodOptions,string>, ?payByBank: Choice<string,string>, ?payco: Choice<Create'PaymentMethodOptionsPaycoPaymentMethodOptions,string>, ?paynow: Choice<Create'PaymentMethodOptionsPaynowPaymentMethodOptions,string>, ?paypal: Choice<Create'PaymentMethodOptionsPaypalPaymentMethodOptions,string>, ?paypay: Choice<string,string>, ?payto: Choice<Create'PaymentMethodOptionsPaytoPaymentIntentPaymentMethodOptions,string>, ?pix: Choice<Create'PaymentMethodOptionsPixPaymentMethodOptions,string>, ?promptpay: Choice<Create'PaymentMethodOptionsPromptpayPaymentMethodOptions,string>, ?revolutPay: Choice<Create'PaymentMethodOptionsRevolutPayPaymentMethodOptions,string>, ?samsungPay: Choice<Create'PaymentMethodOptionsSamsungPayPaymentMethodOptions,string>, ?satispay: Choice<Create'PaymentMethodOptionsSatispayPaymentMethodOptions,string>, ?scalapay: Choice<Create'PaymentMethodOptionsScalapayPaymentMethodOptions,string>, ?sepaDebit: Choice<Create'PaymentMethodOptionsSepaDebitPaymentIntentPaymentMethodOptions,string>, ?sequra: Choice<Create'PaymentMethodOptionsSequraPaymentMethodOptions,string>, ?sofort: Choice<Create'PaymentMethodOptionsSofortPaymentMethodOptions,string>, ?sunbit: Choice<Create'PaymentMethodOptionsSunbitPaymentMethodOptions,string>, ?swish: Choice<Create'PaymentMethodOptionsSwishPaymentIntentPaymentMethodOptions,string>, ?twint: Choice<Create'PaymentMethodOptionsTwintPaymentMethodOptions,string>, ?upi: Choice<Create'PaymentMethodOptionsUpiPaymentMethodOptions,string>, ?usBankAccount: Choice<Create'PaymentMethodOptionsUsBankAccountPaymentIntentPaymentMethodOptions,string>, ?wechatPay: Choice<Create'PaymentMethodOptionsWechatPayPaymentMethodOptions,string>, ?zip: Choice<Create'PaymentMethodOptionsZipPaymentMethodOptions,string>) =
+        static member New(?acssDebit: Choice<Create'PaymentMethodOptionsAcssDebitPaymentIntentPaymentMethodOptions,string>, ?affirm: Choice<Create'PaymentMethodOptionsAffirmPaymentMethodOptions,string>, ?afterpayClearpay: Choice<Create'PaymentMethodOptionsAfterpayClearpayPaymentMethodOptions,string>, ?alipay: Choice<Create'PaymentMethodOptionsAlipayPaymentMethodOptions,string>, ?alma: Choice<Create'PaymentMethodOptionsAlmaPaymentMethodOptions,string>, ?amazonPay: Choice<Create'PaymentMethodOptionsAmazonPayPaymentMethodOptions,string>, ?auBecsDebit: Choice<Create'PaymentMethodOptionsAuBecsDebitPaymentIntentPaymentMethodOptions,string>, ?bacsDebit: Choice<Create'PaymentMethodOptionsBacsDebitPaymentIntentPaymentMethodOptions,string>, ?bancontact: Choice<Create'PaymentMethodOptionsBancontactPaymentMethodOptions,string>, ?billie: Choice<Create'PaymentMethodOptionsBilliePaymentMethodOptions,string>, ?bizum: Choice<string,string>, ?blik: Choice<Create'PaymentMethodOptionsBlikPaymentIntentPaymentMethodOptions,string>, ?boleto: Choice<Create'PaymentMethodOptionsBoletoPaymentMethodOptions,string>, ?card: Choice<Create'PaymentMethodOptionsCardPaymentIntent,string>, ?cardPresent: Choice<Create'PaymentMethodOptionsCardPresentPaymentMethodOptions,string>, ?cashapp: Choice<Create'PaymentMethodOptionsCashappPaymentIntentPaymentMethodOptions,string>, ?crypto: Choice<Create'PaymentMethodOptionsCryptoPaymentMethodOptions,string>, ?customerBalance: Choice<Create'PaymentMethodOptionsCustomerBalancePaymentIntentPaymentMethodOptions,string>, ?eps: Choice<Create'PaymentMethodOptionsEpsPaymentIntentPaymentMethodOptions,string>, ?fpx: Choice<Create'PaymentMethodOptionsFpxPaymentMethodOptions,string>, ?giropay: Choice<Create'PaymentMethodOptionsGiropayPaymentMethodOptions,string>, ?grabpay: Choice<Create'PaymentMethodOptionsGrabpayPaymentMethodOptions,string>, ?ideal: Choice<Create'PaymentMethodOptionsIdealPaymentMethodOptions,string>, ?interacPresent: Choice<string,string>, ?kakaoPay: Choice<Create'PaymentMethodOptionsKakaoPayPaymentMethodOptions,string>, ?klarna: Choice<Create'PaymentMethodOptionsKlarnaPaymentMethodOptions,string>, ?konbini: Choice<Create'PaymentMethodOptionsKonbiniPaymentMethodOptions,string>, ?krCard: Choice<Create'PaymentMethodOptionsKrCardPaymentMethodOptions,string>, ?link: Choice<Create'PaymentMethodOptionsLinkPaymentIntentPaymentMethodOptions,string>, ?mbWay: Choice<Create'PaymentMethodOptionsMbWayPaymentMethodOptions,string>, ?mobilepay: Choice<Create'PaymentMethodOptionsMobilepayPaymentMethodOptions,string>, ?multibanco: Choice<Create'PaymentMethodOptionsMultibancoPaymentMethodOptions,string>, ?naverPay: Choice<Create'PaymentMethodOptionsNaverPayPaymentMethodOptions,string>, ?nzBankAccount: Choice<Create'PaymentMethodOptionsNzBankAccountPaymentIntentPaymentMethodOptions,string>, ?oxxo: Choice<Create'PaymentMethodOptionsOxxoPaymentMethodOptions,string>, ?p24: Choice<Create'PaymentMethodOptionsP24PaymentMethodOptions,string>, ?payByBank: Choice<string,string>, ?payco: Choice<Create'PaymentMethodOptionsPaycoPaymentMethodOptions,string>, ?paynow: Choice<Create'PaymentMethodOptionsPaynowPaymentMethodOptions,string>, ?paypal: Choice<Create'PaymentMethodOptionsPaypalPaymentMethodOptions,string>, ?paypay: Choice<string,string>, ?payto: Choice<Create'PaymentMethodOptionsPaytoPaymentIntentPaymentMethodOptions,string>, ?pix: Choice<Create'PaymentMethodOptionsPixPaymentMethodOptions,string>, ?promptpay: Choice<Create'PaymentMethodOptionsPromptpayPaymentMethodOptions,string>, ?revolutPay: Choice<Create'PaymentMethodOptionsRevolutPayPaymentMethodOptions,string>, ?samsungPay: Choice<Create'PaymentMethodOptionsSamsungPayPaymentMethodOptions,string>, ?satispay: Choice<Create'PaymentMethodOptionsSatispayPaymentMethodOptions,string>, ?scalapay: Choice<Create'PaymentMethodOptionsScalapayPaymentMethodOptions,string>, ?sepaDebit: Choice<Create'PaymentMethodOptionsSepaDebitPaymentIntentPaymentMethodOptions,string>, ?sequra: Choice<Create'PaymentMethodOptionsSequraPaymentMethodOptions,string>, ?sofort: Choice<Create'PaymentMethodOptionsSofortPaymentMethodOptions,string>, ?sunbit: Choice<Create'PaymentMethodOptionsSunbitPaymentMethodOptions,string>, ?swish: Choice<Create'PaymentMethodOptionsSwishPaymentIntentPaymentMethodOptions,string>, ?twint: Choice<Create'PaymentMethodOptionsTwintPaymentMethodOptions,string>, ?upi: Choice<Create'PaymentMethodOptionsUpiPaymentMethodOptions,string>, ?usBankAccount: Choice<Create'PaymentMethodOptionsUsBankAccountPaymentIntentPaymentMethodOptions,string>, ?wechatPay: Choice<Create'PaymentMethodOptionsWechatPayPaymentMethodOptions,string>, ?wero: Choice<Create'PaymentMethodOptionsWeroPaymentMethodOptions,string>, ?zip: Choice<Create'PaymentMethodOptionsZipPaymentMethodOptions,string>) =
             {
                 AcssDebit = acssDebit
                 Affirm = affirm
@@ -4167,11 +5074,15 @@ module PaymentIntents =
                 Upi = upi
                 UsBankAccount = usBankAccount
                 WechatPay = wechatPay
+                Wero = wero
                 Zip = zip
             }
 
     type Create'RadarOptions =
         {
+            /// Whether this transaction starts a free trial. Set to `true` for a free trial or `false` otherwise. If omitted, retains the previously set value. If never set, Stripe uses Billing or metadata to determine trial status.
+            [<Config.Form>]
+            IsFreeTrial: bool option
             /// The referrer URL of the current checkout session. You can use this to supply session-level referrer data when a Radar Session isn't available or doesn't contain a referrer.
             [<Config.Form>]
             Referrer: Choice<string,string> option
@@ -4181,8 +5092,9 @@ module PaymentIntents =
         }
 
     type Create'RadarOptions with
-        static member New(?referrer: Choice<string,string>, ?session: string) =
+        static member New(?isFreeTrial: bool, ?referrer: Choice<string,string>, ?session: string) =
             {
+                IsFreeTrial = isFreeTrial
                 Referrer = referrer
                 Session = session
             }
@@ -4422,7 +5334,7 @@ module PaymentIntents =
             /// Setting this value for a card charge returns an error. For card charges, set the [statement_descriptor_suffix](https://docs.stripe.com/get-started/account/statement-descriptors#dynamic) instead.
             [<Config.Form>]
             StatementDescriptor: string option
-            /// Provides information about a card charge. Concatenated to the account's [statement descriptor prefix](https://docs.stripe.com/get-started/account/statement-descriptors#static) to form the complete statement descriptor that appears on the customer's statement.
+            /// Provides information about a card charge. Concatenated to the account's [statement descriptor prefix](https://docs.stripe.com/get-started/account/statement-descriptors#static) to form the complete statement descriptor that appears on the customer's statement. A suffix longer than 22 characters returns an error. If a valid suffix makes the complete statement descriptor longer than 22 characters, Stripe truncates the descriptor instead of returning an error. Learn how to [fit the suffix in the complete descriptor](https://docs.stripe.com/get-started/account/statement-descriptors#suffix-length).
             [<Config.Form>]
             StatementDescriptorSuffix: string option
             /// The parameters that you can use to automatically create a Transfer.
@@ -4481,7 +5393,7 @@ module PaymentIntents =
 
     type RetrieveOptions =
         {
-            /// The client secret of the PaymentIntent. We require it if you use a publishable key to retrieve the source.
+            /// The client secret of the PaymentIntent. We require it if you use a publishable key to retrieve the PaymentIntent.
             [<Config.Query>]
             ClientSecret: string option
             /// Specifies which fields in the response should be expanded.
@@ -4887,6 +5799,7 @@ module PaymentIntents =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Update'HooksInputsTax =
@@ -4928,12 +5841,885 @@ module PaymentIntents =
                 Inputs = inputs
             }
 
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataAffiliate =
+        {
+            /// Affiliate partner code.
+            [<Config.Form>]
+            Code: string option
+            /// Name of affiliate partner.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataAffiliate with
+        static member New(?code: string, ?name: string) =
+            {
+                Code = code
+                Name = name
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataDistanceUnit =
+        | Kilometers
+        | Miles
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataDistance =
+        {
+            /// Distance traveled.
+            [<Config.Form>]
+            Amount: int option
+            /// Unit of measurement for the distance traveled. One of `miles` or `kilometers`.
+            [<Config.Form>]
+            Unit: Update'PaymentDetailsPaymentDetailsCarRentalDataDistanceUnit option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataDistance with
+        static member New(?amount: int, ?unit: Update'PaymentDetailsPaymentDetailsCarRentalDataDistanceUnit) =
+            {
+                Amount = amount
+                Unit = unit
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataDriversDateOfBirth =
+        {
+            /// Day of birth (1-31).
+            [<Config.Form>]
+            Day: int option
+            /// Month of birth (1-12).
+            [<Config.Form>]
+            Month: int option
+            /// Year of birth (1900 or later).
+            [<Config.Form>]
+            Year: int option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataDriversDateOfBirth with
+        static member New(?day: int, ?month: int, ?year: int) =
+            {
+                Day = day
+                Month = month
+                Year = year
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataDrivers =
+        {
+            /// Driver's date of birth.
+            [<Config.Form>]
+            DateOfBirth: Update'PaymentDetailsPaymentDetailsCarRentalDataDriversDateOfBirth option
+            /// Driver's identification number.
+            [<Config.Form>]
+            DriverIdentificationNumber: string option
+            /// Driver's tax number.
+            [<Config.Form>]
+            DriverTaxNumber: string option
+            /// Driver's full name.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataDrivers with
+        static member New(?dateOfBirth: Update'PaymentDetailsPaymentDetailsCarRentalDataDriversDateOfBirth, ?driverIdentificationNumber: string, ?driverTaxNumber: string, ?name: string) =
+            {
+                DateOfBirth = dateOfBirth
+                DriverIdentificationNumber = driverIdentificationNumber
+                DriverTaxNumber = driverTaxNumber
+                Name = name
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataDropOffAddress =
+        {
+            /// City, district, suburb, town, or village.
+            [<Config.Form>]
+            City: string option
+            /// Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
+            [<Config.Form>]
+            Country: IsoTypes.IsoCountryCode option
+            /// Address line 1, such as the street, PO Box, or company name.
+            [<JsonPropertyName("line1"); Config.Form>]
+            Line1: string option
+            /// Address line 2, such as the apartment, suite, unit, or building.
+            [<JsonPropertyName("line2"); Config.Form>]
+            Line2: string option
+            /// ZIP or postal code.
+            [<Config.Form>]
+            PostalCode: string option
+            /// State, county, province, or region ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2)).
+            [<Config.Form>]
+            State: string option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataDropOffAddress with
+        static member New(?city: string, ?country: IsoTypes.IsoCountryCode, ?line1: string, ?line2: string, ?postalCode: string, ?state: string) =
+            {
+                City = city
+                Country = country
+                Line1 = line1
+                Line2 = line2
+                PostalCode = postalCode
+                State = state
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataDropOff =
+        {
+            /// Address of the rental location.
+            [<Config.Form>]
+            Address: Update'PaymentDetailsPaymentDetailsCarRentalDataDropOffAddress option
+            /// Location name.
+            [<Config.Form>]
+            LocationName: string option
+            /// Timestamp for the location.
+            [<Config.Form>]
+            Time: DateTime option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataDropOff with
+        static member New(?address: Update'PaymentDetailsPaymentDetailsCarRentalDataDropOffAddress, ?locationName: string, ?time: DateTime) =
+            {
+                Address = address
+                LocationName = locationName
+                Time = time
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataInsurancesInsuranceType =
+        | LiabilitySupplement
+        | LossDamageWaiver
+        | Other
+        | PartialDamageWaiver
+        | PersonalAccident
+        | PersonalEffects
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataInsurances =
+        {
+            /// Amount of the insurance coverage in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Currency of the insurance amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Name of the insurance company.
+            [<Config.Form>]
+            InsuranceCompanyName: string option
+            /// Type of insurance coverage.
+            [<Config.Form>]
+            InsuranceType: Update'PaymentDetailsPaymentDetailsCarRentalDataInsurancesInsuranceType option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataInsurances with
+        static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?insuranceCompanyName: string, ?insuranceType: Update'PaymentDetailsPaymentDetailsCarRentalDataInsurancesInsuranceType) =
+            {
+                Amount = amount
+                Currency = currency
+                InsuranceCompanyName = insuranceCompanyName
+                InsuranceType = insuranceType
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataPickupAddress =
+        {
+            /// City, district, suburb, town, or village.
+            [<Config.Form>]
+            City: string option
+            /// Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
+            [<Config.Form>]
+            Country: IsoTypes.IsoCountryCode option
+            /// Address line 1, such as the street, PO Box, or company name.
+            [<JsonPropertyName("line1"); Config.Form>]
+            Line1: string option
+            /// Address line 2, such as the apartment, suite, unit, or building.
+            [<JsonPropertyName("line2"); Config.Form>]
+            Line2: string option
+            /// ZIP or postal code.
+            [<Config.Form>]
+            PostalCode: string option
+            /// State, county, province, or region ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2)).
+            [<Config.Form>]
+            State: string option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataPickupAddress with
+        static member New(?city: string, ?country: IsoTypes.IsoCountryCode, ?line1: string, ?line2: string, ?postalCode: string, ?state: string) =
+            {
+                City = city
+                Country = country
+                Line1 = line1
+                Line2 = line2
+                PostalCode = postalCode
+                State = state
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataPickup =
+        {
+            /// Address of the rental location.
+            [<Config.Form>]
+            Address: Update'PaymentDetailsPaymentDetailsCarRentalDataPickupAddress option
+            /// Location name.
+            [<Config.Form>]
+            LocationName: string option
+            /// Timestamp for the location.
+            [<Config.Form>]
+            Time: DateTime option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataPickup with
+        static member New(?address: Update'PaymentDetailsPaymentDetailsCarRentalDataPickupAddress, ?locationName: string, ?time: DateTime) =
+            {
+                Address = address
+                LocationName = locationName
+                Time = time
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataTotalDiscounts =
+        {
+            /// Corporate client discount code.
+            [<Config.Form>]
+            CorporateClientCode: string option
+            /// Coupon code applied to the rental.
+            [<Config.Form>]
+            Coupon: string option
+            /// Maximum number of free miles or kilometers included.
+            [<Config.Form>]
+            MaximumFreeMilesOrKilometers: int option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataTotalDiscounts with
+        static member New(?corporateClientCode: string, ?coupon: string, ?maximumFreeMilesOrKilometers: int) =
+            {
+                CorporateClientCode = corporateClientCode
+                Coupon = coupon
+                MaximumFreeMilesOrKilometers = maximumFreeMilesOrKilometers
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraChargesType =
+        | ExtraMileage
+        | Gas
+        | Gps
+        | LateCharge
+        | OneWayDropOff
+        | Other
+        | Parking
+        | Phone
+        | RegularMileage
+        | Towing
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraCharges =
+        {
+            /// Amount of the extra charge in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Type of extra charge.
+            [<Config.Form>]
+            Type: Update'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraChargesType option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraCharges with
+        static member New(?amount: int, ?type': Update'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraChargesType) =
+            {
+                Amount = amount
+                Type = type'
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataTotalRateUnit =
+        | Days
+        | Kilometers
+        | Miles
+        | Months
+        | Weeks
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataTotalTaxTaxItems =
+        {
+            /// Tax amount.
+            [<Config.Form>]
+            Amount: int option
+            /// Tax rate applied.
+            [<Config.Form>]
+            Rate: int option
+            /// Type of tax applied.
+            [<Config.Form>]
+            Type: string option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataTotalTaxTaxItems with
+        static member New(?amount: int, ?rate: int, ?type': string) =
+            {
+                Amount = amount
+                Rate = rate
+                Type = type'
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataTotalTax =
+        {
+            /// Indicates if the transaction is tax exempt.
+            [<Config.Form>]
+            TaxExemptIndicator: bool option
+            /// Array of tax details.
+            [<Config.Form>]
+            TaxItems: Update'PaymentDetailsPaymentDetailsCarRentalDataTotalTaxTaxItems list option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataTotalTax with
+        static member New(?taxExemptIndicator: bool, ?taxItems: Update'PaymentDetailsPaymentDetailsCarRentalDataTotalTaxTaxItems list) =
+            {
+                TaxExemptIndicator = taxExemptIndicator
+                TaxItems = taxItems
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataTotal =
+        {
+            /// Total amount in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Currency of the amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Discount details for the rental.
+            [<Config.Form>]
+            Discounts: Update'PaymentDetailsPaymentDetailsCarRentalDataTotalDiscounts option
+            /// Additional charges for the rental.
+            [<Config.Form>]
+            ExtraCharges: Update'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraCharges list option
+            /// Rate per unit for the rental.
+            [<Config.Form>]
+            RatePerUnit: int option
+            /// Unit of measurement for the rate.
+            [<Config.Form>]
+            RateUnit: Update'PaymentDetailsPaymentDetailsCarRentalDataTotalRateUnit option
+            /// Tax breakdown for the rental.
+            [<Config.Form>]
+            Tax: Update'PaymentDetailsPaymentDetailsCarRentalDataTotalTax option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataTotal with
+        static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?discounts: Update'PaymentDetailsPaymentDetailsCarRentalDataTotalDiscounts, ?extraCharges: Update'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraCharges list, ?ratePerUnit: int, ?rateUnit: Update'PaymentDetailsPaymentDetailsCarRentalDataTotalRateUnit, ?tax: Update'PaymentDetailsPaymentDetailsCarRentalDataTotalTax) =
+            {
+                Amount = amount
+                Currency = currency
+                Discounts = discounts
+                ExtraCharges = extraCharges
+                RatePerUnit = ratePerUnit
+                RateUnit = rateUnit
+                Tax = tax
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataVehicleType =
+        | CargoVan
+        | Compact
+        | Economy
+        | Exotic
+        | ExoticSuv
+        | FifteenPassengerVan
+        | FourWheelDrive
+        | FullSize
+        | Intermediate
+        | LargeSuv
+        | LargeTruck
+        | Luxury
+        | MediumSuv
+        | Midsize
+        | Mini
+        | Minivan
+        | Miscellaneous
+        | Moped
+        | MovingVan
+        | Premium
+        | Regular
+        | SmallMediumTruck
+        | SmallSuv
+        | Special
+        | Standard
+        | Stretch
+        | Subcompact
+        | Taxi
+        | TwelveFootTruck
+        | TwelvePassengerVan
+        | TwentyFootTruck
+        | TwentyFourFootTruck
+        | TwentySixFootTruck
+        | Unique
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataVehicleVehicleClass =
+        | Business
+        | Economy
+        | FirstClass
+        | PremiumEconomy
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataVehicle =
+        {
+            /// Make of the rental vehicle.
+            [<Config.Form>]
+            Make: string option
+            /// Model of the rental vehicle.
+            [<Config.Form>]
+            Model: string option
+            /// Odometer reading at the time of rental.
+            [<Config.Form>]
+            Odometer: int option
+            /// Type of the rental vehicle.
+            [<Config.Form>]
+            Type: Update'PaymentDetailsPaymentDetailsCarRentalDataVehicleType option
+            /// Class of the rental vehicle.
+            [<Config.Form>]
+            VehicleClass: Update'PaymentDetailsPaymentDetailsCarRentalDataVehicleVehicleClass option
+            /// Vehicle identification number (VIN).
+            [<Config.Form>]
+            VehicleIdentificationNumber: string option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalDataVehicle with
+        static member New(?make: string, ?model: string, ?odometer: int, ?type': Update'PaymentDetailsPaymentDetailsCarRentalDataVehicleType, ?vehicleClass: Update'PaymentDetailsPaymentDetailsCarRentalDataVehicleVehicleClass, ?vehicleIdentificationNumber: string) =
+            {
+                Make = make
+                Model = model
+                Odometer = odometer
+                Type = type'
+                VehicleClass = vehicleClass
+                VehicleIdentificationNumber = vehicleIdentificationNumber
+            }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalData =
+        {
+            /// Affiliate (such as travel agency) details for the rental.
+            [<Config.Form>]
+            Affiliate: Update'PaymentDetailsPaymentDetailsCarRentalDataAffiliate option
+            /// Booking confirmation number for the car rental.
+            [<Config.Form>]
+            BookingNumber: string option
+            /// Name of the car rental company.
+            [<Config.Form>]
+            CarrierName: string option
+            /// Customer service phone number for the car rental company.
+            [<Config.Form>]
+            CustomerServicePhoneNumber: string option
+            /// Number of days the car is being rented.
+            [<Config.Form>]
+            DaysRented: int option
+            /// Distance details for the rental.
+            [<Config.Form>]
+            Distance: Update'PaymentDetailsPaymentDetailsCarRentalDataDistance option
+            /// List of drivers for the rental.
+            [<Config.Form>]
+            Drivers: Update'PaymentDetailsPaymentDetailsCarRentalDataDrivers list option
+            /// Drop-off location details.
+            [<Config.Form>]
+            DropOff: Update'PaymentDetailsPaymentDetailsCarRentalDataDropOff option
+            /// Insurance details for the rental.
+            [<Config.Form>]
+            Insurances: Update'PaymentDetailsPaymentDetailsCarRentalDataInsurances list option
+            /// Indicates if the customer was a no-show.
+            [<Config.Form>]
+            NoShowIndicator: bool option
+            /// Pickup location details.
+            [<Config.Form>]
+            Pickup: Update'PaymentDetailsPaymentDetailsCarRentalDataPickup option
+            /// Name of the person renting the vehicle.
+            [<Config.Form>]
+            RenterName: string option
+            /// Total cost breakdown for the rental.
+            [<Config.Form>]
+            Total: Update'PaymentDetailsPaymentDetailsCarRentalDataTotal option
+            /// Vehicle details for the rental.
+            [<Config.Form>]
+            Vehicle: Update'PaymentDetailsPaymentDetailsCarRentalDataVehicle option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsCarRentalData with
+        static member New(?affiliate: Update'PaymentDetailsPaymentDetailsCarRentalDataAffiliate, ?bookingNumber: string, ?carrierName: string, ?customerServicePhoneNumber: string, ?daysRented: int, ?distance: Update'PaymentDetailsPaymentDetailsCarRentalDataDistance, ?drivers: Update'PaymentDetailsPaymentDetailsCarRentalDataDrivers list, ?dropOff: Update'PaymentDetailsPaymentDetailsCarRentalDataDropOff, ?insurances: Update'PaymentDetailsPaymentDetailsCarRentalDataInsurances list, ?noShowIndicator: bool, ?pickup: Update'PaymentDetailsPaymentDetailsCarRentalDataPickup, ?renterName: string, ?total: Update'PaymentDetailsPaymentDetailsCarRentalDataTotal, ?vehicle: Update'PaymentDetailsPaymentDetailsCarRentalDataVehicle) =
+            {
+                Affiliate = affiliate
+                BookingNumber = bookingNumber
+                CarrierName = carrierName
+                CustomerServicePhoneNumber = customerServicePhoneNumber
+                DaysRented = daysRented
+                Distance = distance
+                Drivers = drivers
+                DropOff = dropOff
+                Insurances = insurances
+                NoShowIndicator = noShowIndicator
+                Pickup = pickup
+                RenterName = renterName
+                Total = total
+                Vehicle = vehicle
+            }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataAccommodationAccommodationType =
+        | Apartment
+        | Cabana
+        | House
+        | Penthouse
+        | Room
+        | Standard
+        | Suite
+        | Villa
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataAccommodation =
+        {
+            /// Type of accommodation.
+            [<Config.Form>]
+            AccommodationType: Update'PaymentDetailsPaymentDetailsLodgingDataAccommodationAccommodationType option
+            /// Bed type.
+            [<Config.Form>]
+            BedType: string option
+            /// Daily accommodation rate in cents.
+            [<Config.Form>]
+            DailyRateAmount: int option
+            /// Number of nights.
+            [<Config.Form>]
+            Nights: int option
+            /// Number of rooms, cabanas, apartments, and so on.
+            [<Config.Form>]
+            NumberOfRooms: int option
+            /// Rate type.
+            [<Config.Form>]
+            RateType: string option
+            /// Whether smoking is allowed.
+            [<Config.Form>]
+            SmokingIndicator: bool option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataAccommodation with
+        static member New(?accommodationType: Update'PaymentDetailsPaymentDetailsLodgingDataAccommodationAccommodationType, ?bedType: string, ?dailyRateAmount: int, ?nights: int, ?numberOfRooms: int, ?rateType: string, ?smokingIndicator: bool) =
+            {
+                AccommodationType = accommodationType
+                BedType = bedType
+                DailyRateAmount = dailyRateAmount
+                Nights = nights
+                NumberOfRooms = numberOfRooms
+                RateType = rateType
+                SmokingIndicator = smokingIndicator
+            }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataAffiliate =
+        {
+            /// Affiliate partner code.
+            [<Config.Form>]
+            Code: string option
+            /// Affiliate partner name.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataAffiliate with
+        static member New(?code: string, ?name: string) =
+            {
+                Code = code
+                Name = name
+            }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataGuests =
+        {
+            /// Guest's full name.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataGuests with
+        static member New(?name: string) =
+            {
+                Name = name
+            }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataHostAddress =
+        {
+            /// City, district, suburb, town, or village.
+            [<Config.Form>]
+            City: string option
+            /// Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
+            [<Config.Form>]
+            Country: IsoTypes.IsoCountryCode option
+            /// Address line 1, such as the street, PO Box, or company name.
+            [<JsonPropertyName("line1"); Config.Form>]
+            Line1: string option
+            /// Address line 2, such as the apartment, suite, unit, or building.
+            [<JsonPropertyName("line2"); Config.Form>]
+            Line2: string option
+            /// ZIP or postal code.
+            [<Config.Form>]
+            PostalCode: string option
+            /// State, county, province, or region ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2)).
+            [<Config.Form>]
+            State: string option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataHostAddress with
+        static member New(?city: string, ?country: IsoTypes.IsoCountryCode, ?line1: string, ?line2: string, ?postalCode: string, ?state: string) =
+            {
+                City = city
+                Country = country
+                Line1 = line1
+                Line2 = line2
+                PostalCode = postalCode
+                State = state
+            }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataHostHostType =
+        | Hostel
+        | Hotel
+        | Owner
+        | RentalAgency
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataHost =
+        {
+            /// Address of the host.
+            [<Config.Form>]
+            Address: Update'PaymentDetailsPaymentDetailsLodgingDataHostAddress option
+            /// Host's country of domicile.
+            [<Config.Form>]
+            CountryOfDomicile: string option
+            /// Reference number for the host.
+            [<Config.Form>]
+            HostReference: string option
+            /// Type of host.
+            [<Config.Form>]
+            HostType: Update'PaymentDetailsPaymentDetailsLodgingDataHostHostType option
+            /// Name of the lodging property or host.
+            [<Config.Form>]
+            Name: string option
+            /// Total number of reservations for the host.
+            [<Config.Form>]
+            NumberOfReservations: int option
+            /// Property phone number.
+            [<Config.Form>]
+            PropertyPhoneNumber: string option
+            /// Host's registration date.
+            [<Config.Form>]
+            RegisteredAt: DateTime option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataHost with
+        static member New(?address: Update'PaymentDetailsPaymentDetailsLodgingDataHostAddress, ?countryOfDomicile: string, ?hostReference: string, ?hostType: Update'PaymentDetailsPaymentDetailsLodgingDataHostHostType, ?name: string, ?numberOfReservations: int, ?propertyPhoneNumber: string, ?registeredAt: DateTime) =
+            {
+                Address = address
+                CountryOfDomicile = countryOfDomicile
+                HostReference = hostReference
+                HostType = hostType
+                Name = name
+                NumberOfReservations = numberOfReservations
+                PropertyPhoneNumber = propertyPhoneNumber
+                RegisteredAt = registeredAt
+            }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataInsurancesInsuranceType =
+        | Bankruptcy
+        | Cancelation
+        | Emergency
+        | Medical
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataInsurances =
+        {
+            /// Price of the insurance coverage in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Currency of the insurance amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Name of the insurance company.
+            [<Config.Form>]
+            InsuranceCompanyName: string option
+            /// Type of insurance coverage.
+            [<Config.Form>]
+            InsuranceType: Update'PaymentDetailsPaymentDetailsLodgingDataInsurancesInsuranceType option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataInsurances with
+        static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?insuranceCompanyName: string, ?insuranceType: Update'PaymentDetailsPaymentDetailsLodgingDataInsurancesInsuranceType) =
+            {
+                Amount = amount
+                Currency = currency
+                InsuranceCompanyName = insuranceCompanyName
+                InsuranceType = insuranceType
+            }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataTotalDiscounts =
+        {
+            /// Corporate client discount code.
+            [<Config.Form>]
+            CorporateClientCode: string option
+            /// Coupon code.
+            [<Config.Form>]
+            Coupon: string option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataTotalDiscounts with
+        static member New(?corporateClientCode: string, ?coupon: string) =
+            {
+                CorporateClientCode = corporateClientCode
+                Coupon = coupon
+            }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataTotalExtraChargesType =
+        | GiftShop
+        | Laundry
+        | MiniBar
+        | Other
+        | Phone
+        | Restaurant
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataTotalExtraCharges =
+        {
+            /// Amount of the extra charge in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Type of extra charge.
+            [<Config.Form>]
+            Type: Update'PaymentDetailsPaymentDetailsLodgingDataTotalExtraChargesType option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataTotalExtraCharges with
+        static member New(?amount: int, ?type': Update'PaymentDetailsPaymentDetailsLodgingDataTotalExtraChargesType) =
+            {
+                Amount = amount
+                Type = type'
+            }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataTotalTaxTaxItems =
+        {
+            /// Tax amount in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Tax rate.
+            [<Config.Form>]
+            Rate: int option
+            /// Type of tax applied.
+            [<Config.Form>]
+            Type: string option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataTotalTaxTaxItems with
+        static member New(?amount: int, ?rate: int, ?type': string) =
+            {
+                Amount = amount
+                Rate = rate
+                Type = type'
+            }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataTotalTax =
+        {
+            /// Indicates whether the transaction is tax exempt.
+            [<Config.Form>]
+            TaxExemptIndicator: bool option
+            /// Tax details.
+            [<Config.Form>]
+            TaxItems: Update'PaymentDetailsPaymentDetailsLodgingDataTotalTaxTaxItems list option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataTotalTax with
+        static member New(?taxExemptIndicator: bool, ?taxItems: Update'PaymentDetailsPaymentDetailsLodgingDataTotalTaxTaxItems list) =
+            {
+                TaxExemptIndicator = taxExemptIndicator
+                TaxItems = taxItems
+            }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataTotal =
+        {
+            /// Total price of the lodging reservation in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Cash advances in cents.
+            [<Config.Form>]
+            CashAdvances: int option
+            /// Currency of the total amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Discount details for the lodging.
+            [<Config.Form>]
+            Discounts: Update'PaymentDetailsPaymentDetailsLodgingDataTotalDiscounts option
+            /// Additional charges for the lodging.
+            [<Config.Form>]
+            ExtraCharges: Update'PaymentDetailsPaymentDetailsLodgingDataTotalExtraCharges list option
+            /// Prepaid amount in cents.
+            [<Config.Form>]
+            PrepaidAmount: int option
+            /// Tax breakdown for the lodging reservation.
+            [<Config.Form>]
+            Tax: Update'PaymentDetailsPaymentDetailsLodgingDataTotalTax option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingDataTotal with
+        static member New(?amount: int, ?cashAdvances: int, ?currency: IsoTypes.IsoCurrencyCode, ?discounts: Update'PaymentDetailsPaymentDetailsLodgingDataTotalDiscounts, ?extraCharges: Update'PaymentDetailsPaymentDetailsLodgingDataTotalExtraCharges list, ?prepaidAmount: int, ?tax: Update'PaymentDetailsPaymentDetailsLodgingDataTotalTax) =
+            {
+                Amount = amount
+                CashAdvances = cashAdvances
+                Currency = currency
+                Discounts = discounts
+                ExtraCharges = extraCharges
+                PrepaidAmount = prepaidAmount
+                Tax = tax
+            }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingData =
+        {
+            /// Accommodation details for the lodging.
+            [<Config.Form>]
+            Accommodation: Update'PaymentDetailsPaymentDetailsLodgingDataAccommodation option
+            /// Affiliate details if applicable.
+            [<Config.Form>]
+            Affiliate: Update'PaymentDetailsPaymentDetailsLodgingDataAffiliate option
+            /// Booking confirmation number for the lodging.
+            [<Config.Form>]
+            BookingNumber: string option
+            /// Check-in date.
+            [<Config.Form>]
+            CheckinAt: DateTime option
+            /// Check-out date.
+            [<Config.Form>]
+            CheckoutAt: DateTime option
+            /// Customer service phone number for the lodging company.
+            [<Config.Form>]
+            CustomerServicePhoneNumber: string option
+            /// Whether the lodging is compliant with any hotel fire safety regulations.
+            [<Config.Form>]
+            FireSafetyActComplianceIndicator: bool option
+            /// List of guests for the lodging.
+            [<Config.Form>]
+            Guests: Update'PaymentDetailsPaymentDetailsLodgingDataGuests list option
+            /// Host details for the lodging.
+            [<Config.Form>]
+            Host: Update'PaymentDetailsPaymentDetailsLodgingDataHost option
+            /// List of insurances for the lodging.
+            [<Config.Form>]
+            Insurances: Update'PaymentDetailsPaymentDetailsLodgingDataInsurances list option
+            /// Whether the renter is a no-show.
+            [<Config.Form>]
+            NoShowIndicator: bool option
+            /// Renter ID number for the lodging.
+            [<Config.Form>]
+            RenterIdNumber: string option
+            /// Renter name for the lodging.
+            [<Config.Form>]
+            RenterName: string option
+            /// Total details for the lodging.
+            [<Config.Form>]
+            Total: Update'PaymentDetailsPaymentDetailsLodgingDataTotal option
+        }
+
+    type Update'PaymentDetailsPaymentDetailsLodgingData with
+        static member New(?accommodation: Update'PaymentDetailsPaymentDetailsLodgingDataAccommodation, ?affiliate: Update'PaymentDetailsPaymentDetailsLodgingDataAffiliate, ?bookingNumber: string, ?checkinAt: DateTime, ?checkoutAt: DateTime, ?customerServicePhoneNumber: string, ?fireSafetyActComplianceIndicator: bool, ?guests: Update'PaymentDetailsPaymentDetailsLodgingDataGuests list, ?host: Update'PaymentDetailsPaymentDetailsLodgingDataHost, ?insurances: Update'PaymentDetailsPaymentDetailsLodgingDataInsurances list, ?noShowIndicator: bool, ?renterIdNumber: string, ?renterName: string, ?total: Update'PaymentDetailsPaymentDetailsLodgingDataTotal) =
+            {
+                Accommodation = accommodation
+                Affiliate = affiliate
+                BookingNumber = bookingNumber
+                CheckinAt = checkinAt
+                CheckoutAt = checkoutAt
+                CustomerServicePhoneNumber = customerServicePhoneNumber
+                FireSafetyActComplianceIndicator = fireSafetyActComplianceIndicator
+                Guests = guests
+                Host = host
+                Insurances = insurances
+                NoShowIndicator = noShowIndicator
+                RenterIdNumber = renterIdNumber
+                RenterName = renterName
+                Total = total
+            }
+
     type Update'PaymentDetailsPaymentDetails =
         {
+            /// Car rental data for this PaymentIntent.
+            [<Config.Form>]
+            CarRentalData: Choice<Update'PaymentDetailsPaymentDetailsCarRentalData list,string> option
             /// A unique value to identify the customer. This field is available only for card payments.
             /// This field is truncated to 25 alphanumeric characters, excluding spaces, before being sent to card networks.
             [<Config.Form>]
             CustomerReference: Choice<string,string> option
+            /// Lodging data for this PaymentIntent.
+            [<Config.Form>]
+            LodgingData: Choice<Update'PaymentDetailsPaymentDetailsLodgingData list,string> option
             /// A unique value assigned by the business to identify the transaction. Required for L2 and L3 rates.
             /// For Cards, this field is truncated to 25 alphanumeric characters, excluding spaces, before being sent to card networks. For Klarna, this field is truncated to 255 characters and is visible to customers when they view the order in the Klarna app.
             [<Config.Form>]
@@ -4941,9 +6727,11 @@ module PaymentIntents =
         }
 
     type Update'PaymentDetailsPaymentDetails with
-        static member New(?customerReference: Choice<string,string>, ?orderReference: Choice<string,string>) =
+        static member New(?carRentalData: Choice<Update'PaymentDetailsPaymentDetailsCarRentalData list,string>, ?customerReference: Choice<string,string>, ?lodgingData: Choice<Update'PaymentDetailsPaymentDetailsLodgingData list,string>, ?orderReference: Choice<string,string>) =
             {
+                CarRentalData = carRentalData
                 CustomerReference = customerReference
+                LodgingData = lodgingData
                 OrderReference = orderReference
             }
 
@@ -5455,6 +7243,7 @@ module PaymentIntents =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Update'PaymentMethodDataUpiMandateOptionsAmountType =
@@ -5524,16 +7313,20 @@ module PaymentIntents =
             /// Routing number of the bank account.
             [<Config.Form>]
             RoutingNumber: string option
+            /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+            [<Config.Form>]
+            Token: string option
         }
 
     type Update'PaymentMethodDataUsBankAccount with
-        static member New(?accountHolderType: Update'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Update'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string) =
+        static member New(?accountHolderType: Update'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Update'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string, ?token: string) =
             {
                 AccountHolderType = accountHolderType
                 AccountNumber = accountNumber
                 AccountType = accountType
                 FinancialConnectionsAccount = financialConnectionsAccount
                 RoutingNumber = routingNumber
+                Token = token
             }
 
     type Update'PaymentMethodData =
@@ -5718,13 +7511,16 @@ module PaymentIntents =
             /// If this is an `wechat_pay` PaymentMethod, this hash contains details about the wechat_pay payment method.
             [<Config.Form>]
             WechatPay: string option
+            /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+            [<Config.Form>]
+            Wero: string option
             /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
             [<Config.Form>]
             Zip: string option
         }
 
     type Update'PaymentMethodData with
-        static member New(?acssDebit: Update'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Update'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Update'PaymentMethodDataAuBecsDebit, ?bacsDebit: Update'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Update'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Update'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Update'PaymentMethodDataEps, ?fpx: Update'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Update'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Update'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Update'PaymentMethodDataNaverPay, ?nzBankAccount: Update'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Update'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Update'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Update'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Update'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Update'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Update'PaymentMethodDataType, ?upi: Update'PaymentMethodDataUpi, ?usBankAccount: Update'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?zip: string) =
+        static member New(?acssDebit: Update'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Update'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Update'PaymentMethodDataAuBecsDebit, ?bacsDebit: Update'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Update'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Update'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Update'PaymentMethodDataEps, ?fpx: Update'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Update'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Update'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Update'PaymentMethodDataNaverPay, ?nzBankAccount: Update'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Update'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Update'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Update'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Update'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Update'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Update'PaymentMethodDataType, ?upi: Update'PaymentMethodDataUpi, ?usBankAccount: Update'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?wero: string, ?zip: string) =
             {
                 AcssDebit = acssDebit
                 Affirm = affirm
@@ -5786,6 +7582,7 @@ module PaymentIntents =
                 Upi = upi
                 UsBankAccount = usBankAccount
                 WechatPay = wechatPay
+                Wero = wero
                 Zip = zip
             }
 
@@ -8216,6 +10013,25 @@ module PaymentIntents =
                 SetupFutureUsage = setupFutureUsage
             }
 
+    type Update'PaymentMethodOptionsWeroPaymentMethodOptionsSetupFutureUsage = | [<JsonPropertyName("none")>] None'
+
+    type Update'PaymentMethodOptionsWeroPaymentMethodOptions =
+        {
+            /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+            /// If you provide a Customer with the PaymentIntent, you can use this parameter to [attach the payment method](/payments/save-during-payment) to the Customer after the PaymentIntent is confirmed and the customer completes any required actions. If you don't provide a Customer, you can still [attach](/api/payment_methods/attach) the payment method to a Customer after the transaction completes.
+            /// If the payment method is `card_present` and isn't a digital wallet, Stripe creates and attaches a [generated_card](/api/charges/object#charge_object-payment_method_details-card_present-generated_card) payment method representing the card to the Customer instead.
+            /// When processing card payments, Stripe uses `setup_future_usage` to help you comply with regional legislation and network rules, such as [SCA](/strong-customer-authentication).
+            /// If you've already set `setup_future_usage` and you're performing a request using a publishable key, you can only update the value from `on_session` to `off_session`.
+            [<Config.Form>]
+            SetupFutureUsage: Update'PaymentMethodOptionsWeroPaymentMethodOptionsSetupFutureUsage option
+        }
+
+    type Update'PaymentMethodOptionsWeroPaymentMethodOptions with
+        static member New(?setupFutureUsage: Update'PaymentMethodOptionsWeroPaymentMethodOptionsSetupFutureUsage) =
+            {
+                SetupFutureUsage = setupFutureUsage
+            }
+
     type Update'PaymentMethodOptionsZipPaymentMethodOptionsSetupFutureUsage = | [<JsonPropertyName("none")>] None'
 
     type Update'PaymentMethodOptionsZipPaymentMethodOptions =
@@ -8409,13 +10225,16 @@ module PaymentIntents =
             /// If this is a `wechat_pay` PaymentMethod, this sub-hash contains details about the WeChat Pay payment method options.
             [<Config.Form>]
             WechatPay: Choice<Update'PaymentMethodOptionsWechatPayPaymentMethodOptions,string> option
+            /// If this is a `wero` PaymentMethod, this sub-hash contains details about the Wero payment method options.
+            [<Config.Form>]
+            Wero: Choice<Update'PaymentMethodOptionsWeroPaymentMethodOptions,string> option
             /// If this is a `zip` PaymentMethod, this sub-hash contains details about the Zip payment method options.
             [<Config.Form>]
             Zip: Choice<Update'PaymentMethodOptionsZipPaymentMethodOptions,string> option
         }
 
     type Update'PaymentMethodOptions with
-        static member New(?acssDebit: Choice<Update'PaymentMethodOptionsAcssDebitPaymentIntentPaymentMethodOptions,string>, ?affirm: Choice<Update'PaymentMethodOptionsAffirmPaymentMethodOptions,string>, ?afterpayClearpay: Choice<Update'PaymentMethodOptionsAfterpayClearpayPaymentMethodOptions,string>, ?alipay: Choice<Update'PaymentMethodOptionsAlipayPaymentMethodOptions,string>, ?alma: Choice<Update'PaymentMethodOptionsAlmaPaymentMethodOptions,string>, ?amazonPay: Choice<Update'PaymentMethodOptionsAmazonPayPaymentMethodOptions,string>, ?auBecsDebit: Choice<Update'PaymentMethodOptionsAuBecsDebitPaymentIntentPaymentMethodOptions,string>, ?bacsDebit: Choice<Update'PaymentMethodOptionsBacsDebitPaymentIntentPaymentMethodOptions,string>, ?bancontact: Choice<Update'PaymentMethodOptionsBancontactPaymentMethodOptions,string>, ?billie: Choice<Update'PaymentMethodOptionsBilliePaymentMethodOptions,string>, ?bizum: Choice<string,string>, ?blik: Choice<Update'PaymentMethodOptionsBlikPaymentIntentPaymentMethodOptions,string>, ?boleto: Choice<Update'PaymentMethodOptionsBoletoPaymentMethodOptions,string>, ?card: Choice<Update'PaymentMethodOptionsCardPaymentIntent,string>, ?cardPresent: Choice<Update'PaymentMethodOptionsCardPresentPaymentMethodOptions,string>, ?cashapp: Choice<Update'PaymentMethodOptionsCashappPaymentIntentPaymentMethodOptions,string>, ?crypto: Choice<Update'PaymentMethodOptionsCryptoPaymentMethodOptions,string>, ?customerBalance: Choice<Update'PaymentMethodOptionsCustomerBalancePaymentIntentPaymentMethodOptions,string>, ?eps: Choice<Update'PaymentMethodOptionsEpsPaymentIntentPaymentMethodOptions,string>, ?fpx: Choice<Update'PaymentMethodOptionsFpxPaymentMethodOptions,string>, ?giropay: Choice<Update'PaymentMethodOptionsGiropayPaymentMethodOptions,string>, ?grabpay: Choice<Update'PaymentMethodOptionsGrabpayPaymentMethodOptions,string>, ?ideal: Choice<Update'PaymentMethodOptionsIdealPaymentMethodOptions,string>, ?interacPresent: Choice<string,string>, ?kakaoPay: Choice<Update'PaymentMethodOptionsKakaoPayPaymentMethodOptions,string>, ?klarna: Choice<Update'PaymentMethodOptionsKlarnaPaymentMethodOptions,string>, ?konbini: Choice<Update'PaymentMethodOptionsKonbiniPaymentMethodOptions,string>, ?krCard: Choice<Update'PaymentMethodOptionsKrCardPaymentMethodOptions,string>, ?link: Choice<Update'PaymentMethodOptionsLinkPaymentIntentPaymentMethodOptions,string>, ?mbWay: Choice<Update'PaymentMethodOptionsMbWayPaymentMethodOptions,string>, ?mobilepay: Choice<Update'PaymentMethodOptionsMobilepayPaymentMethodOptions,string>, ?multibanco: Choice<Update'PaymentMethodOptionsMultibancoPaymentMethodOptions,string>, ?naverPay: Choice<Update'PaymentMethodOptionsNaverPayPaymentMethodOptions,string>, ?nzBankAccount: Choice<Update'PaymentMethodOptionsNzBankAccountPaymentIntentPaymentMethodOptions,string>, ?oxxo: Choice<Update'PaymentMethodOptionsOxxoPaymentMethodOptions,string>, ?p24: Choice<Update'PaymentMethodOptionsP24PaymentMethodOptions,string>, ?payByBank: Choice<string,string>, ?payco: Choice<Update'PaymentMethodOptionsPaycoPaymentMethodOptions,string>, ?paynow: Choice<Update'PaymentMethodOptionsPaynowPaymentMethodOptions,string>, ?paypal: Choice<Update'PaymentMethodOptionsPaypalPaymentMethodOptions,string>, ?paypay: Choice<string,string>, ?payto: Choice<Update'PaymentMethodOptionsPaytoPaymentIntentPaymentMethodOptions,string>, ?pix: Choice<Update'PaymentMethodOptionsPixPaymentMethodOptions,string>, ?promptpay: Choice<Update'PaymentMethodOptionsPromptpayPaymentMethodOptions,string>, ?revolutPay: Choice<Update'PaymentMethodOptionsRevolutPayPaymentMethodOptions,string>, ?samsungPay: Choice<Update'PaymentMethodOptionsSamsungPayPaymentMethodOptions,string>, ?satispay: Choice<Update'PaymentMethodOptionsSatispayPaymentMethodOptions,string>, ?scalapay: Choice<Update'PaymentMethodOptionsScalapayPaymentMethodOptions,string>, ?sepaDebit: Choice<Update'PaymentMethodOptionsSepaDebitPaymentIntentPaymentMethodOptions,string>, ?sequra: Choice<Update'PaymentMethodOptionsSequraPaymentMethodOptions,string>, ?sofort: Choice<Update'PaymentMethodOptionsSofortPaymentMethodOptions,string>, ?sunbit: Choice<Update'PaymentMethodOptionsSunbitPaymentMethodOptions,string>, ?swish: Choice<Update'PaymentMethodOptionsSwishPaymentIntentPaymentMethodOptions,string>, ?twint: Choice<Update'PaymentMethodOptionsTwintPaymentMethodOptions,string>, ?upi: Choice<Update'PaymentMethodOptionsUpiPaymentMethodOptions,string>, ?usBankAccount: Choice<Update'PaymentMethodOptionsUsBankAccountPaymentIntentPaymentMethodOptions,string>, ?wechatPay: Choice<Update'PaymentMethodOptionsWechatPayPaymentMethodOptions,string>, ?zip: Choice<Update'PaymentMethodOptionsZipPaymentMethodOptions,string>) =
+        static member New(?acssDebit: Choice<Update'PaymentMethodOptionsAcssDebitPaymentIntentPaymentMethodOptions,string>, ?affirm: Choice<Update'PaymentMethodOptionsAffirmPaymentMethodOptions,string>, ?afterpayClearpay: Choice<Update'PaymentMethodOptionsAfterpayClearpayPaymentMethodOptions,string>, ?alipay: Choice<Update'PaymentMethodOptionsAlipayPaymentMethodOptions,string>, ?alma: Choice<Update'PaymentMethodOptionsAlmaPaymentMethodOptions,string>, ?amazonPay: Choice<Update'PaymentMethodOptionsAmazonPayPaymentMethodOptions,string>, ?auBecsDebit: Choice<Update'PaymentMethodOptionsAuBecsDebitPaymentIntentPaymentMethodOptions,string>, ?bacsDebit: Choice<Update'PaymentMethodOptionsBacsDebitPaymentIntentPaymentMethodOptions,string>, ?bancontact: Choice<Update'PaymentMethodOptionsBancontactPaymentMethodOptions,string>, ?billie: Choice<Update'PaymentMethodOptionsBilliePaymentMethodOptions,string>, ?bizum: Choice<string,string>, ?blik: Choice<Update'PaymentMethodOptionsBlikPaymentIntentPaymentMethodOptions,string>, ?boleto: Choice<Update'PaymentMethodOptionsBoletoPaymentMethodOptions,string>, ?card: Choice<Update'PaymentMethodOptionsCardPaymentIntent,string>, ?cardPresent: Choice<Update'PaymentMethodOptionsCardPresentPaymentMethodOptions,string>, ?cashapp: Choice<Update'PaymentMethodOptionsCashappPaymentIntentPaymentMethodOptions,string>, ?crypto: Choice<Update'PaymentMethodOptionsCryptoPaymentMethodOptions,string>, ?customerBalance: Choice<Update'PaymentMethodOptionsCustomerBalancePaymentIntentPaymentMethodOptions,string>, ?eps: Choice<Update'PaymentMethodOptionsEpsPaymentIntentPaymentMethodOptions,string>, ?fpx: Choice<Update'PaymentMethodOptionsFpxPaymentMethodOptions,string>, ?giropay: Choice<Update'PaymentMethodOptionsGiropayPaymentMethodOptions,string>, ?grabpay: Choice<Update'PaymentMethodOptionsGrabpayPaymentMethodOptions,string>, ?ideal: Choice<Update'PaymentMethodOptionsIdealPaymentMethodOptions,string>, ?interacPresent: Choice<string,string>, ?kakaoPay: Choice<Update'PaymentMethodOptionsKakaoPayPaymentMethodOptions,string>, ?klarna: Choice<Update'PaymentMethodOptionsKlarnaPaymentMethodOptions,string>, ?konbini: Choice<Update'PaymentMethodOptionsKonbiniPaymentMethodOptions,string>, ?krCard: Choice<Update'PaymentMethodOptionsKrCardPaymentMethodOptions,string>, ?link: Choice<Update'PaymentMethodOptionsLinkPaymentIntentPaymentMethodOptions,string>, ?mbWay: Choice<Update'PaymentMethodOptionsMbWayPaymentMethodOptions,string>, ?mobilepay: Choice<Update'PaymentMethodOptionsMobilepayPaymentMethodOptions,string>, ?multibanco: Choice<Update'PaymentMethodOptionsMultibancoPaymentMethodOptions,string>, ?naverPay: Choice<Update'PaymentMethodOptionsNaverPayPaymentMethodOptions,string>, ?nzBankAccount: Choice<Update'PaymentMethodOptionsNzBankAccountPaymentIntentPaymentMethodOptions,string>, ?oxxo: Choice<Update'PaymentMethodOptionsOxxoPaymentMethodOptions,string>, ?p24: Choice<Update'PaymentMethodOptionsP24PaymentMethodOptions,string>, ?payByBank: Choice<string,string>, ?payco: Choice<Update'PaymentMethodOptionsPaycoPaymentMethodOptions,string>, ?paynow: Choice<Update'PaymentMethodOptionsPaynowPaymentMethodOptions,string>, ?paypal: Choice<Update'PaymentMethodOptionsPaypalPaymentMethodOptions,string>, ?paypay: Choice<string,string>, ?payto: Choice<Update'PaymentMethodOptionsPaytoPaymentIntentPaymentMethodOptions,string>, ?pix: Choice<Update'PaymentMethodOptionsPixPaymentMethodOptions,string>, ?promptpay: Choice<Update'PaymentMethodOptionsPromptpayPaymentMethodOptions,string>, ?revolutPay: Choice<Update'PaymentMethodOptionsRevolutPayPaymentMethodOptions,string>, ?samsungPay: Choice<Update'PaymentMethodOptionsSamsungPayPaymentMethodOptions,string>, ?satispay: Choice<Update'PaymentMethodOptionsSatispayPaymentMethodOptions,string>, ?scalapay: Choice<Update'PaymentMethodOptionsScalapayPaymentMethodOptions,string>, ?sepaDebit: Choice<Update'PaymentMethodOptionsSepaDebitPaymentIntentPaymentMethodOptions,string>, ?sequra: Choice<Update'PaymentMethodOptionsSequraPaymentMethodOptions,string>, ?sofort: Choice<Update'PaymentMethodOptionsSofortPaymentMethodOptions,string>, ?sunbit: Choice<Update'PaymentMethodOptionsSunbitPaymentMethodOptions,string>, ?swish: Choice<Update'PaymentMethodOptionsSwishPaymentIntentPaymentMethodOptions,string>, ?twint: Choice<Update'PaymentMethodOptionsTwintPaymentMethodOptions,string>, ?upi: Choice<Update'PaymentMethodOptionsUpiPaymentMethodOptions,string>, ?usBankAccount: Choice<Update'PaymentMethodOptionsUsBankAccountPaymentIntentPaymentMethodOptions,string>, ?wechatPay: Choice<Update'PaymentMethodOptionsWechatPayPaymentMethodOptions,string>, ?wero: Choice<Update'PaymentMethodOptionsWeroPaymentMethodOptions,string>, ?zip: Choice<Update'PaymentMethodOptionsZipPaymentMethodOptions,string>) =
             {
                 AcssDebit = acssDebit
                 Affirm = affirm
@@ -8474,6 +10293,7 @@ module PaymentIntents =
                 Upi = upi
                 UsBankAccount = usBankAccount
                 WechatPay = wechatPay
+                Wero = wero
                 Zip = zip
             }
 
@@ -8667,7 +10487,7 @@ module PaymentIntents =
             /// Setting this value for a card charge returns an error. For card charges, set the [statement_descriptor_suffix](https://docs.stripe.com/get-started/account/statement-descriptors#dynamic) instead.
             [<Config.Form>]
             StatementDescriptor: string option
-            /// Provides information about a card charge. Concatenated to the account's [statement descriptor prefix](https://docs.stripe.com/get-started/account/statement-descriptors#static) to form the complete statement descriptor that appears on the customer's statement.
+            /// Provides information about a card charge. Concatenated to the account's [statement descriptor prefix](https://docs.stripe.com/get-started/account/statement-descriptors#static) to form the complete statement descriptor that appears on the customer's statement. A suffix longer than 22 characters returns an error. If a valid suffix makes the complete statement descriptor longer than 22 characters, Stripe truncates the descriptor instead of returning an error. Learn how to [fit the suffix in the complete descriptor](https://docs.stripe.com/get-started/account/statement-descriptors#suffix-length).
             [<Config.Form>]
             StatementDescriptorSuffix: string option
             /// Use this parameter to automatically create a Transfer when the payment succeeds. Learn more about the [use case for connected accounts](https://docs.stripe.com/payments/connected-accounts).
@@ -8826,7 +10646,7 @@ module PaymentIntentsApplyCustomerBalance =
             [<Config.Path>]
             Intent: string
             /// Amount that you intend to apply to this PaymentIntent from the customer’s cash balance. If the PaymentIntent was created by an Invoice, the full amount of the PaymentIntent is applied regardless of this parameter.
-            /// A positive integer representing how much to charge in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) (for example, 100 cents to charge 1 USD or 100 to charge 100 JPY, a zero-decimal currency). The maximum amount is the amount of the PaymentIntent.
+            /// A positive integer representing how much to charge in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) (for example, 100 cents to charge 1 USD or 100 to charge 100 JPY, a zero-decimal currency). The maximum amount is the amount remaining on the PaymentIntent.
             /// When you omit the amount, it defaults to the remaining amount requested on the PaymentIntent.
             [<Config.Form>]
             Amount: int option
@@ -9155,22 +10975,898 @@ module PaymentIntentsCapture =
                 Inputs = inputs
             }
 
-    type Capture'PaymentDetailsPaymentDetailsCaptureParams =
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataAffiliate =
         {
+            /// Affiliate partner code.
+            [<Config.Form>]
+            Code: string option
+            /// Name of affiliate partner.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataAffiliate with
+        static member New(?code: string, ?name: string) =
+            {
+                Code = code
+                Name = name
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDistanceUnit =
+        | Kilometers
+        | Miles
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDistance =
+        {
+            /// Distance traveled.
+            [<Config.Form>]
+            Amount: int option
+            /// Unit of measurement for the distance traveled. One of `miles` or `kilometers`.
+            [<Config.Form>]
+            Unit: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDistanceUnit option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDistance with
+        static member New(?amount: int, ?unit: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDistanceUnit) =
+            {
+                Amount = amount
+                Unit = unit
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDriversDateOfBirth =
+        {
+            /// Day of birth (1-31).
+            [<Config.Form>]
+            Day: int option
+            /// Month of birth (1-12).
+            [<Config.Form>]
+            Month: int option
+            /// Year of birth (1900 or later).
+            [<Config.Form>]
+            Year: int option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDriversDateOfBirth with
+        static member New(?day: int, ?month: int, ?year: int) =
+            {
+                Day = day
+                Month = month
+                Year = year
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDrivers =
+        {
+            /// Driver's date of birth.
+            [<Config.Form>]
+            DateOfBirth: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDriversDateOfBirth option
+            /// Driver's identification number.
+            [<Config.Form>]
+            DriverIdentificationNumber: string option
+            /// Driver's tax number.
+            [<Config.Form>]
+            DriverTaxNumber: string option
+            /// Driver's full name.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDrivers with
+        static member New(?dateOfBirth: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDriversDateOfBirth, ?driverIdentificationNumber: string, ?driverTaxNumber: string, ?name: string) =
+            {
+                DateOfBirth = dateOfBirth
+                DriverIdentificationNumber = driverIdentificationNumber
+                DriverTaxNumber = driverTaxNumber
+                Name = name
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDropOffAddress =
+        {
+            /// City, district, suburb, town, or village.
+            [<Config.Form>]
+            City: string option
+            /// Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
+            [<Config.Form>]
+            Country: IsoTypes.IsoCountryCode option
+            /// Address line 1, such as the street, PO Box, or company name.
+            [<JsonPropertyName("line1"); Config.Form>]
+            Line1: string option
+            /// Address line 2, such as the apartment, suite, unit, or building.
+            [<JsonPropertyName("line2"); Config.Form>]
+            Line2: string option
+            /// ZIP or postal code.
+            [<Config.Form>]
+            PostalCode: string option
+            /// State, county, province, or region ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2)).
+            [<Config.Form>]
+            State: string option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDropOffAddress with
+        static member New(?city: string, ?country: IsoTypes.IsoCountryCode, ?line1: string, ?line2: string, ?postalCode: string, ?state: string) =
+            {
+                City = city
+                Country = country
+                Line1 = line1
+                Line2 = line2
+                PostalCode = postalCode
+                State = state
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDropOff =
+        {
+            /// Address of the rental location.
+            [<Config.Form>]
+            Address: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDropOffAddress option
+            /// Location name.
+            [<Config.Form>]
+            LocationName: string option
+            /// Timestamp for the location.
+            [<Config.Form>]
+            Time: DateTime option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDropOff with
+        static member New(?address: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDropOffAddress, ?locationName: string, ?time: DateTime) =
+            {
+                Address = address
+                LocationName = locationName
+                Time = time
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataInsurancesInsuranceType =
+        | LiabilitySupplement
+        | LossDamageWaiver
+        | Other
+        | PartialDamageWaiver
+        | PersonalAccident
+        | PersonalEffects
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataInsurances =
+        {
+            /// Amount of the insurance coverage in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Currency of the insurance amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Name of the insurance company.
+            [<Config.Form>]
+            InsuranceCompanyName: string option
+            /// Type of insurance coverage.
+            [<Config.Form>]
+            InsuranceType: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataInsurancesInsuranceType option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataInsurances with
+        static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?insuranceCompanyName: string, ?insuranceType: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataInsurancesInsuranceType) =
+            {
+                Amount = amount
+                Currency = currency
+                InsuranceCompanyName = insuranceCompanyName
+                InsuranceType = insuranceType
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataPickupAddress =
+        {
+            /// City, district, suburb, town, or village.
+            [<Config.Form>]
+            City: string option
+            /// Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
+            [<Config.Form>]
+            Country: IsoTypes.IsoCountryCode option
+            /// Address line 1, such as the street, PO Box, or company name.
+            [<JsonPropertyName("line1"); Config.Form>]
+            Line1: string option
+            /// Address line 2, such as the apartment, suite, unit, or building.
+            [<JsonPropertyName("line2"); Config.Form>]
+            Line2: string option
+            /// ZIP or postal code.
+            [<Config.Form>]
+            PostalCode: string option
+            /// State, county, province, or region ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2)).
+            [<Config.Form>]
+            State: string option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataPickupAddress with
+        static member New(?city: string, ?country: IsoTypes.IsoCountryCode, ?line1: string, ?line2: string, ?postalCode: string, ?state: string) =
+            {
+                City = city
+                Country = country
+                Line1 = line1
+                Line2 = line2
+                PostalCode = postalCode
+                State = state
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataPickup =
+        {
+            /// Address of the rental location.
+            [<Config.Form>]
+            Address: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataPickupAddress option
+            /// Location name.
+            [<Config.Form>]
+            LocationName: string option
+            /// Timestamp for the location.
+            [<Config.Form>]
+            Time: DateTime option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataPickup with
+        static member New(?address: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataPickupAddress, ?locationName: string, ?time: DateTime) =
+            {
+                Address = address
+                LocationName = locationName
+                Time = time
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalDiscounts =
+        {
+            /// Corporate client discount code.
+            [<Config.Form>]
+            CorporateClientCode: string option
+            /// Coupon code applied to the rental.
+            [<Config.Form>]
+            Coupon: string option
+            /// Maximum number of free miles or kilometers included.
+            [<Config.Form>]
+            MaximumFreeMilesOrKilometers: int option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalDiscounts with
+        static member New(?corporateClientCode: string, ?coupon: string, ?maximumFreeMilesOrKilometers: int) =
+            {
+                CorporateClientCode = corporateClientCode
+                Coupon = coupon
+                MaximumFreeMilesOrKilometers = maximumFreeMilesOrKilometers
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalExtraChargesType =
+        | ExtraMileage
+        | Gas
+        | Gps
+        | LateCharge
+        | OneWayDropOff
+        | Other
+        | Parking
+        | Phone
+        | RegularMileage
+        | Towing
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalExtraCharges =
+        {
+            /// Amount of the extra charge in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Type of extra charge.
+            [<Config.Form>]
+            Type: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalExtraChargesType option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalExtraCharges with
+        static member New(?amount: int, ?type': Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalExtraChargesType) =
+            {
+                Amount = amount
+                Type = type'
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalRateUnit =
+        | Days
+        | Kilometers
+        | Miles
+        | Months
+        | Weeks
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalTaxTaxItems =
+        {
+            /// Tax amount.
+            [<Config.Form>]
+            Amount: int option
+            /// Tax rate applied.
+            [<Config.Form>]
+            Rate: int option
+            /// Type of tax applied.
+            [<Config.Form>]
+            Type: string option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalTaxTaxItems with
+        static member New(?amount: int, ?rate: int, ?type': string) =
+            {
+                Amount = amount
+                Rate = rate
+                Type = type'
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalTax =
+        {
+            /// Indicates if the transaction is tax exempt.
+            [<Config.Form>]
+            TaxExemptIndicator: bool option
+            /// Array of tax details.
+            [<Config.Form>]
+            TaxItems: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalTaxTaxItems list option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalTax with
+        static member New(?taxExemptIndicator: bool, ?taxItems: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalTaxTaxItems list) =
+            {
+                TaxExemptIndicator = taxExemptIndicator
+                TaxItems = taxItems
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotal =
+        {
+            /// Total amount in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Currency of the amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Discount details for the rental.
+            [<Config.Form>]
+            Discounts: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalDiscounts option
+            /// Additional charges for the rental.
+            [<Config.Form>]
+            ExtraCharges: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalExtraCharges list option
+            /// Rate per unit for the rental.
+            [<Config.Form>]
+            RatePerUnit: int option
+            /// Unit of measurement for the rate.
+            [<Config.Form>]
+            RateUnit: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalRateUnit option
+            /// Tax breakdown for the rental.
+            [<Config.Form>]
+            Tax: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalTax option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotal with
+        static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?discounts: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalDiscounts, ?extraCharges: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalExtraCharges list, ?ratePerUnit: int, ?rateUnit: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalRateUnit, ?tax: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotalTax) =
+            {
+                Amount = amount
+                Currency = currency
+                Discounts = discounts
+                ExtraCharges = extraCharges
+                RatePerUnit = ratePerUnit
+                RateUnit = rateUnit
+                Tax = tax
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataVehicleType =
+        | CargoVan
+        | Compact
+        | Economy
+        | Exotic
+        | ExoticSuv
+        | FifteenPassengerVan
+        | FourWheelDrive
+        | FullSize
+        | Intermediate
+        | LargeSuv
+        | LargeTruck
+        | Luxury
+        | MediumSuv
+        | Midsize
+        | Mini
+        | Minivan
+        | Miscellaneous
+        | Moped
+        | MovingVan
+        | Premium
+        | Regular
+        | SmallMediumTruck
+        | SmallSuv
+        | Special
+        | Standard
+        | Stretch
+        | Subcompact
+        | Taxi
+        | TwelveFootTruck
+        | TwelvePassengerVan
+        | TwentyFootTruck
+        | TwentyFourFootTruck
+        | TwentySixFootTruck
+        | Unique
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataVehicleVehicleClass =
+        | Business
+        | Economy
+        | FirstClass
+        | PremiumEconomy
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataVehicle =
+        {
+            /// Make of the rental vehicle.
+            [<Config.Form>]
+            Make: string option
+            /// Model of the rental vehicle.
+            [<Config.Form>]
+            Model: string option
+            /// Odometer reading at the time of rental.
+            [<Config.Form>]
+            Odometer: int option
+            /// Type of the rental vehicle.
+            [<Config.Form>]
+            Type: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataVehicleType option
+            /// Class of the rental vehicle.
+            [<Config.Form>]
+            VehicleClass: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataVehicleVehicleClass option
+            /// Vehicle identification number (VIN).
+            [<Config.Form>]
+            VehicleIdentificationNumber: string option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataVehicle with
+        static member New(?make: string, ?model: string, ?odometer: int, ?type': Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataVehicleType, ?vehicleClass: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataVehicleVehicleClass, ?vehicleIdentificationNumber: string) =
+            {
+                Make = make
+                Model = model
+                Odometer = odometer
+                Type = type'
+                VehicleClass = vehicleClass
+                VehicleIdentificationNumber = vehicleIdentificationNumber
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalData =
+        {
+            /// Affiliate (such as travel agency) details for the rental.
+            [<Config.Form>]
+            Affiliate: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataAffiliate option
+            /// Booking confirmation number for the car rental.
+            [<Config.Form>]
+            BookingNumber: string option
+            /// Name of the car rental company.
+            [<Config.Form>]
+            CarrierName: string option
+            /// Customer service phone number for the car rental company.
+            [<Config.Form>]
+            CustomerServicePhoneNumber: string option
+            /// Number of days the car is being rented.
+            [<Config.Form>]
+            DaysRented: int option
+            /// Distance details for the rental.
+            [<Config.Form>]
+            Distance: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDistance option
+            /// List of drivers for the rental.
+            [<Config.Form>]
+            Drivers: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDrivers list option
+            /// Drop-off location details.
+            [<Config.Form>]
+            DropOff: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDropOff option
+            /// Insurance details for the rental.
+            [<Config.Form>]
+            Insurances: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataInsurances list option
+            /// Indicates if the customer was a no-show.
+            [<Config.Form>]
+            NoShowIndicator: bool option
+            /// Pickup location details.
+            [<Config.Form>]
+            Pickup: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataPickup option
+            /// Name of the person renting the vehicle.
+            [<Config.Form>]
+            RenterName: string option
+            /// Total cost breakdown for the rental.
+            [<Config.Form>]
+            Total: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotal option
+            /// Vehicle details for the rental.
+            [<Config.Form>]
+            Vehicle: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataVehicle option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalData with
+        static member New(?affiliate: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataAffiliate, ?bookingNumber: string, ?carrierName: string, ?customerServicePhoneNumber: string, ?daysRented: int, ?distance: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDistance, ?drivers: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDrivers list, ?dropOff: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataDropOff, ?insurances: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataInsurances list, ?noShowIndicator: bool, ?pickup: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataPickup, ?renterName: string, ?total: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataTotal, ?vehicle: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalDataVehicle) =
+            {
+                Affiliate = affiliate
+                BookingNumber = bookingNumber
+                CarrierName = carrierName
+                CustomerServicePhoneNumber = customerServicePhoneNumber
+                DaysRented = daysRented
+                Distance = distance
+                Drivers = drivers
+                DropOff = dropOff
+                Insurances = insurances
+                NoShowIndicator = noShowIndicator
+                Pickup = pickup
+                RenterName = renterName
+                Total = total
+                Vehicle = vehicle
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataAccommodationAccommodationType =
+        | Apartment
+        | Cabana
+        | House
+        | Penthouse
+        | Room
+        | Standard
+        | Suite
+        | Villa
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataAccommodation =
+        {
+            /// Type of accommodation.
+            [<Config.Form>]
+            AccommodationType:
+                Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataAccommodationAccommodationType option
+            /// Bed type.
+            [<Config.Form>]
+            BedType: string option
+            /// Daily accommodation rate in cents.
+            [<Config.Form>]
+            DailyRateAmount: int option
+            /// Number of nights.
+            [<Config.Form>]
+            Nights: int option
+            /// Number of rooms, cabanas, apartments, and so on.
+            [<Config.Form>]
+            NumberOfRooms: int option
+            /// Rate type.
+            [<Config.Form>]
+            RateType: string option
+            /// Whether smoking is allowed.
+            [<Config.Form>]
+            SmokingIndicator: bool option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataAccommodation with
+        static member New(?accommodationType: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataAccommodationAccommodationType, ?bedType: string, ?dailyRateAmount: int, ?nights: int, ?numberOfRooms: int, ?rateType: string, ?smokingIndicator: bool) =
+            {
+                AccommodationType = accommodationType
+                BedType = bedType
+                DailyRateAmount = dailyRateAmount
+                Nights = nights
+                NumberOfRooms = numberOfRooms
+                RateType = rateType
+                SmokingIndicator = smokingIndicator
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataAffiliate =
+        {
+            /// Affiliate partner code.
+            [<Config.Form>]
+            Code: string option
+            /// Affiliate partner name.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataAffiliate with
+        static member New(?code: string, ?name: string) =
+            {
+                Code = code
+                Name = name
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataGuests =
+        {
+            /// Guest's full name.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataGuests with
+        static member New(?name: string) =
+            {
+                Name = name
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataHostAddress =
+        {
+            /// City, district, suburb, town, or village.
+            [<Config.Form>]
+            City: string option
+            /// Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
+            [<Config.Form>]
+            Country: IsoTypes.IsoCountryCode option
+            /// Address line 1, such as the street, PO Box, or company name.
+            [<JsonPropertyName("line1"); Config.Form>]
+            Line1: string option
+            /// Address line 2, such as the apartment, suite, unit, or building.
+            [<JsonPropertyName("line2"); Config.Form>]
+            Line2: string option
+            /// ZIP or postal code.
+            [<Config.Form>]
+            PostalCode: string option
+            /// State, county, province, or region ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2)).
+            [<Config.Form>]
+            State: string option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataHostAddress with
+        static member New(?city: string, ?country: IsoTypes.IsoCountryCode, ?line1: string, ?line2: string, ?postalCode: string, ?state: string) =
+            {
+                City = city
+                Country = country
+                Line1 = line1
+                Line2 = line2
+                PostalCode = postalCode
+                State = state
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataHostHostType =
+        | Hostel
+        | Hotel
+        | Owner
+        | RentalAgency
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataHost =
+        {
+            /// Address of the host.
+            [<Config.Form>]
+            Address: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataHostAddress option
+            /// Host's country of domicile.
+            [<Config.Form>]
+            CountryOfDomicile: string option
+            /// Reference number for the host.
+            [<Config.Form>]
+            HostReference: string option
+            /// Type of host.
+            [<Config.Form>]
+            HostType: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataHostHostType option
+            /// Name of the lodging property or host.
+            [<Config.Form>]
+            Name: string option
+            /// Total number of reservations for the host.
+            [<Config.Form>]
+            NumberOfReservations: int option
+            /// Property phone number.
+            [<Config.Form>]
+            PropertyPhoneNumber: string option
+            /// Host's registration date.
+            [<Config.Form>]
+            RegisteredAt: DateTime option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataHost with
+        static member New(?address: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataHostAddress, ?countryOfDomicile: string, ?hostReference: string, ?hostType: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataHostHostType, ?name: string, ?numberOfReservations: int, ?propertyPhoneNumber: string, ?registeredAt: DateTime) =
+            {
+                Address = address
+                CountryOfDomicile = countryOfDomicile
+                HostReference = hostReference
+                HostType = hostType
+                Name = name
+                NumberOfReservations = numberOfReservations
+                PropertyPhoneNumber = propertyPhoneNumber
+                RegisteredAt = registeredAt
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataInsurancesInsuranceType =
+        | Bankruptcy
+        | Cancelation
+        | Emergency
+        | Medical
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataInsurances =
+        {
+            /// Price of the insurance coverage in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Currency of the insurance amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Name of the insurance company.
+            [<Config.Form>]
+            InsuranceCompanyName: string option
+            /// Type of insurance coverage.
+            [<Config.Form>]
+            InsuranceType: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataInsurancesInsuranceType option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataInsurances with
+        static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?insuranceCompanyName: string, ?insuranceType: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataInsurancesInsuranceType) =
+            {
+                Amount = amount
+                Currency = currency
+                InsuranceCompanyName = insuranceCompanyName
+                InsuranceType = insuranceType
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalDiscounts =
+        {
+            /// Corporate client discount code.
+            [<Config.Form>]
+            CorporateClientCode: string option
+            /// Coupon code.
+            [<Config.Form>]
+            Coupon: string option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalDiscounts with
+        static member New(?corporateClientCode: string, ?coupon: string) =
+            {
+                CorporateClientCode = corporateClientCode
+                Coupon = coupon
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalExtraChargesType =
+        | GiftShop
+        | Laundry
+        | MiniBar
+        | Other
+        | Phone
+        | Restaurant
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalExtraCharges =
+        {
+            /// Amount of the extra charge in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Type of extra charge.
+            [<Config.Form>]
+            Type: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalExtraChargesType option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalExtraCharges with
+        static member New(?amount: int, ?type': Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalExtraChargesType) =
+            {
+                Amount = amount
+                Type = type'
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalTaxTaxItems =
+        {
+            /// Tax amount in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Tax rate.
+            [<Config.Form>]
+            Rate: int option
+            /// Type of tax applied.
+            [<Config.Form>]
+            Type: string option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalTaxTaxItems with
+        static member New(?amount: int, ?rate: int, ?type': string) =
+            {
+                Amount = amount
+                Rate = rate
+                Type = type'
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalTax =
+        {
+            /// Indicates whether the transaction is tax exempt.
+            [<Config.Form>]
+            TaxExemptIndicator: bool option
+            /// Tax details.
+            [<Config.Form>]
+            TaxItems: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalTaxTaxItems list option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalTax with
+        static member New(?taxExemptIndicator: bool, ?taxItems: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalTaxTaxItems list) =
+            {
+                TaxExemptIndicator = taxExemptIndicator
+                TaxItems = taxItems
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotal =
+        {
+            /// Total price of the lodging reservation in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Cash advances in cents.
+            [<Config.Form>]
+            CashAdvances: int option
+            /// Currency of the total amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Discount details for the lodging.
+            [<Config.Form>]
+            Discounts: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalDiscounts option
+            /// Additional charges for the lodging.
+            [<Config.Form>]
+            ExtraCharges: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalExtraCharges list option
+            /// Prepaid amount in cents.
+            [<Config.Form>]
+            PrepaidAmount: int option
+            /// Tax breakdown for the lodging reservation.
+            [<Config.Form>]
+            Tax: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalTax option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotal with
+        static member New(?amount: int, ?cashAdvances: int, ?currency: IsoTypes.IsoCurrencyCode, ?discounts: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalDiscounts, ?extraCharges: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalExtraCharges list, ?prepaidAmount: int, ?tax: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotalTax) =
+            {
+                Amount = amount
+                CashAdvances = cashAdvances
+                Currency = currency
+                Discounts = discounts
+                ExtraCharges = extraCharges
+                PrepaidAmount = prepaidAmount
+                Tax = tax
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingData =
+        {
+            /// Accommodation details for the lodging.
+            [<Config.Form>]
+            Accommodation: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataAccommodation option
+            /// Affiliate details if applicable.
+            [<Config.Form>]
+            Affiliate: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataAffiliate option
+            /// Booking confirmation number for the lodging.
+            [<Config.Form>]
+            BookingNumber: string option
+            /// Check-in date.
+            [<Config.Form>]
+            CheckinAt: DateTime option
+            /// Check-out date.
+            [<Config.Form>]
+            CheckoutAt: DateTime option
+            /// Customer service phone number for the lodging company.
+            [<Config.Form>]
+            CustomerServicePhoneNumber: string option
+            /// Whether the lodging is compliant with any hotel fire safety regulations.
+            [<Config.Form>]
+            FireSafetyActComplianceIndicator: bool option
+            /// List of guests for the lodging.
+            [<Config.Form>]
+            Guests: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataGuests list option
+            /// Host details for the lodging.
+            [<Config.Form>]
+            Host: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataHost option
+            /// List of insurances for the lodging.
+            [<Config.Form>]
+            Insurances: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataInsurances list option
+            /// Whether the renter is a no-show.
+            [<Config.Form>]
+            NoShowIndicator: bool option
+            /// Renter ID number for the lodging.
+            [<Config.Form>]
+            RenterIdNumber: string option
+            /// Renter name for the lodging.
+            [<Config.Form>]
+            RenterName: string option
+            /// Total details for the lodging.
+            [<Config.Form>]
+            Total: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotal option
+        }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingData with
+        static member New(?accommodation: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataAccommodation, ?affiliate: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataAffiliate, ?bookingNumber: string, ?checkinAt: DateTime, ?checkoutAt: DateTime, ?customerServicePhoneNumber: string, ?fireSafetyActComplianceIndicator: bool, ?guests: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataGuests list, ?host: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataHost, ?insurances: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataInsurances list, ?noShowIndicator: bool, ?renterIdNumber: string, ?renterName: string, ?total: Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingDataTotal) =
+            {
+                Accommodation = accommodation
+                Affiliate = affiliate
+                BookingNumber = bookingNumber
+                CheckinAt = checkinAt
+                CheckoutAt = checkoutAt
+                CustomerServicePhoneNumber = customerServicePhoneNumber
+                FireSafetyActComplianceIndicator = fireSafetyActComplianceIndicator
+                Guests = guests
+                Host = host
+                Insurances = insurances
+                NoShowIndicator = noShowIndicator
+                RenterIdNumber = renterIdNumber
+                RenterName = renterName
+                Total = total
+            }
+
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParams =
+        {
+            /// Car rental data for this PaymentIntent.
+            [<Config.Form>]
+            CarRentalData: Choice<Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalData list,string> option
             /// A unique value to identify the customer. This field is available only for card payments.
             /// This field is truncated to 25 alphanumeric characters, excluding spaces, before being sent to card networks.
             [<Config.Form>]
             CustomerReference: Choice<string,string> option
+            /// Lodging data for this PaymentIntent.
+            [<Config.Form>]
+            LodgingData: Choice<Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingData list,string> option
             /// A unique value assigned by the business to identify the transaction. Required for L2 and L3 rates.
             /// For Cards, this field is truncated to 25 alphanumeric characters, excluding spaces, before being sent to card networks. For Klarna, this field is truncated to 255 characters and is visible to customers when they view the order in the Klarna app.
             [<Config.Form>]
             OrderReference: Choice<string,string> option
         }
 
-    type Capture'PaymentDetailsPaymentDetailsCaptureParams with
-        static member New(?customerReference: Choice<string,string>, ?orderReference: Choice<string,string>) =
+    type Capture'PaymentDetailsPaymentDetailsCaptureApiParams with
+        static member New(?carRentalData: Choice<Capture'PaymentDetailsPaymentDetailsCaptureApiParamsCarRentalData list,string>, ?customerReference: Choice<string,string>, ?lodgingData: Choice<Capture'PaymentDetailsPaymentDetailsCaptureApiParamsLodgingData list,string>, ?orderReference: Choice<string,string>) =
             {
+                CarRentalData = carRentalData
                 CustomerReference = customerReference
+                LodgingData = lodgingData
                 OrderReference = orderReference
             }
 
@@ -9215,9 +11911,9 @@ module PaymentIntentsCapture =
             Metadata: Map<string, string> option
             /// Provides industry-specific information about the charge.
             [<Config.Form>]
-            PaymentDetails: Choice<Capture'PaymentDetailsPaymentDetailsCaptureParams,string> option
-            /// Text that appears on the customer's statement as the statement descriptor for a non-card charge. This value overrides the account's default statement descriptor. For information about requirements, including the 22-character limit, see [the Statement Descriptor docs](https://docs.stripe.com/get-started/account/statement-descriptors).
-            /// Setting this value for a card charge returns an error. For card charges, set the [statement_descriptor_suffix](https://docs.stripe.com/get-started/account/statement-descriptors#dynamic) instead.
+            PaymentDetails: Choice<Capture'PaymentDetailsPaymentDetailsCaptureApiParams,string> option
+            /// For a non-card charge, text that appears on the customer's statement as the statement descriptor. This value overrides the account's default statement descriptor. For information about requirements, including the 22-character limit, see [the Statement Descriptor docs](https://docs.stripe.com/get-started/account/statement-descriptors).
+            /// For a card charge, this value is ignored unless neither this request nor the PaymentIntent specifies a `statement_descriptor_suffix`, in which case this value is used as the suffix.
             [<Config.Form>]
             StatementDescriptor: string option
             /// Provides information about a card charge. Concatenated to the account's [statement descriptor prefix](https://docs.stripe.com/get-started/account/statement-descriptors#static) to form the complete statement descriptor that appears on the customer's statement.
@@ -9230,7 +11926,7 @@ module PaymentIntentsCapture =
         }
 
     type CaptureOptions with
-        static member New(intent: string, ?amountDetails: Capture'AmountDetails, ?amountToCapture: int, ?applicationFeeAmount: int, ?expand: string list, ?finalCapture: bool, ?hooks: Capture'Hooks, ?metadata: Map<string, string>, ?paymentDetails: Choice<Capture'PaymentDetailsPaymentDetailsCaptureParams,string>, ?statementDescriptor: string, ?statementDescriptorSuffix: string, ?transferData: Capture'TransferData) =
+        static member New(intent: string, ?amountDetails: Capture'AmountDetails, ?amountToCapture: int, ?applicationFeeAmount: int, ?expand: string list, ?finalCapture: bool, ?hooks: Capture'Hooks, ?metadata: Map<string, string>, ?paymentDetails: Choice<Capture'PaymentDetailsPaymentDetailsCaptureApiParams,string>, ?statementDescriptor: string, ?statementDescriptorSuffix: string, ?transferData: Capture'TransferData) =
             {
                 Intent = intent
                 AmountDetails = amountDetails
@@ -9642,6 +12338,7 @@ module PaymentIntentsConfirm =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Confirm'HooksInputsTax =
@@ -9795,12 +12492,885 @@ module PaymentIntentsConfirm =
         | OneOff
         | Recurring
 
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataAffiliate =
+        {
+            /// Affiliate partner code.
+            [<Config.Form>]
+            Code: string option
+            /// Name of affiliate partner.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataAffiliate with
+        static member New(?code: string, ?name: string) =
+            {
+                Code = code
+                Name = name
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataDistanceUnit =
+        | Kilometers
+        | Miles
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataDistance =
+        {
+            /// Distance traveled.
+            [<Config.Form>]
+            Amount: int option
+            /// Unit of measurement for the distance traveled. One of `miles` or `kilometers`.
+            [<Config.Form>]
+            Unit: Confirm'PaymentDetailsPaymentDetailsCarRentalDataDistanceUnit option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataDistance with
+        static member New(?amount: int, ?unit: Confirm'PaymentDetailsPaymentDetailsCarRentalDataDistanceUnit) =
+            {
+                Amount = amount
+                Unit = unit
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataDriversDateOfBirth =
+        {
+            /// Day of birth (1-31).
+            [<Config.Form>]
+            Day: int option
+            /// Month of birth (1-12).
+            [<Config.Form>]
+            Month: int option
+            /// Year of birth (1900 or later).
+            [<Config.Form>]
+            Year: int option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataDriversDateOfBirth with
+        static member New(?day: int, ?month: int, ?year: int) =
+            {
+                Day = day
+                Month = month
+                Year = year
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataDrivers =
+        {
+            /// Driver's date of birth.
+            [<Config.Form>]
+            DateOfBirth: Confirm'PaymentDetailsPaymentDetailsCarRentalDataDriversDateOfBirth option
+            /// Driver's identification number.
+            [<Config.Form>]
+            DriverIdentificationNumber: string option
+            /// Driver's tax number.
+            [<Config.Form>]
+            DriverTaxNumber: string option
+            /// Driver's full name.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataDrivers with
+        static member New(?dateOfBirth: Confirm'PaymentDetailsPaymentDetailsCarRentalDataDriversDateOfBirth, ?driverIdentificationNumber: string, ?driverTaxNumber: string, ?name: string) =
+            {
+                DateOfBirth = dateOfBirth
+                DriverIdentificationNumber = driverIdentificationNumber
+                DriverTaxNumber = driverTaxNumber
+                Name = name
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataDropOffAddress =
+        {
+            /// City, district, suburb, town, or village.
+            [<Config.Form>]
+            City: string option
+            /// Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
+            [<Config.Form>]
+            Country: IsoTypes.IsoCountryCode option
+            /// Address line 1, such as the street, PO Box, or company name.
+            [<JsonPropertyName("line1"); Config.Form>]
+            Line1: string option
+            /// Address line 2, such as the apartment, suite, unit, or building.
+            [<JsonPropertyName("line2"); Config.Form>]
+            Line2: string option
+            /// ZIP or postal code.
+            [<Config.Form>]
+            PostalCode: string option
+            /// State, county, province, or region ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2)).
+            [<Config.Form>]
+            State: string option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataDropOffAddress with
+        static member New(?city: string, ?country: IsoTypes.IsoCountryCode, ?line1: string, ?line2: string, ?postalCode: string, ?state: string) =
+            {
+                City = city
+                Country = country
+                Line1 = line1
+                Line2 = line2
+                PostalCode = postalCode
+                State = state
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataDropOff =
+        {
+            /// Address of the rental location.
+            [<Config.Form>]
+            Address: Confirm'PaymentDetailsPaymentDetailsCarRentalDataDropOffAddress option
+            /// Location name.
+            [<Config.Form>]
+            LocationName: string option
+            /// Timestamp for the location.
+            [<Config.Form>]
+            Time: DateTime option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataDropOff with
+        static member New(?address: Confirm'PaymentDetailsPaymentDetailsCarRentalDataDropOffAddress, ?locationName: string, ?time: DateTime) =
+            {
+                Address = address
+                LocationName = locationName
+                Time = time
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataInsurancesInsuranceType =
+        | LiabilitySupplement
+        | LossDamageWaiver
+        | Other
+        | PartialDamageWaiver
+        | PersonalAccident
+        | PersonalEffects
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataInsurances =
+        {
+            /// Amount of the insurance coverage in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Currency of the insurance amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Name of the insurance company.
+            [<Config.Form>]
+            InsuranceCompanyName: string option
+            /// Type of insurance coverage.
+            [<Config.Form>]
+            InsuranceType: Confirm'PaymentDetailsPaymentDetailsCarRentalDataInsurancesInsuranceType option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataInsurances with
+        static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?insuranceCompanyName: string, ?insuranceType: Confirm'PaymentDetailsPaymentDetailsCarRentalDataInsurancesInsuranceType) =
+            {
+                Amount = amount
+                Currency = currency
+                InsuranceCompanyName = insuranceCompanyName
+                InsuranceType = insuranceType
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataPickupAddress =
+        {
+            /// City, district, suburb, town, or village.
+            [<Config.Form>]
+            City: string option
+            /// Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
+            [<Config.Form>]
+            Country: IsoTypes.IsoCountryCode option
+            /// Address line 1, such as the street, PO Box, or company name.
+            [<JsonPropertyName("line1"); Config.Form>]
+            Line1: string option
+            /// Address line 2, such as the apartment, suite, unit, or building.
+            [<JsonPropertyName("line2"); Config.Form>]
+            Line2: string option
+            /// ZIP or postal code.
+            [<Config.Form>]
+            PostalCode: string option
+            /// State, county, province, or region ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2)).
+            [<Config.Form>]
+            State: string option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataPickupAddress with
+        static member New(?city: string, ?country: IsoTypes.IsoCountryCode, ?line1: string, ?line2: string, ?postalCode: string, ?state: string) =
+            {
+                City = city
+                Country = country
+                Line1 = line1
+                Line2 = line2
+                PostalCode = postalCode
+                State = state
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataPickup =
+        {
+            /// Address of the rental location.
+            [<Config.Form>]
+            Address: Confirm'PaymentDetailsPaymentDetailsCarRentalDataPickupAddress option
+            /// Location name.
+            [<Config.Form>]
+            LocationName: string option
+            /// Timestamp for the location.
+            [<Config.Form>]
+            Time: DateTime option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataPickup with
+        static member New(?address: Confirm'PaymentDetailsPaymentDetailsCarRentalDataPickupAddress, ?locationName: string, ?time: DateTime) =
+            {
+                Address = address
+                LocationName = locationName
+                Time = time
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalDiscounts =
+        {
+            /// Corporate client discount code.
+            [<Config.Form>]
+            CorporateClientCode: string option
+            /// Coupon code applied to the rental.
+            [<Config.Form>]
+            Coupon: string option
+            /// Maximum number of free miles or kilometers included.
+            [<Config.Form>]
+            MaximumFreeMilesOrKilometers: int option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalDiscounts with
+        static member New(?corporateClientCode: string, ?coupon: string, ?maximumFreeMilesOrKilometers: int) =
+            {
+                CorporateClientCode = corporateClientCode
+                Coupon = coupon
+                MaximumFreeMilesOrKilometers = maximumFreeMilesOrKilometers
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraChargesType =
+        | ExtraMileage
+        | Gas
+        | Gps
+        | LateCharge
+        | OneWayDropOff
+        | Other
+        | Parking
+        | Phone
+        | RegularMileage
+        | Towing
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraCharges =
+        {
+            /// Amount of the extra charge in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Type of extra charge.
+            [<Config.Form>]
+            Type: Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraChargesType option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraCharges with
+        static member New(?amount: int, ?type': Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraChargesType) =
+            {
+                Amount = amount
+                Type = type'
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalRateUnit =
+        | Days
+        | Kilometers
+        | Miles
+        | Months
+        | Weeks
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalTaxTaxItems =
+        {
+            /// Tax amount.
+            [<Config.Form>]
+            Amount: int option
+            /// Tax rate applied.
+            [<Config.Form>]
+            Rate: int option
+            /// Type of tax applied.
+            [<Config.Form>]
+            Type: string option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalTaxTaxItems with
+        static member New(?amount: int, ?rate: int, ?type': string) =
+            {
+                Amount = amount
+                Rate = rate
+                Type = type'
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalTax =
+        {
+            /// Indicates if the transaction is tax exempt.
+            [<Config.Form>]
+            TaxExemptIndicator: bool option
+            /// Array of tax details.
+            [<Config.Form>]
+            TaxItems: Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalTaxTaxItems list option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalTax with
+        static member New(?taxExemptIndicator: bool, ?taxItems: Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalTaxTaxItems list) =
+            {
+                TaxExemptIndicator = taxExemptIndicator
+                TaxItems = taxItems
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotal =
+        {
+            /// Total amount in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Currency of the amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Discount details for the rental.
+            [<Config.Form>]
+            Discounts: Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalDiscounts option
+            /// Additional charges for the rental.
+            [<Config.Form>]
+            ExtraCharges: Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraCharges list option
+            /// Rate per unit for the rental.
+            [<Config.Form>]
+            RatePerUnit: int option
+            /// Unit of measurement for the rate.
+            [<Config.Form>]
+            RateUnit: Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalRateUnit option
+            /// Tax breakdown for the rental.
+            [<Config.Form>]
+            Tax: Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalTax option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotal with
+        static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?discounts: Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalDiscounts, ?extraCharges: Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalExtraCharges list, ?ratePerUnit: int, ?rateUnit: Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalRateUnit, ?tax: Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotalTax) =
+            {
+                Amount = amount
+                Currency = currency
+                Discounts = discounts
+                ExtraCharges = extraCharges
+                RatePerUnit = ratePerUnit
+                RateUnit = rateUnit
+                Tax = tax
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataVehicleType =
+        | CargoVan
+        | Compact
+        | Economy
+        | Exotic
+        | ExoticSuv
+        | FifteenPassengerVan
+        | FourWheelDrive
+        | FullSize
+        | Intermediate
+        | LargeSuv
+        | LargeTruck
+        | Luxury
+        | MediumSuv
+        | Midsize
+        | Mini
+        | Minivan
+        | Miscellaneous
+        | Moped
+        | MovingVan
+        | Premium
+        | Regular
+        | SmallMediumTruck
+        | SmallSuv
+        | Special
+        | Standard
+        | Stretch
+        | Subcompact
+        | Taxi
+        | TwelveFootTruck
+        | TwelvePassengerVan
+        | TwentyFootTruck
+        | TwentyFourFootTruck
+        | TwentySixFootTruck
+        | Unique
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataVehicleVehicleClass =
+        | Business
+        | Economy
+        | FirstClass
+        | PremiumEconomy
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataVehicle =
+        {
+            /// Make of the rental vehicle.
+            [<Config.Form>]
+            Make: string option
+            /// Model of the rental vehicle.
+            [<Config.Form>]
+            Model: string option
+            /// Odometer reading at the time of rental.
+            [<Config.Form>]
+            Odometer: int option
+            /// Type of the rental vehicle.
+            [<Config.Form>]
+            Type: Confirm'PaymentDetailsPaymentDetailsCarRentalDataVehicleType option
+            /// Class of the rental vehicle.
+            [<Config.Form>]
+            VehicleClass: Confirm'PaymentDetailsPaymentDetailsCarRentalDataVehicleVehicleClass option
+            /// Vehicle identification number (VIN).
+            [<Config.Form>]
+            VehicleIdentificationNumber: string option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalDataVehicle with
+        static member New(?make: string, ?model: string, ?odometer: int, ?type': Confirm'PaymentDetailsPaymentDetailsCarRentalDataVehicleType, ?vehicleClass: Confirm'PaymentDetailsPaymentDetailsCarRentalDataVehicleVehicleClass, ?vehicleIdentificationNumber: string) =
+            {
+                Make = make
+                Model = model
+                Odometer = odometer
+                Type = type'
+                VehicleClass = vehicleClass
+                VehicleIdentificationNumber = vehicleIdentificationNumber
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalData =
+        {
+            /// Affiliate (such as travel agency) details for the rental.
+            [<Config.Form>]
+            Affiliate: Confirm'PaymentDetailsPaymentDetailsCarRentalDataAffiliate option
+            /// Booking confirmation number for the car rental.
+            [<Config.Form>]
+            BookingNumber: string option
+            /// Name of the car rental company.
+            [<Config.Form>]
+            CarrierName: string option
+            /// Customer service phone number for the car rental company.
+            [<Config.Form>]
+            CustomerServicePhoneNumber: string option
+            /// Number of days the car is being rented.
+            [<Config.Form>]
+            DaysRented: int option
+            /// Distance details for the rental.
+            [<Config.Form>]
+            Distance: Confirm'PaymentDetailsPaymentDetailsCarRentalDataDistance option
+            /// List of drivers for the rental.
+            [<Config.Form>]
+            Drivers: Confirm'PaymentDetailsPaymentDetailsCarRentalDataDrivers list option
+            /// Drop-off location details.
+            [<Config.Form>]
+            DropOff: Confirm'PaymentDetailsPaymentDetailsCarRentalDataDropOff option
+            /// Insurance details for the rental.
+            [<Config.Form>]
+            Insurances: Confirm'PaymentDetailsPaymentDetailsCarRentalDataInsurances list option
+            /// Indicates if the customer was a no-show.
+            [<Config.Form>]
+            NoShowIndicator: bool option
+            /// Pickup location details.
+            [<Config.Form>]
+            Pickup: Confirm'PaymentDetailsPaymentDetailsCarRentalDataPickup option
+            /// Name of the person renting the vehicle.
+            [<Config.Form>]
+            RenterName: string option
+            /// Total cost breakdown for the rental.
+            [<Config.Form>]
+            Total: Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotal option
+            /// Vehicle details for the rental.
+            [<Config.Form>]
+            Vehicle: Confirm'PaymentDetailsPaymentDetailsCarRentalDataVehicle option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsCarRentalData with
+        static member New(?affiliate: Confirm'PaymentDetailsPaymentDetailsCarRentalDataAffiliate, ?bookingNumber: string, ?carrierName: string, ?customerServicePhoneNumber: string, ?daysRented: int, ?distance: Confirm'PaymentDetailsPaymentDetailsCarRentalDataDistance, ?drivers: Confirm'PaymentDetailsPaymentDetailsCarRentalDataDrivers list, ?dropOff: Confirm'PaymentDetailsPaymentDetailsCarRentalDataDropOff, ?insurances: Confirm'PaymentDetailsPaymentDetailsCarRentalDataInsurances list, ?noShowIndicator: bool, ?pickup: Confirm'PaymentDetailsPaymentDetailsCarRentalDataPickup, ?renterName: string, ?total: Confirm'PaymentDetailsPaymentDetailsCarRentalDataTotal, ?vehicle: Confirm'PaymentDetailsPaymentDetailsCarRentalDataVehicle) =
+            {
+                Affiliate = affiliate
+                BookingNumber = bookingNumber
+                CarrierName = carrierName
+                CustomerServicePhoneNumber = customerServicePhoneNumber
+                DaysRented = daysRented
+                Distance = distance
+                Drivers = drivers
+                DropOff = dropOff
+                Insurances = insurances
+                NoShowIndicator = noShowIndicator
+                Pickup = pickup
+                RenterName = renterName
+                Total = total
+                Vehicle = vehicle
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataAccommodationAccommodationType =
+        | Apartment
+        | Cabana
+        | House
+        | Penthouse
+        | Room
+        | Standard
+        | Suite
+        | Villa
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataAccommodation =
+        {
+            /// Type of accommodation.
+            [<Config.Form>]
+            AccommodationType: Confirm'PaymentDetailsPaymentDetailsLodgingDataAccommodationAccommodationType option
+            /// Bed type.
+            [<Config.Form>]
+            BedType: string option
+            /// Daily accommodation rate in cents.
+            [<Config.Form>]
+            DailyRateAmount: int option
+            /// Number of nights.
+            [<Config.Form>]
+            Nights: int option
+            /// Number of rooms, cabanas, apartments, and so on.
+            [<Config.Form>]
+            NumberOfRooms: int option
+            /// Rate type.
+            [<Config.Form>]
+            RateType: string option
+            /// Whether smoking is allowed.
+            [<Config.Form>]
+            SmokingIndicator: bool option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataAccommodation with
+        static member New(?accommodationType: Confirm'PaymentDetailsPaymentDetailsLodgingDataAccommodationAccommodationType, ?bedType: string, ?dailyRateAmount: int, ?nights: int, ?numberOfRooms: int, ?rateType: string, ?smokingIndicator: bool) =
+            {
+                AccommodationType = accommodationType
+                BedType = bedType
+                DailyRateAmount = dailyRateAmount
+                Nights = nights
+                NumberOfRooms = numberOfRooms
+                RateType = rateType
+                SmokingIndicator = smokingIndicator
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataAffiliate =
+        {
+            /// Affiliate partner code.
+            [<Config.Form>]
+            Code: string option
+            /// Affiliate partner name.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataAffiliate with
+        static member New(?code: string, ?name: string) =
+            {
+                Code = code
+                Name = name
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataGuests =
+        {
+            /// Guest's full name.
+            [<Config.Form>]
+            Name: string option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataGuests with
+        static member New(?name: string) =
+            {
+                Name = name
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataHostAddress =
+        {
+            /// City, district, suburb, town, or village.
+            [<Config.Form>]
+            City: string option
+            /// Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).
+            [<Config.Form>]
+            Country: IsoTypes.IsoCountryCode option
+            /// Address line 1, such as the street, PO Box, or company name.
+            [<JsonPropertyName("line1"); Config.Form>]
+            Line1: string option
+            /// Address line 2, such as the apartment, suite, unit, or building.
+            [<JsonPropertyName("line2"); Config.Form>]
+            Line2: string option
+            /// ZIP or postal code.
+            [<Config.Form>]
+            PostalCode: string option
+            /// State, county, province, or region ([ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2)).
+            [<Config.Form>]
+            State: string option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataHostAddress with
+        static member New(?city: string, ?country: IsoTypes.IsoCountryCode, ?line1: string, ?line2: string, ?postalCode: string, ?state: string) =
+            {
+                City = city
+                Country = country
+                Line1 = line1
+                Line2 = line2
+                PostalCode = postalCode
+                State = state
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataHostHostType =
+        | Hostel
+        | Hotel
+        | Owner
+        | RentalAgency
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataHost =
+        {
+            /// Address of the host.
+            [<Config.Form>]
+            Address: Confirm'PaymentDetailsPaymentDetailsLodgingDataHostAddress option
+            /// Host's country of domicile.
+            [<Config.Form>]
+            CountryOfDomicile: string option
+            /// Reference number for the host.
+            [<Config.Form>]
+            HostReference: string option
+            /// Type of host.
+            [<Config.Form>]
+            HostType: Confirm'PaymentDetailsPaymentDetailsLodgingDataHostHostType option
+            /// Name of the lodging property or host.
+            [<Config.Form>]
+            Name: string option
+            /// Total number of reservations for the host.
+            [<Config.Form>]
+            NumberOfReservations: int option
+            /// Property phone number.
+            [<Config.Form>]
+            PropertyPhoneNumber: string option
+            /// Host's registration date.
+            [<Config.Form>]
+            RegisteredAt: DateTime option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataHost with
+        static member New(?address: Confirm'PaymentDetailsPaymentDetailsLodgingDataHostAddress, ?countryOfDomicile: string, ?hostReference: string, ?hostType: Confirm'PaymentDetailsPaymentDetailsLodgingDataHostHostType, ?name: string, ?numberOfReservations: int, ?propertyPhoneNumber: string, ?registeredAt: DateTime) =
+            {
+                Address = address
+                CountryOfDomicile = countryOfDomicile
+                HostReference = hostReference
+                HostType = hostType
+                Name = name
+                NumberOfReservations = numberOfReservations
+                PropertyPhoneNumber = propertyPhoneNumber
+                RegisteredAt = registeredAt
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataInsurancesInsuranceType =
+        | Bankruptcy
+        | Cancelation
+        | Emergency
+        | Medical
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataInsurances =
+        {
+            /// Price of the insurance coverage in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Currency of the insurance amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Name of the insurance company.
+            [<Config.Form>]
+            InsuranceCompanyName: string option
+            /// Type of insurance coverage.
+            [<Config.Form>]
+            InsuranceType: Confirm'PaymentDetailsPaymentDetailsLodgingDataInsurancesInsuranceType option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataInsurances with
+        static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?insuranceCompanyName: string, ?insuranceType: Confirm'PaymentDetailsPaymentDetailsLodgingDataInsurancesInsuranceType) =
+            {
+                Amount = amount
+                Currency = currency
+                InsuranceCompanyName = insuranceCompanyName
+                InsuranceType = insuranceType
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalDiscounts =
+        {
+            /// Corporate client discount code.
+            [<Config.Form>]
+            CorporateClientCode: string option
+            /// Coupon code.
+            [<Config.Form>]
+            Coupon: string option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalDiscounts with
+        static member New(?corporateClientCode: string, ?coupon: string) =
+            {
+                CorporateClientCode = corporateClientCode
+                Coupon = coupon
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalExtraChargesType =
+        | GiftShop
+        | Laundry
+        | MiniBar
+        | Other
+        | Phone
+        | Restaurant
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalExtraCharges =
+        {
+            /// Amount of the extra charge in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Type of extra charge.
+            [<Config.Form>]
+            Type: Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalExtraChargesType option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalExtraCharges with
+        static member New(?amount: int, ?type': Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalExtraChargesType) =
+            {
+                Amount = amount
+                Type = type'
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalTaxTaxItems =
+        {
+            /// Tax amount in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Tax rate.
+            [<Config.Form>]
+            Rate: int option
+            /// Type of tax applied.
+            [<Config.Form>]
+            Type: string option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalTaxTaxItems with
+        static member New(?amount: int, ?rate: int, ?type': string) =
+            {
+                Amount = amount
+                Rate = rate
+                Type = type'
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalTax =
+        {
+            /// Indicates whether the transaction is tax exempt.
+            [<Config.Form>]
+            TaxExemptIndicator: bool option
+            /// Tax details.
+            [<Config.Form>]
+            TaxItems: Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalTaxTaxItems list option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalTax with
+        static member New(?taxExemptIndicator: bool, ?taxItems: Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalTaxTaxItems list) =
+            {
+                TaxExemptIndicator = taxExemptIndicator
+                TaxItems = taxItems
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataTotal =
+        {
+            /// Total price of the lodging reservation in cents.
+            [<Config.Form>]
+            Amount: int option
+            /// Cash advances in cents.
+            [<Config.Form>]
+            CashAdvances: int option
+            /// Currency of the total amount.
+            [<Config.Form>]
+            Currency: IsoTypes.IsoCurrencyCode option
+            /// Discount details for the lodging.
+            [<Config.Form>]
+            Discounts: Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalDiscounts option
+            /// Additional charges for the lodging.
+            [<Config.Form>]
+            ExtraCharges: Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalExtraCharges list option
+            /// Prepaid amount in cents.
+            [<Config.Form>]
+            PrepaidAmount: int option
+            /// Tax breakdown for the lodging reservation.
+            [<Config.Form>]
+            Tax: Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalTax option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingDataTotal with
+        static member New(?amount: int, ?cashAdvances: int, ?currency: IsoTypes.IsoCurrencyCode, ?discounts: Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalDiscounts, ?extraCharges: Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalExtraCharges list, ?prepaidAmount: int, ?tax: Confirm'PaymentDetailsPaymentDetailsLodgingDataTotalTax) =
+            {
+                Amount = amount
+                CashAdvances = cashAdvances
+                Currency = currency
+                Discounts = discounts
+                ExtraCharges = extraCharges
+                PrepaidAmount = prepaidAmount
+                Tax = tax
+            }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingData =
+        {
+            /// Accommodation details for the lodging.
+            [<Config.Form>]
+            Accommodation: Confirm'PaymentDetailsPaymentDetailsLodgingDataAccommodation option
+            /// Affiliate details if applicable.
+            [<Config.Form>]
+            Affiliate: Confirm'PaymentDetailsPaymentDetailsLodgingDataAffiliate option
+            /// Booking confirmation number for the lodging.
+            [<Config.Form>]
+            BookingNumber: string option
+            /// Check-in date.
+            [<Config.Form>]
+            CheckinAt: DateTime option
+            /// Check-out date.
+            [<Config.Form>]
+            CheckoutAt: DateTime option
+            /// Customer service phone number for the lodging company.
+            [<Config.Form>]
+            CustomerServicePhoneNumber: string option
+            /// Whether the lodging is compliant with any hotel fire safety regulations.
+            [<Config.Form>]
+            FireSafetyActComplianceIndicator: bool option
+            /// List of guests for the lodging.
+            [<Config.Form>]
+            Guests: Confirm'PaymentDetailsPaymentDetailsLodgingDataGuests list option
+            /// Host details for the lodging.
+            [<Config.Form>]
+            Host: Confirm'PaymentDetailsPaymentDetailsLodgingDataHost option
+            /// List of insurances for the lodging.
+            [<Config.Form>]
+            Insurances: Confirm'PaymentDetailsPaymentDetailsLodgingDataInsurances list option
+            /// Whether the renter is a no-show.
+            [<Config.Form>]
+            NoShowIndicator: bool option
+            /// Renter ID number for the lodging.
+            [<Config.Form>]
+            RenterIdNumber: string option
+            /// Renter name for the lodging.
+            [<Config.Form>]
+            RenterName: string option
+            /// Total details for the lodging.
+            [<Config.Form>]
+            Total: Confirm'PaymentDetailsPaymentDetailsLodgingDataTotal option
+        }
+
+    type Confirm'PaymentDetailsPaymentDetailsLodgingData with
+        static member New(?accommodation: Confirm'PaymentDetailsPaymentDetailsLodgingDataAccommodation, ?affiliate: Confirm'PaymentDetailsPaymentDetailsLodgingDataAffiliate, ?bookingNumber: string, ?checkinAt: DateTime, ?checkoutAt: DateTime, ?customerServicePhoneNumber: string, ?fireSafetyActComplianceIndicator: bool, ?guests: Confirm'PaymentDetailsPaymentDetailsLodgingDataGuests list, ?host: Confirm'PaymentDetailsPaymentDetailsLodgingDataHost, ?insurances: Confirm'PaymentDetailsPaymentDetailsLodgingDataInsurances list, ?noShowIndicator: bool, ?renterIdNumber: string, ?renterName: string, ?total: Confirm'PaymentDetailsPaymentDetailsLodgingDataTotal) =
+            {
+                Accommodation = accommodation
+                Affiliate = affiliate
+                BookingNumber = bookingNumber
+                CheckinAt = checkinAt
+                CheckoutAt = checkoutAt
+                CustomerServicePhoneNumber = customerServicePhoneNumber
+                FireSafetyActComplianceIndicator = fireSafetyActComplianceIndicator
+                Guests = guests
+                Host = host
+                Insurances = insurances
+                NoShowIndicator = noShowIndicator
+                RenterIdNumber = renterIdNumber
+                RenterName = renterName
+                Total = total
+            }
+
     type Confirm'PaymentDetailsPaymentDetails =
         {
+            /// Car rental data for this PaymentIntent.
+            [<Config.Form>]
+            CarRentalData: Choice<Confirm'PaymentDetailsPaymentDetailsCarRentalData list,string> option
             /// A unique value to identify the customer. This field is available only for card payments.
             /// This field is truncated to 25 alphanumeric characters, excluding spaces, before being sent to card networks.
             [<Config.Form>]
             CustomerReference: Choice<string,string> option
+            /// Lodging data for this PaymentIntent.
+            [<Config.Form>]
+            LodgingData: Choice<Confirm'PaymentDetailsPaymentDetailsLodgingData list,string> option
             /// A unique value assigned by the business to identify the transaction. Required for L2 and L3 rates.
             /// For Cards, this field is truncated to 25 alphanumeric characters, excluding spaces, before being sent to card networks. For Klarna, this field is truncated to 255 characters and is visible to customers when they view the order in the Klarna app.
             [<Config.Form>]
@@ -9808,9 +13378,11 @@ module PaymentIntentsConfirm =
         }
 
     type Confirm'PaymentDetailsPaymentDetails with
-        static member New(?customerReference: Choice<string,string>, ?orderReference: Choice<string,string>) =
+        static member New(?carRentalData: Choice<Confirm'PaymentDetailsPaymentDetailsCarRentalData list,string>, ?customerReference: Choice<string,string>, ?lodgingData: Choice<Confirm'PaymentDetailsPaymentDetailsLodgingData list,string>, ?orderReference: Choice<string,string>) =
             {
+                CarRentalData = carRentalData
                 CustomerReference = customerReference
+                LodgingData = lodgingData
                 OrderReference = orderReference
             }
 
@@ -10322,6 +13894,7 @@ module PaymentIntentsConfirm =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Confirm'PaymentMethodDataUpiMandateOptionsAmountType =
@@ -10391,16 +13964,20 @@ module PaymentIntentsConfirm =
             /// Routing number of the bank account.
             [<Config.Form>]
             RoutingNumber: string option
+            /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+            [<Config.Form>]
+            Token: string option
         }
 
     type Confirm'PaymentMethodDataUsBankAccount with
-        static member New(?accountHolderType: Confirm'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Confirm'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string) =
+        static member New(?accountHolderType: Confirm'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Confirm'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string, ?token: string) =
             {
                 AccountHolderType = accountHolderType
                 AccountNumber = accountNumber
                 AccountType = accountType
                 FinancialConnectionsAccount = financialConnectionsAccount
                 RoutingNumber = routingNumber
+                Token = token
             }
 
     type Confirm'PaymentMethodData =
@@ -10585,13 +14162,16 @@ module PaymentIntentsConfirm =
             /// If this is an `wechat_pay` PaymentMethod, this hash contains details about the wechat_pay payment method.
             [<Config.Form>]
             WechatPay: string option
+            /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+            [<Config.Form>]
+            Wero: string option
             /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
             [<Config.Form>]
             Zip: string option
         }
 
     type Confirm'PaymentMethodData with
-        static member New(?acssDebit: Confirm'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Confirm'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Confirm'PaymentMethodDataAuBecsDebit, ?bacsDebit: Confirm'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Confirm'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Confirm'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Confirm'PaymentMethodDataEps, ?fpx: Confirm'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Confirm'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Confirm'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Confirm'PaymentMethodDataNaverPay, ?nzBankAccount: Confirm'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Confirm'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Confirm'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Confirm'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Confirm'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Confirm'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Confirm'PaymentMethodDataType, ?upi: Confirm'PaymentMethodDataUpi, ?usBankAccount: Confirm'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?zip: string) =
+        static member New(?acssDebit: Confirm'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Confirm'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Confirm'PaymentMethodDataAuBecsDebit, ?bacsDebit: Confirm'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Confirm'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Confirm'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Confirm'PaymentMethodDataEps, ?fpx: Confirm'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Confirm'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Confirm'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Confirm'PaymentMethodDataNaverPay, ?nzBankAccount: Confirm'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Confirm'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Confirm'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Confirm'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Confirm'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Confirm'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Confirm'PaymentMethodDataType, ?upi: Confirm'PaymentMethodDataUpi, ?usBankAccount: Confirm'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?wero: string, ?zip: string) =
             {
                 AcssDebit = acssDebit
                 Affirm = affirm
@@ -10653,6 +14233,7 @@ module PaymentIntentsConfirm =
                 Upi = upi
                 UsBankAccount = usBankAccount
                 WechatPay = wechatPay
+                Wero = wero
                 Zip = zip
             }
 
@@ -13084,6 +16665,25 @@ module PaymentIntentsConfirm =
                 SetupFutureUsage = setupFutureUsage
             }
 
+    type Confirm'PaymentMethodOptionsWeroPaymentMethodOptionsSetupFutureUsage = | [<JsonPropertyName("none")>] None'
+
+    type Confirm'PaymentMethodOptionsWeroPaymentMethodOptions =
+        {
+            /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+            /// If you provide a Customer with the PaymentIntent, you can use this parameter to [attach the payment method](/payments/save-during-payment) to the Customer after the PaymentIntent is confirmed and the customer completes any required actions. If you don't provide a Customer, you can still [attach](/api/payment_methods/attach) the payment method to a Customer after the transaction completes.
+            /// If the payment method is `card_present` and isn't a digital wallet, Stripe creates and attaches a [generated_card](/api/charges/object#charge_object-payment_method_details-card_present-generated_card) payment method representing the card to the Customer instead.
+            /// When processing card payments, Stripe uses `setup_future_usage` to help you comply with regional legislation and network rules, such as [SCA](/strong-customer-authentication).
+            /// If you've already set `setup_future_usage` and you're performing a request using a publishable key, you can only update the value from `on_session` to `off_session`.
+            [<Config.Form>]
+            SetupFutureUsage: Confirm'PaymentMethodOptionsWeroPaymentMethodOptionsSetupFutureUsage option
+        }
+
+    type Confirm'PaymentMethodOptionsWeroPaymentMethodOptions with
+        static member New(?setupFutureUsage: Confirm'PaymentMethodOptionsWeroPaymentMethodOptionsSetupFutureUsage) =
+            {
+                SetupFutureUsage = setupFutureUsage
+            }
+
     type Confirm'PaymentMethodOptionsZipPaymentMethodOptionsSetupFutureUsage = | [<JsonPropertyName("none")>] None'
 
     type Confirm'PaymentMethodOptionsZipPaymentMethodOptions =
@@ -13277,13 +16877,16 @@ module PaymentIntentsConfirm =
             /// If this is a `wechat_pay` PaymentMethod, this sub-hash contains details about the WeChat Pay payment method options.
             [<Config.Form>]
             WechatPay: Choice<Confirm'PaymentMethodOptionsWechatPayPaymentMethodOptions,string> option
+            /// If this is a `wero` PaymentMethod, this sub-hash contains details about the Wero payment method options.
+            [<Config.Form>]
+            Wero: Choice<Confirm'PaymentMethodOptionsWeroPaymentMethodOptions,string> option
             /// If this is a `zip` PaymentMethod, this sub-hash contains details about the Zip payment method options.
             [<Config.Form>]
             Zip: Choice<Confirm'PaymentMethodOptionsZipPaymentMethodOptions,string> option
         }
 
     type Confirm'PaymentMethodOptions with
-        static member New(?acssDebit: Choice<Confirm'PaymentMethodOptionsAcssDebitPaymentIntentPaymentMethodOptions,string>, ?affirm: Choice<Confirm'PaymentMethodOptionsAffirmPaymentMethodOptions,string>, ?afterpayClearpay: Choice<Confirm'PaymentMethodOptionsAfterpayClearpayPaymentMethodOptions,string>, ?alipay: Choice<Confirm'PaymentMethodOptionsAlipayPaymentMethodOptions,string>, ?alma: Choice<Confirm'PaymentMethodOptionsAlmaPaymentMethodOptions,string>, ?amazonPay: Choice<Confirm'PaymentMethodOptionsAmazonPayPaymentMethodOptions,string>, ?auBecsDebit: Choice<Confirm'PaymentMethodOptionsAuBecsDebitPaymentIntentPaymentMethodOptions,string>, ?bacsDebit: Choice<Confirm'PaymentMethodOptionsBacsDebitPaymentIntentPaymentMethodOptions,string>, ?bancontact: Choice<Confirm'PaymentMethodOptionsBancontactPaymentMethodOptions,string>, ?billie: Choice<Confirm'PaymentMethodOptionsBilliePaymentMethodOptions,string>, ?bizum: Choice<string,string>, ?blik: Choice<Confirm'PaymentMethodOptionsBlikPaymentIntentPaymentMethodOptions,string>, ?boleto: Choice<Confirm'PaymentMethodOptionsBoletoPaymentMethodOptions,string>, ?card: Choice<Confirm'PaymentMethodOptionsCardPaymentIntent,string>, ?cardPresent: Choice<Confirm'PaymentMethodOptionsCardPresentPaymentMethodOptions,string>, ?cashapp: Choice<Confirm'PaymentMethodOptionsCashappPaymentIntentPaymentMethodOptions,string>, ?crypto: Choice<Confirm'PaymentMethodOptionsCryptoPaymentMethodOptions,string>, ?customerBalance: Choice<Confirm'PaymentMethodOptionsCustomerBalancePaymentIntentPaymentMethodOptions,string>, ?eps: Choice<Confirm'PaymentMethodOptionsEpsPaymentIntentPaymentMethodOptions,string>, ?fpx: Choice<Confirm'PaymentMethodOptionsFpxPaymentMethodOptions,string>, ?giropay: Choice<Confirm'PaymentMethodOptionsGiropayPaymentMethodOptions,string>, ?grabpay: Choice<Confirm'PaymentMethodOptionsGrabpayPaymentMethodOptions,string>, ?ideal: Choice<Confirm'PaymentMethodOptionsIdealPaymentMethodOptions,string>, ?interacPresent: Choice<string,string>, ?kakaoPay: Choice<Confirm'PaymentMethodOptionsKakaoPayPaymentMethodOptions,string>, ?klarna: Choice<Confirm'PaymentMethodOptionsKlarnaPaymentMethodOptions,string>, ?konbini: Choice<Confirm'PaymentMethodOptionsKonbiniPaymentMethodOptions,string>, ?krCard: Choice<Confirm'PaymentMethodOptionsKrCardPaymentMethodOptions,string>, ?link: Choice<Confirm'PaymentMethodOptionsLinkPaymentIntentPaymentMethodOptions,string>, ?mbWay: Choice<Confirm'PaymentMethodOptionsMbWayPaymentMethodOptions,string>, ?mobilepay: Choice<Confirm'PaymentMethodOptionsMobilepayPaymentMethodOptions,string>, ?multibanco: Choice<Confirm'PaymentMethodOptionsMultibancoPaymentMethodOptions,string>, ?naverPay: Choice<Confirm'PaymentMethodOptionsNaverPayPaymentMethodOptions,string>, ?nzBankAccount: Choice<Confirm'PaymentMethodOptionsNzBankAccountPaymentIntentPaymentMethodOptions,string>, ?oxxo: Choice<Confirm'PaymentMethodOptionsOxxoPaymentMethodOptions,string>, ?p24: Choice<Confirm'PaymentMethodOptionsP24PaymentMethodOptions,string>, ?payByBank: Choice<string,string>, ?payco: Choice<Confirm'PaymentMethodOptionsPaycoPaymentMethodOptions,string>, ?paynow: Choice<Confirm'PaymentMethodOptionsPaynowPaymentMethodOptions,string>, ?paypal: Choice<Confirm'PaymentMethodOptionsPaypalPaymentMethodOptions,string>, ?paypay: Choice<string,string>, ?payto: Choice<Confirm'PaymentMethodOptionsPaytoPaymentIntentPaymentMethodOptions,string>, ?pix: Choice<Confirm'PaymentMethodOptionsPixPaymentMethodOptions,string>, ?promptpay: Choice<Confirm'PaymentMethodOptionsPromptpayPaymentMethodOptions,string>, ?revolutPay: Choice<Confirm'PaymentMethodOptionsRevolutPayPaymentMethodOptions,string>, ?samsungPay: Choice<Confirm'PaymentMethodOptionsSamsungPayPaymentMethodOptions,string>, ?satispay: Choice<Confirm'PaymentMethodOptionsSatispayPaymentMethodOptions,string>, ?scalapay: Choice<Confirm'PaymentMethodOptionsScalapayPaymentMethodOptions,string>, ?sepaDebit: Choice<Confirm'PaymentMethodOptionsSepaDebitPaymentIntentPaymentMethodOptions,string>, ?sequra: Choice<Confirm'PaymentMethodOptionsSequraPaymentMethodOptions,string>, ?sofort: Choice<Confirm'PaymentMethodOptionsSofortPaymentMethodOptions,string>, ?sunbit: Choice<Confirm'PaymentMethodOptionsSunbitPaymentMethodOptions,string>, ?swish: Choice<Confirm'PaymentMethodOptionsSwishPaymentIntentPaymentMethodOptions,string>, ?twint: Choice<Confirm'PaymentMethodOptionsTwintPaymentMethodOptions,string>, ?upi: Choice<Confirm'PaymentMethodOptionsUpiPaymentMethodOptions,string>, ?usBankAccount: Choice<Confirm'PaymentMethodOptionsUsBankAccountPaymentIntentPaymentMethodOptions,string>, ?wechatPay: Choice<Confirm'PaymentMethodOptionsWechatPayPaymentMethodOptions,string>, ?zip: Choice<Confirm'PaymentMethodOptionsZipPaymentMethodOptions,string>) =
+        static member New(?acssDebit: Choice<Confirm'PaymentMethodOptionsAcssDebitPaymentIntentPaymentMethodOptions,string>, ?affirm: Choice<Confirm'PaymentMethodOptionsAffirmPaymentMethodOptions,string>, ?afterpayClearpay: Choice<Confirm'PaymentMethodOptionsAfterpayClearpayPaymentMethodOptions,string>, ?alipay: Choice<Confirm'PaymentMethodOptionsAlipayPaymentMethodOptions,string>, ?alma: Choice<Confirm'PaymentMethodOptionsAlmaPaymentMethodOptions,string>, ?amazonPay: Choice<Confirm'PaymentMethodOptionsAmazonPayPaymentMethodOptions,string>, ?auBecsDebit: Choice<Confirm'PaymentMethodOptionsAuBecsDebitPaymentIntentPaymentMethodOptions,string>, ?bacsDebit: Choice<Confirm'PaymentMethodOptionsBacsDebitPaymentIntentPaymentMethodOptions,string>, ?bancontact: Choice<Confirm'PaymentMethodOptionsBancontactPaymentMethodOptions,string>, ?billie: Choice<Confirm'PaymentMethodOptionsBilliePaymentMethodOptions,string>, ?bizum: Choice<string,string>, ?blik: Choice<Confirm'PaymentMethodOptionsBlikPaymentIntentPaymentMethodOptions,string>, ?boleto: Choice<Confirm'PaymentMethodOptionsBoletoPaymentMethodOptions,string>, ?card: Choice<Confirm'PaymentMethodOptionsCardPaymentIntent,string>, ?cardPresent: Choice<Confirm'PaymentMethodOptionsCardPresentPaymentMethodOptions,string>, ?cashapp: Choice<Confirm'PaymentMethodOptionsCashappPaymentIntentPaymentMethodOptions,string>, ?crypto: Choice<Confirm'PaymentMethodOptionsCryptoPaymentMethodOptions,string>, ?customerBalance: Choice<Confirm'PaymentMethodOptionsCustomerBalancePaymentIntentPaymentMethodOptions,string>, ?eps: Choice<Confirm'PaymentMethodOptionsEpsPaymentIntentPaymentMethodOptions,string>, ?fpx: Choice<Confirm'PaymentMethodOptionsFpxPaymentMethodOptions,string>, ?giropay: Choice<Confirm'PaymentMethodOptionsGiropayPaymentMethodOptions,string>, ?grabpay: Choice<Confirm'PaymentMethodOptionsGrabpayPaymentMethodOptions,string>, ?ideal: Choice<Confirm'PaymentMethodOptionsIdealPaymentMethodOptions,string>, ?interacPresent: Choice<string,string>, ?kakaoPay: Choice<Confirm'PaymentMethodOptionsKakaoPayPaymentMethodOptions,string>, ?klarna: Choice<Confirm'PaymentMethodOptionsKlarnaPaymentMethodOptions,string>, ?konbini: Choice<Confirm'PaymentMethodOptionsKonbiniPaymentMethodOptions,string>, ?krCard: Choice<Confirm'PaymentMethodOptionsKrCardPaymentMethodOptions,string>, ?link: Choice<Confirm'PaymentMethodOptionsLinkPaymentIntentPaymentMethodOptions,string>, ?mbWay: Choice<Confirm'PaymentMethodOptionsMbWayPaymentMethodOptions,string>, ?mobilepay: Choice<Confirm'PaymentMethodOptionsMobilepayPaymentMethodOptions,string>, ?multibanco: Choice<Confirm'PaymentMethodOptionsMultibancoPaymentMethodOptions,string>, ?naverPay: Choice<Confirm'PaymentMethodOptionsNaverPayPaymentMethodOptions,string>, ?nzBankAccount: Choice<Confirm'PaymentMethodOptionsNzBankAccountPaymentIntentPaymentMethodOptions,string>, ?oxxo: Choice<Confirm'PaymentMethodOptionsOxxoPaymentMethodOptions,string>, ?p24: Choice<Confirm'PaymentMethodOptionsP24PaymentMethodOptions,string>, ?payByBank: Choice<string,string>, ?payco: Choice<Confirm'PaymentMethodOptionsPaycoPaymentMethodOptions,string>, ?paynow: Choice<Confirm'PaymentMethodOptionsPaynowPaymentMethodOptions,string>, ?paypal: Choice<Confirm'PaymentMethodOptionsPaypalPaymentMethodOptions,string>, ?paypay: Choice<string,string>, ?payto: Choice<Confirm'PaymentMethodOptionsPaytoPaymentIntentPaymentMethodOptions,string>, ?pix: Choice<Confirm'PaymentMethodOptionsPixPaymentMethodOptions,string>, ?promptpay: Choice<Confirm'PaymentMethodOptionsPromptpayPaymentMethodOptions,string>, ?revolutPay: Choice<Confirm'PaymentMethodOptionsRevolutPayPaymentMethodOptions,string>, ?samsungPay: Choice<Confirm'PaymentMethodOptionsSamsungPayPaymentMethodOptions,string>, ?satispay: Choice<Confirm'PaymentMethodOptionsSatispayPaymentMethodOptions,string>, ?scalapay: Choice<Confirm'PaymentMethodOptionsScalapayPaymentMethodOptions,string>, ?sepaDebit: Choice<Confirm'PaymentMethodOptionsSepaDebitPaymentIntentPaymentMethodOptions,string>, ?sequra: Choice<Confirm'PaymentMethodOptionsSequraPaymentMethodOptions,string>, ?sofort: Choice<Confirm'PaymentMethodOptionsSofortPaymentMethodOptions,string>, ?sunbit: Choice<Confirm'PaymentMethodOptionsSunbitPaymentMethodOptions,string>, ?swish: Choice<Confirm'PaymentMethodOptionsSwishPaymentIntentPaymentMethodOptions,string>, ?twint: Choice<Confirm'PaymentMethodOptionsTwintPaymentMethodOptions,string>, ?upi: Choice<Confirm'PaymentMethodOptionsUpiPaymentMethodOptions,string>, ?usBankAccount: Choice<Confirm'PaymentMethodOptionsUsBankAccountPaymentIntentPaymentMethodOptions,string>, ?wechatPay: Choice<Confirm'PaymentMethodOptionsWechatPayPaymentMethodOptions,string>, ?wero: Choice<Confirm'PaymentMethodOptionsWeroPaymentMethodOptions,string>, ?zip: Choice<Confirm'PaymentMethodOptionsZipPaymentMethodOptions,string>) =
             {
                 AcssDebit = acssDebit
                 Affirm = affirm
@@ -13342,11 +16945,15 @@ module PaymentIntentsConfirm =
                 Upi = upi
                 UsBankAccount = usBankAccount
                 WechatPay = wechatPay
+                Wero = wero
                 Zip = zip
             }
 
     type Confirm'RadarOptions =
         {
+            /// Whether this transaction starts a free trial. Set to `true` for a free trial or `false` otherwise. If omitted, retains the previously set value. If never set, Stripe uses Billing or metadata to determine trial status.
+            [<Config.Form>]
+            IsFreeTrial: bool option
             /// The referrer URL of the current checkout session. You can use this to supply session-level referrer data when a Radar Session isn't available or doesn't contain a referrer.
             [<Config.Form>]
             Referrer: Choice<string,string> option
@@ -13356,8 +16963,9 @@ module PaymentIntentsConfirm =
         }
 
     type Confirm'RadarOptions with
-        static member New(?referrer: Choice<string,string>, ?session: string) =
+        static member New(?isFreeTrial: bool, ?referrer: Choice<string,string>, ?session: string) =
             {
+                IsFreeTrial = isFreeTrial
                 Referrer = referrer
                 Session = session
             }
@@ -14409,23 +18017,23 @@ module PaymentLinks =
                 Type = type'
             }
 
-    type Create'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptionsAmountTaxDisplay =
+    type Create'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptionsAmountTaxDisplay =
         | ExcludeTax
         | IncludeInclusiveTax
 
-    type Create'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptions =
+    type Create'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptions =
         {
             /// How line-item prices and amounts will be displayed with respect to tax on invoice PDFs. One of `exclude_tax` or `include_inclusive_tax`. `include_inclusive_tax` will include inclusive tax (and exclude exclusive tax) in invoice PDF amounts. `exclude_tax` will exclude all tax (inclusive and exclusive alike) from invoice PDF amounts.
             [<Config.Form>]
             AmountTaxDisplay:
-                Create'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptionsAmountTaxDisplay option
+                Create'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptionsAmountTaxDisplay option
             /// ID of the invoice rendering template to use for this invoice.
             [<Config.Form>]
             Template: string option
         }
 
-    type Create'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptions with
-        static member New(?amountTaxDisplay: Create'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptionsAmountTaxDisplay, ?template: string) =
+    type Create'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptions with
+        static member New(?amountTaxDisplay: Create'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptionsAmountTaxDisplay, ?template: string) =
             {
                 AmountTaxDisplay = amountTaxDisplay
                 Template = template
@@ -14454,11 +18062,11 @@ module PaymentLinks =
             /// Default options for invoice PDF rendering for this customer.
             [<Config.Form>]
             RenderingOptions:
-                Choice<Create'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptions,string> option
+                Choice<Create'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptions,string> option
         }
 
     type Create'InvoiceCreationInvoiceData with
-        static member New(?accountTaxIds: Choice<string list,string>, ?customFields: Choice<Create'InvoiceCreationInvoiceDataCustomFields list,string>, ?description: string, ?footer: string, ?issuer: Create'InvoiceCreationInvoiceDataIssuer, ?metadata: Map<string, string>, ?renderingOptions: Choice<Create'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptions,string>) =
+        static member New(?accountTaxIds: Choice<string list,string>, ?customFields: Choice<Create'InvoiceCreationInvoiceDataCustomFields list,string>, ?description: string, ?footer: string, ?issuer: Create'InvoiceCreationInvoiceDataIssuer, ?metadata: Map<string, string>, ?renderingOptions: Choice<Create'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptions,string>) =
             {
                 AccountTaxIds = accountTaxIds
                 CustomFields = customFields
@@ -14509,7 +18117,7 @@ module PaymentLinks =
 
     type Create'LineItemsPriceDataProductDataTaxDetails =
         {
-            /// A tax location ID. Depending on the [tax code](/tax/tax-for-tickets/reference/tax-location-performance), this is required, optional, or not supported.
+            /// A tax location ID. Depending on the [tax code](/tax/tax-codes), this is required, optional, or not supported.
             [<Config.Form>]
             PerformanceLocation: string option
             /// A [tax code](https://docs.stripe.com/tax/tax-categories) ID.
@@ -14603,7 +18211,7 @@ module PaymentLinks =
             /// The recurring components of a price such as `interval` and `interval_count`.
             [<Config.Form>]
             Recurring: Create'LineItemsPriceDataRecurring option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: Create'LineItemsPriceDataTaxBehavior option
             /// A non-negative integer in cents (or local equivalent) representing how much to charge. One of `unit_amount` or `unit_amount_decimal` is required.
@@ -14903,6 +18511,7 @@ module PaymentLinks =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Create'PhoneNumberCollection =
@@ -15945,23 +19554,23 @@ module PaymentLinks =
                 Type = type'
             }
 
-    type Update'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptionsAmountTaxDisplay =
+    type Update'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptionsAmountTaxDisplay =
         | ExcludeTax
         | IncludeInclusiveTax
 
-    type Update'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptions =
+    type Update'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptions =
         {
             /// How line-item prices and amounts will be displayed with respect to tax on invoice PDFs. One of `exclude_tax` or `include_inclusive_tax`. `include_inclusive_tax` will include inclusive tax (and exclude exclusive tax) in invoice PDF amounts. `exclude_tax` will exclude all tax (inclusive and exclusive alike) from invoice PDF amounts.
             [<Config.Form>]
             AmountTaxDisplay:
-                Update'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptionsAmountTaxDisplay option
+                Update'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptionsAmountTaxDisplay option
             /// ID of the invoice rendering template to use for this invoice.
             [<Config.Form>]
             Template: string option
         }
 
-    type Update'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptions with
-        static member New(?amountTaxDisplay: Update'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptionsAmountTaxDisplay, ?template: string) =
+    type Update'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptions with
+        static member New(?amountTaxDisplay: Update'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptionsAmountTaxDisplay, ?template: string) =
             {
                 AmountTaxDisplay = amountTaxDisplay
                 Template = template
@@ -15990,11 +19599,11 @@ module PaymentLinks =
             /// Default options for invoice PDF rendering for this customer.
             [<Config.Form>]
             RenderingOptions:
-                Choice<Update'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptions,string> option
+                Choice<Update'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptions,string> option
         }
 
     type Update'InvoiceCreationInvoiceData with
-        static member New(?accountTaxIds: Choice<string list,string>, ?customFields: Choice<Update'InvoiceCreationInvoiceDataCustomFields list,string>, ?description: string, ?footer: string, ?issuer: Update'InvoiceCreationInvoiceDataIssuer, ?metadata: Map<string, string>, ?renderingOptions: Choice<Update'InvoiceCreationInvoiceDataRenderingOptionsCheckoutRenderingOptions,string>) =
+        static member New(?accountTaxIds: Choice<string list,string>, ?customFields: Choice<Update'InvoiceCreationInvoiceDataCustomFields list,string>, ?description: string, ?footer: string, ?issuer: Update'InvoiceCreationInvoiceDataIssuer, ?metadata: Map<string, string>, ?renderingOptions: Choice<Update'InvoiceCreationInvoiceDataRenderingOptionsPaymentLinkRenderingOptions,string>) =
             {
                 AccountTaxIds = accountTaxIds
                 CustomFields = customFields
@@ -16157,12 +19766,20 @@ module PaymentLinks =
                 Quantity = quantity
             }
 
+    type Update'PaymentIntentDataCaptureMethod =
+        | Automatic
+        | AutomaticAsync
+        | Manual
+
     type Update'PaymentIntentDataSetupFutureUsage =
         | OffSession
         | OnSession
 
     type Update'PaymentIntentData =
         {
+            /// Controls when the funds will be captured from the customer's account.
+            [<Config.Form>]
+            CaptureMethod: Update'PaymentIntentDataCaptureMethod option
             /// An arbitrary string attached to the object. Often useful for displaying to users.
             [<Config.Form>]
             Description: Choice<string,string> option
@@ -16190,8 +19807,9 @@ module PaymentLinks =
         }
 
     type Update'PaymentIntentData with
-        static member New(?description: Choice<string,string>, ?metadata: Map<string, string>, ?setupFutureUsage: Update'PaymentIntentDataSetupFutureUsage, ?statementDescriptor: Choice<string,string>, ?statementDescriptorSuffix: Choice<string,string>, ?transferGroup: Choice<string,string>) =
+        static member New(?captureMethod: Update'PaymentIntentDataCaptureMethod, ?description: Choice<string,string>, ?metadata: Map<string, string>, ?setupFutureUsage: Update'PaymentIntentDataSetupFutureUsage, ?statementDescriptor: Choice<string,string>, ?statementDescriptorSuffix: Choice<string,string>, ?transferGroup: Choice<string,string>) =
             {
+                CaptureMethod = captureMethod
                 Description = description
                 Metadata = metadata
                 SetupFutureUsage = setupFutureUsage
@@ -16299,6 +19917,7 @@ module PaymentLinks =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Update'PhoneNumberCollection =
@@ -17606,6 +21225,7 @@ module PaymentMethods =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Create'UpiMandateOptionsAmountType =
@@ -17675,16 +21295,20 @@ module PaymentMethods =
             /// Routing number of the bank account.
             [<Config.Form>]
             RoutingNumber: string option
+            /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+            [<Config.Form>]
+            Token: string option
         }
 
     type Create'UsBankAccount with
-        static member New(?accountHolderType: Create'UsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Create'UsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string) =
+        static member New(?accountHolderType: Create'UsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Create'UsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string, ?token: string) =
             {
                 AccountHolderType = accountHolderType
                 AccountNumber = accountNumber
                 AccountType = accountType
                 FinancialConnectionsAccount = financialConnectionsAccount
                 RoutingNumber = routingNumber
+                Token = token
             }
 
     type CreateOptions =
@@ -17884,13 +21508,16 @@ module PaymentMethods =
             /// If this is an `wechat_pay` PaymentMethod, this hash contains details about the wechat_pay payment method.
             [<Config.Form>]
             WechatPay: string option
+            /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+            [<Config.Form>]
+            Wero: string option
             /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
             [<Config.Form>]
             Zip: string option
         }
 
     type CreateOptions with
-        static member New(?acssDebit: Create'AcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Create'AllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Create'AuBecsDebit, ?bacsDebit: Create'BacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Create'BillingDetails, ?bizum: string, ?blik: string, ?boleto: Create'Boleto, ?card: Choice<Create'CardCardDetailsParams,Create'CardTokenParams>, ?cashapp: string, ?crypto: string, ?custom: Create'Custom, ?customer: string, ?customerBalance: string, ?eps: Create'Eps, ?expand: string list, ?fpx: Create'Fpx, ?giropay: string, ?grabpay: string, ?ideal: Create'Ideal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Create'Klarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Create'NaverPay, ?nzBankAccount: Create'NzBankAccount, ?oxxo: string, ?p24: Create'P24, ?payByBank: string, ?payco: string, ?paymentMethod: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Create'Payto, ?pix: string, ?promptpay: string, ?radarOptions: Create'RadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Create'SepaDebit, ?sequra: string, ?sofort: Create'Sofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Create'Type, ?upi: Create'Upi, ?usBankAccount: Create'UsBankAccount, ?wechatPay: string, ?zip: string) =
+        static member New(?acssDebit: Create'AcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Create'AllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Create'AuBecsDebit, ?bacsDebit: Create'BacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Create'BillingDetails, ?bizum: string, ?blik: string, ?boleto: Create'Boleto, ?card: Choice<Create'CardCardDetailsParams,Create'CardTokenParams>, ?cashapp: string, ?crypto: string, ?custom: Create'Custom, ?customer: string, ?customerBalance: string, ?eps: Create'Eps, ?expand: string list, ?fpx: Create'Fpx, ?giropay: string, ?grabpay: string, ?ideal: Create'Ideal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Create'Klarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Create'NaverPay, ?nzBankAccount: Create'NzBankAccount, ?oxxo: string, ?p24: Create'P24, ?payByBank: string, ?payco: string, ?paymentMethod: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Create'Payto, ?pix: string, ?promptpay: string, ?radarOptions: Create'RadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Create'SepaDebit, ?sequra: string, ?sofort: Create'Sofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Create'Type, ?upi: Create'Upi, ?usBankAccount: Create'UsBankAccount, ?wechatPay: string, ?wero: string, ?zip: string) =
             {
                 AcssDebit = acssDebit
                 Affirm = affirm
@@ -17957,6 +21584,7 @@ module PaymentMethods =
                 Upi = upi
                 UsBankAccount = usBankAccount
                 WechatPay = wechatPay
+                Wero = wero
                 Zip = zip
             }
 
@@ -19200,7 +22828,7 @@ module PaymentRecordsReportRefund =
             /// The ID of the Payment Record.
             [<Config.Path>]
             Id: string
-            /// A positive integer in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) representing how much of this payment to refund. Can refund only up to the remaining, unrefunded amount of the payment.
+            /// The amount to refund, as an object with `currency` and a positive integer `value` in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). Can refund only up to the remaining, unrefunded amount of the payment.
             [<Config.Form>]
             Amount: ReportRefund'Amount option
             /// Specifies which fields in the response should be expanded.

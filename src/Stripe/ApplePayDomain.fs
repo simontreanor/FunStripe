@@ -4,7 +4,7 @@ open System.Text.Json.Serialization
 open FunStripe
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type ApplePayDomain =
     {
         /// Time at which the object was created. Measured in seconds since the Unix epoch.
@@ -12,7 +12,7 @@ type ApplePayDomain =
         DomainName: string
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
     }
 

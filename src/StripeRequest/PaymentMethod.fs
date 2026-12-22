@@ -12,7 +12,7 @@ open Stripe.PaymentMethodDomain
 open Stripe.SubscriptionSchedule
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module Account =
 
     type RetrieveOptions =
@@ -894,7 +894,7 @@ module AccountSessions =
             /// Configuration for the [account onboarding](/connect/supported-embedded-components/account-onboarding/) embedded component.
             [<Config.Form>]
             AccountOnboarding: Create'ComponentsAccountOnboarding option
-            /// Configuration for the [balance report](/connect/supported-embedded-components/financial-reports#balance-report) embedded component.
+            /// Configuration for the [balance report](/connect/supported-embedded-components/balance-report/) embedded component.
             [<Config.Form>]
             BalanceReport: Create'ComponentsBalanceReport option
             /// Configuration for the [balances](/connect/supported-embedded-components/balances/) embedded component.
@@ -927,7 +927,7 @@ module AccountSessions =
             /// Configuration for the [payment details](/connect/supported-embedded-components/payment-details/) embedded component.
             [<Config.Form>]
             PaymentDetails: Create'ComponentsPaymentDetails option
-            /// Configuration for the [payment disputes](/connect/supported-embedded-components/payment-disputes/) embedded component.
+            /// Configuration for the [payment disputes](/connect/supported-embedded-components/disputes-for-a-payment/) embedded component.
             [<Config.Form>]
             PaymentDisputes: Create'ComponentsPaymentDisputes option
             /// Configuration for the [payment method settings](/connect/supported-embedded-components/payment-method-settings/) embedded component.
@@ -939,7 +939,7 @@ module AccountSessions =
             /// Configuration for the [payout details](/connect/supported-embedded-components/payout-details/) embedded component.
             [<Config.Form>]
             PayoutDetails: Create'ComponentsPayoutDetails option
-            /// Configuration for the [payout reconciliation report](/connect/supported-embedded-components/financial-reports#payout-reconciliation-report) embedded component.
+            /// Configuration for the [payout reconciliation report](/connect/supported-embedded-components/payout-reconciliation-report/) embedded component.
             [<Config.Form>]
             PayoutReconciliationReport: Create'ComponentsPayoutReconciliationReport option
             /// Configuration for the [payouts](/connect/supported-embedded-components/payouts/) embedded component.
@@ -1206,7 +1206,7 @@ module BillingAlertsArchive =
                 Expand = expand
             }
 
-    ///<p>Archives this alert, removing it from the list view and APIs. This is non-reversible.</p>
+    ///<p>Archives this alert, removing it from the list view and list results. You can still retrieve an archived alert, but you can’t reactivate it. This is non-reversible.</p>
     let Archive settings (options: ArchiveOptions) =
         $"/v1/billing/alerts/{options.Id}/archive"
         |> RestApi.postAsync<_, BillingAlert> settings (Map.empty) options
@@ -2246,7 +2246,7 @@ module CustomerSessions =
             /// If a customer checks the box, the [`allow_redisplay`](https://docs.stripe.com/api/payment_methods/object#payment_method_object-allow_redisplay) value on the PaymentMethod is set to `'always'` at confirmation time. For PaymentIntents, the [`setup_future_usage`](https://docs.stripe.com/api/payment_intents/object#payment_intent_object-setup_future_usage) value is also set to the value defined in `payment_method_save_usage`.
             [<Config.Form>]
             PaymentMethodSave: Create'ComponentsMobilePaymentElementFeaturesPaymentMethodSave option
-            /// Allows overriding the value of allow_override when saving a new payment method when payment_method_save is set to disabled. Use values: "always", "limited", or "unspecified".
+            /// Allows overriding the value of [`allow_redisplay`](https://docs.stripe.com/api/payment_methods/object#payment_method_object-allow_redisplay) when saving a new payment method when payment_method_save is set to disabled. Use values: "always", "limited", or "unspecified".
             /// If not specified, defaults to `nil` (no override value).
             [<Config.Form>]
             PaymentMethodSaveAllowRedisplayOverride:
@@ -2706,7 +2706,7 @@ module FinancialConnectionsSessions =
             /// Restricts the Session to subcategories of accounts that can be linked. Valid subcategories are: `checking`, `savings`, `mortgage`, `line_of_credit`, `credit_card`.
             [<Config.Form>]
             AccountSubcategories: Create'FiltersAccountSubcategories list option
-            /// Country from which to collect accounts.
+            /// Country from which to collect accounts. Supported values are `US` and `CA`.
             [<Config.Form>]
             Country: IsoTypes.IsoCountryCode option
             /// Whether the session should require payment method support and successful account number retrieval before completion.
@@ -5009,6 +5009,37 @@ module PaymentMethodConfigurations =
                 DisplayPreference = displayPreference
             }
 
+    type Create'WeroDisplayPreferencePreference =
+        | [<JsonPropertyName("none")>] None'
+        | Off
+        | On
+
+    type Create'WeroDisplayPreference =
+        {
+            /// The account's preference for whether or not to display this payment method.
+            [<Config.Form>]
+            Preference: Create'WeroDisplayPreferencePreference option
+        }
+
+    type Create'WeroDisplayPreference with
+        static member New(?preference: Create'WeroDisplayPreferencePreference) =
+            {
+                Preference = preference
+            }
+
+    type Create'Wero =
+        {
+            /// Whether or not the payment method should be displayed.
+            [<Config.Form>]
+            DisplayPreference: Create'WeroDisplayPreference option
+        }
+
+    type Create'Wero with
+        static member New(?displayPreference: Create'WeroDisplayPreference) =
+            {
+                DisplayPreference = displayPreference
+            }
+
     type Create'ZipDisplayPreferencePreference =
         | [<JsonPropertyName("none")>] None'
         | Off
@@ -5234,13 +5265,16 @@ module PaymentMethodConfigurations =
             /// WeChat, owned by Tencent, is China's leading mobile app with over 1 billion monthly active users. Chinese consumers can use WeChat Pay to pay for goods and services inside of businesses' apps and websites. WeChat Pay users buy most frequently in gaming, e-commerce, travel, online education, and food/nutrition. Check this [page](https://docs.stripe.com/payments/wechat-pay) for more details.
             [<Config.Form>]
             WechatPay: Create'WechatPay option
+            /// Wero is a pan-European payment method that enables secure and instant money transfers between bank accounts. Learn more about the [Wero](https://docs.stripe.com/payments/wero) payment method.
+            [<Config.Form>]
+            Wero: Create'Wero option
             /// Zip gives your customers a way to split purchases over a series of payments. Check this [page](https://docs.stripe.com/payments/zip) for more details like country availability.
             [<Config.Form>]
             Zip: Create'Zip option
         }
 
     type CreateOptions with
-        static member New(?acssDebit: Create'AcssDebit, ?affirm: Create'Affirm, ?afterpayClearpay: Create'AfterpayClearpay, ?alipay: Create'Alipay, ?alma: Create'Alma, ?amazonPay: Create'AmazonPay, ?applePay: Create'ApplePay, ?applePayLater: Create'ApplePayLater, ?auBecsDebit: Create'AuBecsDebit, ?bacsDebit: Create'BacsDebit, ?bancontact: Create'Bancontact, ?billie: Create'Billie, ?bizum: Create'Bizum, ?blik: Create'Blik, ?boleto: Create'Boleto, ?card: Create'Card, ?cartesBancaires: Create'CartesBancaires, ?cashapp: Create'Cashapp, ?crypto: Create'Crypto, ?customerBalance: Create'CustomerBalance, ?eps: Create'Eps, ?expand: string list, ?fpx: Create'Fpx, ?frMealVoucherConecs: Create'FrMealVoucherConecs, ?giropay: Create'Giropay, ?googlePay: Create'GooglePay, ?grabpay: Create'Grabpay, ?ideal: Create'Ideal, ?jcb: Create'Jcb, ?kakaoPay: Create'KakaoPay, ?klarna: Create'Klarna, ?konbini: Create'Konbini, ?krCard: Create'KrCard, ?link: Create'Link, ?mbWay: Create'MbWay, ?mobilepay: Create'Mobilepay, ?multibanco: Create'Multibanco, ?name: string, ?naverPay: Create'NaverPay, ?nzBankAccount: Create'NzBankAccount, ?oxxo: Create'Oxxo, ?p24: Create'P24, ?parent: string, ?payByBank: Create'PayByBank, ?payco: Create'Payco, ?paynow: Create'Paynow, ?paypal: Create'Paypal, ?paypay: Create'Paypay, ?payto: Create'Payto, ?pix: Create'Pix, ?promptpay: Create'Promptpay, ?revolutPay: Create'RevolutPay, ?samsungPay: Create'SamsungPay, ?satispay: Create'Satispay, ?scalapay: Create'Scalapay, ?sepaDebit: Create'SepaDebit, ?sequra: Create'Sequra, ?sofort: Create'Sofort, ?sunbit: Create'Sunbit, ?swish: Create'Swish, ?twint: Create'Twint, ?upi: Create'Upi, ?usBankAccount: Create'UsBankAccount, ?wechatPay: Create'WechatPay, ?zip: Create'Zip) =
+        static member New(?acssDebit: Create'AcssDebit, ?affirm: Create'Affirm, ?afterpayClearpay: Create'AfterpayClearpay, ?alipay: Create'Alipay, ?alma: Create'Alma, ?amazonPay: Create'AmazonPay, ?applePay: Create'ApplePay, ?applePayLater: Create'ApplePayLater, ?auBecsDebit: Create'AuBecsDebit, ?bacsDebit: Create'BacsDebit, ?bancontact: Create'Bancontact, ?billie: Create'Billie, ?bizum: Create'Bizum, ?blik: Create'Blik, ?boleto: Create'Boleto, ?card: Create'Card, ?cartesBancaires: Create'CartesBancaires, ?cashapp: Create'Cashapp, ?crypto: Create'Crypto, ?customerBalance: Create'CustomerBalance, ?eps: Create'Eps, ?expand: string list, ?fpx: Create'Fpx, ?frMealVoucherConecs: Create'FrMealVoucherConecs, ?giropay: Create'Giropay, ?googlePay: Create'GooglePay, ?grabpay: Create'Grabpay, ?ideal: Create'Ideal, ?jcb: Create'Jcb, ?kakaoPay: Create'KakaoPay, ?klarna: Create'Klarna, ?konbini: Create'Konbini, ?krCard: Create'KrCard, ?link: Create'Link, ?mbWay: Create'MbWay, ?mobilepay: Create'Mobilepay, ?multibanco: Create'Multibanco, ?name: string, ?naverPay: Create'NaverPay, ?nzBankAccount: Create'NzBankAccount, ?oxxo: Create'Oxxo, ?p24: Create'P24, ?parent: string, ?payByBank: Create'PayByBank, ?payco: Create'Payco, ?paynow: Create'Paynow, ?paypal: Create'Paypal, ?paypay: Create'Paypay, ?payto: Create'Payto, ?pix: Create'Pix, ?promptpay: Create'Promptpay, ?revolutPay: Create'RevolutPay, ?samsungPay: Create'SamsungPay, ?satispay: Create'Satispay, ?scalapay: Create'Scalapay, ?sepaDebit: Create'SepaDebit, ?sequra: Create'Sequra, ?sofort: Create'Sofort, ?sunbit: Create'Sunbit, ?swish: Create'Swish, ?twint: Create'Twint, ?upi: Create'Upi, ?usBankAccount: Create'UsBankAccount, ?wechatPay: Create'WechatPay, ?wero: Create'Wero, ?zip: Create'Zip) =
             {
                 AcssDebit = acssDebit
                 Affirm = affirm
@@ -5306,6 +5340,7 @@ module PaymentMethodConfigurations =
                 Upi = upi
                 UsBankAccount = usBankAccount
                 WechatPay = wechatPay
+                Wero = wero
                 Zip = zip
             }
 
@@ -7217,6 +7252,37 @@ module PaymentMethodConfigurations =
                 DisplayPreference = displayPreference
             }
 
+    type Update'WeroDisplayPreferencePreference =
+        | [<JsonPropertyName("none")>] None'
+        | Off
+        | On
+
+    type Update'WeroDisplayPreference =
+        {
+            /// The account's preference for whether or not to display this payment method.
+            [<Config.Form>]
+            Preference: Update'WeroDisplayPreferencePreference option
+        }
+
+    type Update'WeroDisplayPreference with
+        static member New(?preference: Update'WeroDisplayPreferencePreference) =
+            {
+                Preference = preference
+            }
+
+    type Update'Wero =
+        {
+            /// Whether or not the payment method should be displayed.
+            [<Config.Form>]
+            DisplayPreference: Update'WeroDisplayPreference option
+        }
+
+    type Update'Wero with
+        static member New(?displayPreference: Update'WeroDisplayPreference) =
+            {
+                DisplayPreference = displayPreference
+            }
+
     type Update'ZipDisplayPreferencePreference =
         | [<JsonPropertyName("none")>] None'
         | Off
@@ -7445,13 +7511,16 @@ module PaymentMethodConfigurations =
             /// WeChat, owned by Tencent, is China's leading mobile app with over 1 billion monthly active users. Chinese consumers can use WeChat Pay to pay for goods and services inside of businesses' apps and websites. WeChat Pay users buy most frequently in gaming, e-commerce, travel, online education, and food/nutrition. Check this [page](https://docs.stripe.com/payments/wechat-pay) for more details.
             [<Config.Form>]
             WechatPay: Update'WechatPay option
+            /// Wero is a pan-European payment method that enables secure and instant money transfers between bank accounts. Learn more about the [Wero](https://docs.stripe.com/payments/wero) payment method.
+            [<Config.Form>]
+            Wero: Update'Wero option
             /// Zip gives your customers a way to split purchases over a series of payments. Check this [page](https://docs.stripe.com/payments/zip) for more details like country availability.
             [<Config.Form>]
             Zip: Update'Zip option
         }
 
     type UpdateOptions with
-        static member New(configuration: string, ?acssDebit: Update'AcssDebit, ?active: bool, ?affirm: Update'Affirm, ?afterpayClearpay: Update'AfterpayClearpay, ?alipay: Update'Alipay, ?alma: Update'Alma, ?amazonPay: Update'AmazonPay, ?applePay: Update'ApplePay, ?applePayLater: Update'ApplePayLater, ?auBecsDebit: Update'AuBecsDebit, ?bacsDebit: Update'BacsDebit, ?bancontact: Update'Bancontact, ?billie: Update'Billie, ?bizum: Update'Bizum, ?blik: Update'Blik, ?boleto: Update'Boleto, ?card: Update'Card, ?cartesBancaires: Update'CartesBancaires, ?cashapp: Update'Cashapp, ?crypto: Update'Crypto, ?customerBalance: Update'CustomerBalance, ?eps: Update'Eps, ?expand: string list, ?fpx: Update'Fpx, ?frMealVoucherConecs: Update'FrMealVoucherConecs, ?giropay: Update'Giropay, ?googlePay: Update'GooglePay, ?grabpay: Update'Grabpay, ?ideal: Update'Ideal, ?jcb: Update'Jcb, ?kakaoPay: Update'KakaoPay, ?klarna: Update'Klarna, ?konbini: Update'Konbini, ?krCard: Update'KrCard, ?link: Update'Link, ?mbWay: Update'MbWay, ?mobilepay: Update'Mobilepay, ?multibanco: Update'Multibanco, ?name: string, ?naverPay: Update'NaverPay, ?nzBankAccount: Update'NzBankAccount, ?oxxo: Update'Oxxo, ?p24: Update'P24, ?payByBank: Update'PayByBank, ?payco: Update'Payco, ?paynow: Update'Paynow, ?paypal: Update'Paypal, ?paypay: Update'Paypay, ?payto: Update'Payto, ?pix: Update'Pix, ?promptpay: Update'Promptpay, ?revolutPay: Update'RevolutPay, ?samsungPay: Update'SamsungPay, ?satispay: Update'Satispay, ?scalapay: Update'Scalapay, ?sepaDebit: Update'SepaDebit, ?sequra: Update'Sequra, ?sofort: Update'Sofort, ?sunbit: Update'Sunbit, ?swish: Update'Swish, ?twint: Update'Twint, ?upi: Update'Upi, ?usBankAccount: Update'UsBankAccount, ?wechatPay: Update'WechatPay, ?zip: Update'Zip) =
+        static member New(configuration: string, ?acssDebit: Update'AcssDebit, ?active: bool, ?affirm: Update'Affirm, ?afterpayClearpay: Update'AfterpayClearpay, ?alipay: Update'Alipay, ?alma: Update'Alma, ?amazonPay: Update'AmazonPay, ?applePay: Update'ApplePay, ?applePayLater: Update'ApplePayLater, ?auBecsDebit: Update'AuBecsDebit, ?bacsDebit: Update'BacsDebit, ?bancontact: Update'Bancontact, ?billie: Update'Billie, ?bizum: Update'Bizum, ?blik: Update'Blik, ?boleto: Update'Boleto, ?card: Update'Card, ?cartesBancaires: Update'CartesBancaires, ?cashapp: Update'Cashapp, ?crypto: Update'Crypto, ?customerBalance: Update'CustomerBalance, ?eps: Update'Eps, ?expand: string list, ?fpx: Update'Fpx, ?frMealVoucherConecs: Update'FrMealVoucherConecs, ?giropay: Update'Giropay, ?googlePay: Update'GooglePay, ?grabpay: Update'Grabpay, ?ideal: Update'Ideal, ?jcb: Update'Jcb, ?kakaoPay: Update'KakaoPay, ?klarna: Update'Klarna, ?konbini: Update'Konbini, ?krCard: Update'KrCard, ?link: Update'Link, ?mbWay: Update'MbWay, ?mobilepay: Update'Mobilepay, ?multibanco: Update'Multibanco, ?name: string, ?naverPay: Update'NaverPay, ?nzBankAccount: Update'NzBankAccount, ?oxxo: Update'Oxxo, ?p24: Update'P24, ?payByBank: Update'PayByBank, ?payco: Update'Payco, ?paynow: Update'Paynow, ?paypal: Update'Paypal, ?paypay: Update'Paypay, ?payto: Update'Payto, ?pix: Update'Pix, ?promptpay: Update'Promptpay, ?revolutPay: Update'RevolutPay, ?samsungPay: Update'SamsungPay, ?satispay: Update'Satispay, ?scalapay: Update'Scalapay, ?sepaDebit: Update'SepaDebit, ?sequra: Update'Sequra, ?sofort: Update'Sofort, ?sunbit: Update'Sunbit, ?swish: Update'Swish, ?twint: Update'Twint, ?upi: Update'Upi, ?usBankAccount: Update'UsBankAccount, ?wechatPay: Update'WechatPay, ?wero: Update'Wero, ?zip: Update'Zip) =
             {
                 Configuration = configuration
                 AcssDebit = acssDebit
@@ -7518,6 +7587,7 @@ module PaymentMethodConfigurations =
                 Upi = upi
                 UsBankAccount = usBankAccount
                 WechatPay = wechatPay
+                Wero = wero
                 Zip = zip
             }
 
@@ -7809,7 +7879,7 @@ module SubscriptionItems =
             /// The recurring components of a price such as `interval` and `interval_count`.
             [<Config.Form>]
             Recurring: Create'PriceDataRecurring option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: Create'PriceDataTaxBehavior option
             /// A positive integer in cents (or local equivalent) (or 0 for a free price) representing how much to charge.
@@ -8010,7 +8080,7 @@ module SubscriptionItems =
             /// The recurring components of a price such as `interval` and `interval_count`.
             [<Config.Form>]
             Recurring: Update'PriceDataRecurring option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: Update'PriceDataTaxBehavior option
             /// A positive integer in cents (or local equivalent) (or 0 for a free price) representing how much to charge.
@@ -8177,7 +8247,7 @@ module SubscriptionSchedules =
 
     type ListOptions =
         {
-            /// Only return subscription schedules that were created canceled the given date interval.
+            /// Only return subscription schedules that were canceled during the given date interval.
             [<Config.Query>]
             CanceledAt: int option
             /// Only return subscription schedules that completed during the given date interval.
@@ -8416,7 +8486,7 @@ module SubscriptionSchedules =
 
     type Create'DefaultSettings =
         {
-            /// A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. The request must be made by a platform account on a connected account in order to set an application fee percentage. For more information, see the application fees [documentation](https://stripe.com/docs/connect/subscriptions#collecting-fees-on-subscriptions).
+            /// A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. The request must be made by a platform account on a connected account in order to set an application fee percentage. For more information, see the application fees [documentation](https://docs.stripe.com/connect/subscriptions#collect-fees).
             [<Config.Form>]
             ApplicationFeePercent: decimal option
             /// Default settings for automatic tax computation.
@@ -8802,7 +8872,7 @@ module SubscriptionSchedules =
             /// The ID of the [Product](https://docs.stripe.com/api/products) that this [Price](https://docs.stripe.com/api/prices) will belong to.
             [<Config.Form>]
             Product: string option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: Create'PhasesAddInvoiceItemsPriceDataTaxBehavior option
             /// A positive integer in cents (or local equivalent) (or 0 for a free price) representing how much to charge or a negative integer representing the amount to credit to the customer.
@@ -9115,7 +9185,7 @@ module SubscriptionSchedules =
             /// The recurring components of a price such as `interval` and `interval_count`.
             [<Config.Form>]
             Recurring: Create'PhasesItemsPriceDataRecurring option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: Create'PhasesItemsPriceDataTaxBehavior option
             /// A positive integer in cents (or local equivalent) (or 0 for a free price) representing how much to charge.
@@ -9205,7 +9275,7 @@ module SubscriptionSchedules =
             /// A list of prices and quantities that will generate invoice items appended to the next invoice for this phase. You may pass up to 20 items.
             [<Config.Form>]
             AddInvoiceItems: Create'PhasesAddInvoiceItems list option
-            /// A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. The request must be made by a platform account on a connected account in order to set an application fee percentage. For more information, see the application fees [documentation](https://stripe.com/docs/connect/subscriptions#collecting-fees-on-subscriptions).
+            /// A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. The request must be made by a platform account on a connected account in order to set an application fee percentage. For more information, see the application fees [documentation](https://docs.stripe.com/connect/subscriptions#collect-fees).
             [<Config.Form>]
             ApplicationFeePercent: decimal option
             /// Automatic tax settings for this phase.
@@ -9226,7 +9296,7 @@ module SubscriptionSchedules =
             /// ID of the default payment method for the subscription schedule. It must belong to the customer associated with the subscription schedule. If not set, invoices will use the default payment method in the customer's invoice settings.
             [<Config.Form>]
             DefaultPaymentMethod: string option
-            /// A list of [Tax Rate](https://docs.stripe.com/api/tax_rates) ids. These Tax Rates will set the Subscription's [`default_tax_rates`](https://docs.stripe.com/api/subscriptions/create#create_subscription-default_tax_rates), which means they will be the Invoice's [`default_tax_rates`](https://docs.stripe.com/api/invoices/create#create_invoice-default_tax_rates) for any Invoices issued by the Subscription during this Phase.
+            /// A list of [Tax Rate](https://docs.stripe.com/api/tax_rates) ids. These Tax Rates will set the Subscription's [`default_tax_rates`](https://docs.stripe.com/api/subscriptions/create#create_subscription-default_tax_rates), which means they will be the Invoice's [`default_tax_rates`](https://docs.stripe.com/api/invoices/create#create-default_tax_rates) for any Invoices issued by the Subscription during this Phase.
             [<Config.Form>]
             DefaultTaxRates: Choice<string list,string> option
             /// Subscription description, meant to be displayable to the customer. Use this field to optionally store an explanation of the subscription for rendering in Stripe surfaces and certain local payment methods UIs.
@@ -9262,7 +9332,7 @@ module SubscriptionSchedules =
             /// If set to true the entire phase is counted as a trial and the customer will not be charged for any fees.
             [<Config.Form>]
             Trial: bool option
-            /// Sets the phase to trialing from the start date to this date. Must be before the phase end date, can not be combined with `trial`
+            /// Sets the phase to trialing from the start date to this date. Must be on or before the phase end date, can not be combined with `trial`
             [<Config.Form>]
             TrialEnd: DateTime option
         }
@@ -9515,7 +9585,7 @@ module SubscriptionSchedules =
 
     type Update'DefaultSettings =
         {
-            /// A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. The request must be made by a platform account on a connected account in order to set an application fee percentage. For more information, see the application fees [documentation](https://stripe.com/docs/connect/subscriptions#collecting-fees-on-subscriptions).
+            /// A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. The request must be made by a platform account on a connected account in order to set an application fee percentage. For more information, see the application fees [documentation](https://docs.stripe.com/connect/subscriptions#collect-fees).
             [<Config.Form>]
             ApplicationFeePercent: decimal option
             /// Default settings for automatic tax computation.
@@ -9901,7 +9971,7 @@ module SubscriptionSchedules =
             /// The ID of the [Product](https://docs.stripe.com/api/products) that this [Price](https://docs.stripe.com/api/prices) will belong to.
             [<Config.Form>]
             Product: string option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: Update'PhasesAddInvoiceItemsPriceDataTaxBehavior option
             /// A positive integer in cents (or local equivalent) (or 0 for a free price) representing how much to charge or a negative integer representing the amount to credit to the customer.
@@ -10216,7 +10286,7 @@ module SubscriptionSchedules =
             /// The recurring components of a price such as `interval` and `interval_count`.
             [<Config.Form>]
             Recurring: Update'PhasesItemsPriceDataRecurring option
-            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-categories-tax-behavior#setting-a-default-tax-behavior-(recommended)) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
+            /// Only required if a [default tax behavior](https://docs.stripe.com/tax/products-prices-tax-codes-tax-behavior#set-default-tax-behavior) was not provided in the Stripe Tax settings. Specifies whether the price is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`. Once specified as either `inclusive` or `exclusive`, it cannot be changed.
             [<Config.Form>]
             TaxBehavior: Update'PhasesItemsPriceDataTaxBehavior option
             /// A positive integer in cents (or local equivalent) (or 0 for a free price) representing how much to charge.
@@ -10310,7 +10380,7 @@ module SubscriptionSchedules =
             /// A list of prices and quantities that will generate invoice items appended to the next invoice for this phase. You may pass up to 20 items.
             [<Config.Form>]
             AddInvoiceItems: Update'PhasesAddInvoiceItems list option
-            /// A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. The request must be made by a platform account on a connected account in order to set an application fee percentage. For more information, see the application fees [documentation](https://stripe.com/docs/connect/subscriptions#collecting-fees-on-subscriptions).
+            /// A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. The request must be made by a platform account on a connected account in order to set an application fee percentage. For more information, see the application fees [documentation](https://docs.stripe.com/connect/subscriptions#collect-fees).
             [<Config.Form>]
             ApplicationFeePercent: decimal option
             /// Automatic tax settings for this phase.
@@ -10331,7 +10401,7 @@ module SubscriptionSchedules =
             /// ID of the default payment method for the subscription schedule. It must belong to the customer associated with the subscription schedule. If not set, invoices will use the default payment method in the customer's invoice settings.
             [<Config.Form>]
             DefaultPaymentMethod: string option
-            /// A list of [Tax Rate](https://docs.stripe.com/api/tax_rates) ids. These Tax Rates will set the Subscription's [`default_tax_rates`](https://docs.stripe.com/api/subscriptions/create#create_subscription-default_tax_rates), which means they will be the Invoice's [`default_tax_rates`](https://docs.stripe.com/api/invoices/create#create_invoice-default_tax_rates) for any Invoices issued by the Subscription during this Phase.
+            /// A list of [Tax Rate](https://docs.stripe.com/api/tax_rates) ids. These Tax Rates will set the Subscription's [`default_tax_rates`](https://docs.stripe.com/api/subscriptions/create#create_subscription-default_tax_rates), which means they will be the Invoice's [`default_tax_rates`](https://docs.stripe.com/api/invoices/create#create-default_tax_rates) for any Invoices issued by the Subscription during this Phase.
             [<Config.Form>]
             DefaultTaxRates: Choice<string list,string> option
             /// Subscription description, meant to be displayable to the customer. Use this field to optionally store an explanation of the subscription for rendering in Stripe surfaces and certain local payment methods UIs.
@@ -10409,6 +10479,7 @@ module SubscriptionSchedules =
 
     type UpdateOptions =
         {
+            /// Unique identifier for the object.
             [<Config.Path>]
             Schedule: string
             /// Object representing the subscription schedule's default settings.

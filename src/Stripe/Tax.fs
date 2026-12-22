@@ -6,10 +6,10 @@ open System
 open Stripe.FundingInstructions
 open Stripe.TaxRate
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type TaxProductResourceTaxAssociationTransactionAttemptsResourceCommitted =
     {
-        /// The [Tax Transaction](https://docs.stripe.com/api/tax/transaction/object)
+        /// The [Tax Transaction](https://docs.stripe.com/api/tax/transactions/object)
         Transaction: string
     }
 
@@ -230,7 +230,7 @@ type TaxCalculationLineItem =
         AmountTax: int
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string> option
@@ -672,7 +672,7 @@ type TaxCalculation =
         Id: string option
         /// The list of items the customer is purchasing.
         LineItems: TaxCalculationLineItems option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The details of the ship from location, such as the address.
         ShipFromDetails: TaxProductResourceShipFromDetails option
@@ -684,7 +684,7 @@ type TaxCalculation =
         TaxAmountInclusive: int
         /// Breakdown of individual tax amounts that add up to the total.
         TaxBreakdown: TaxProductResourceTaxBreakdown list
-        /// The calculation uses the tax rules and rates that are in effect at this timestamp. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window.
+        /// The calculation uses the tax rules and rates that are in effect at this timestamp, expressed in seconds since the Unix epoch (January 1, 1970, at 00:00 UTC). Stripe Tax interprets this timestamp in each taxing jurisdiction's timezone to determine the applicable rules and rates. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window.
         TaxDate: DateTime
     }
 
@@ -750,7 +750,7 @@ type TaxLocation =
         Description: string option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
     }
 
@@ -890,7 +890,25 @@ module TaxProductRegistrationsResourceCountryOptionsSimplified =
     let ``type`` = "simplified"
 
 [<Struct>]
+type TaxProductRegistrationsResourceCountryOptionsIgicPlaceOfSupplyScheme =
+    | InboundGoods
+    | Standard
+
+type TaxProductRegistrationsResourceCountryOptionsIgic =
+    {
+        /// Place of supply scheme used in an IGIC registration.
+        PlaceOfSupplyScheme: TaxProductRegistrationsResourceCountryOptionsIgicPlaceOfSupplyScheme
+    }
+
+type TaxProductRegistrationsResourceCountryOptionsIgic with
+    static member New(placeOfSupplyScheme: TaxProductRegistrationsResourceCountryOptionsIgicPlaceOfSupplyScheme) =
+        {
+            PlaceOfSupplyScheme = placeOfSupplyScheme
+        }
+
+[<Struct>]
 type TaxProductRegistrationsResourceCountryOptionsSpainType =
+    | Igic
     | Ioss
     | OssNonUnion
     | OssUnion
@@ -898,15 +916,17 @@ type TaxProductRegistrationsResourceCountryOptionsSpainType =
 
 type TaxProductRegistrationsResourceCountryOptionsSpain =
     {
+        Igic: TaxProductRegistrationsResourceCountryOptionsIgic option
         Standard: TaxProductRegistrationsResourceCountryOptionsEuStandard option
         /// Type of registration in ES.
         Type: TaxProductRegistrationsResourceCountryOptionsSpainType
     }
 
 type TaxProductRegistrationsResourceCountryOptionsSpain with
-    static member New(``type``: TaxProductRegistrationsResourceCountryOptionsSpainType, ?standard: TaxProductRegistrationsResourceCountryOptionsEuStandard) =
+    static member New(``type``: TaxProductRegistrationsResourceCountryOptionsSpainType, ?igic: TaxProductRegistrationsResourceCountryOptionsIgic, ?standard: TaxProductRegistrationsResourceCountryOptionsEuStandard) =
         {
             Type = ``type``
+            Igic = igic
             Standard = standard
         }
 
@@ -1552,7 +1572,7 @@ type TaxRegistration =
         ExpiresAt: DateTime option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The status of the registration. This field is present for convenience and can be deduced from `active_from` and `expires_at`.
         Status: TaxRegistrationStatus
@@ -1587,7 +1607,7 @@ type TaxSettings =
         Defaults: TaxProductResourceTaxSettingsDefaults
         /// The place where your business is located.
         HeadOffice: TaxProductResourceTaxSettingsHeadOffice option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Whether these settings have the information Stripe Tax needs to calculate tax. It doesn't reflect whether your integration is ready to collect tax.
         Status: TaxSettingsStatus
@@ -1636,7 +1656,7 @@ type TaxTransactionLineItem =
         AmountTax: int
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string> option
@@ -1706,7 +1726,7 @@ type TaxTransactionType =
     | Transaction
 
 /// A Tax Transaction records the tax collected from or refunded to your customer.
-/// Related guide: [Calculate tax in your custom payment flow](https://docs.stripe.com/tax/custom#tax-transaction)
+/// Related guide: [Calculate tax in your custom payment flow](https://docs.stripe.com/tax/payment-intent/custom#tax-transaction)
 type TaxTransaction =
     {
         /// Time at which the object was created. Measured in seconds since the Unix epoch.
@@ -1720,7 +1740,7 @@ type TaxTransaction =
         Id: string
         /// The tax collected or refunded, by line item.
         LineItems: TaxTransactionLineItems option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string> option
@@ -1734,7 +1754,7 @@ type TaxTransaction =
         ShipFromDetails: TaxProductResourceShipFromDetails option
         /// The shipping cost details for the transaction.
         ShippingCost: TaxProductResourceTaxTransactionShippingCost option
-        /// The calculation uses the tax rules and rates that are in effect at this timestamp. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window.
+        /// The calculation uses the tax rules and rates that are in effect at this timestamp, expressed in seconds since the Unix epoch (January 1, 1970, at 00:00 UTC). Stripe Tax interprets this timestamp in each taxing jurisdiction's timezone to determine the applicable rules and rates. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window.
         TaxDate: DateTime
         /// If `reversal`, this transaction reverses an earlier transaction.
         Type: TaxTransactionType

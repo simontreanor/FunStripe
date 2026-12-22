@@ -20,7 +20,7 @@ open Stripe.TaxRate
 open Stripe.ThreeDSecure
 open Stripe.TransferReversal
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type AccountAnnualRevenue =
     {
         /// A non-negative integer representing the amount in the [smallest currency unit](/currencies#zero-decimal).
@@ -492,6 +492,12 @@ type AccountCapabilitiesUsBankTransferPayments =
     | Pending
 
 [<Struct>]
+type AccountCapabilitiesVippsPayments =
+    | Active
+    | Inactive
+    | Pending
+
+[<Struct>]
 type AccountCapabilitiesWeroPayments =
     | Active
     | Inactive
@@ -644,6 +650,8 @@ type AccountCapabilities =
         UsBankAccountAchPayments: AccountCapabilitiesUsBankAccountAchPayments option
         /// The status of the US customer_balance payments (USD currency) capability of the account, or whether the account can directly process US customer_balance charges.
         UsBankTransferPayments: AccountCapabilitiesUsBankTransferPayments option
+        /// The status of the Vipps capability of the account, or whether the account can directly process Vipps payments.
+        VippsPayments: AccountCapabilitiesVippsPayments option
         /// The status of the Wero capability of the account, or whether the account can directly process Wero payments.
         WeroPayments: AccountCapabilitiesWeroPayments option
         /// The status of the Zip capability of the account, or whether the account can directly process Zip charges.
@@ -681,13 +689,13 @@ type CustomerBalanceCustomerBalanceSettings =
 /// A customer's `Cash balance` represents real funds. Customers can add funds to their cash balance by sending a bank transfer. These funds can be used for payment and can eventually be paid out to your bank account.
 type CashBalance =
     {
-        /// A hash of all cash balances available to this customer. You cannot delete a customer with any cash balances, even if the balance is 0. Amounts are represented in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal).
+        /// A hash of all cash balances available to this customer. You can't delete a customer that has a positive cash balance in any currency. You can delete it after all of its cash balances are 0. Amounts are represented in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal).
         Available: Map<string, int> option
         /// The ID of the customer whose cash balance this object represents.
         Customer: string
         /// The ID of an Account representing a customer whose cash balance this object represents.
         CustomerAccount: string option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         Settings: CustomerBalanceCustomerBalanceSettings
     }
@@ -1197,7 +1205,7 @@ type Source =
         Id: string
         Ideal: SourceTypeIdeal option
         Klarna: SourceTypeKlarna option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string> option
@@ -1488,6 +1496,26 @@ type SubscriptionsResourceBillingSchedules =
         Key: string
     }
 
+/// The invoice whose finalization failed and when it failed.
+type SubscriptionsResourceFailedInvoiceFinalization =
+    {
+        /// Unix timestamp in seconds when the invoice failed finalization.
+        FailedAt: DateTime
+        /// ID of the invoice that failed finalization.
+        Invoice: StripeId<Markers.Invoice>
+    }
+
+/// The collection issue that requires attention.
+type SubscriptionsResourceRequiresAttention =
+    { FailedInvoiceFinalization: SubscriptionsResourceFailedInvoiceFinalization }
+
+/// Details about collection issues on the subscription.
+type SubscriptionsResourceCollectionDetails =
+    {
+        /// Information about a collection issue requiring attention, if any.
+        RequiresAttention: SubscriptionsResourceRequiresAttention option
+    }
+
 [<Struct>]
 type SubscriptionsResourcePauseCollectionBehavior =
     | KeepAsDraft
@@ -1613,26 +1641,6 @@ type InvoiceMandateOptionsPayto =
 
 type InvoicePaymentMethodOptionsPayto =
     { MandateOptions: InvoiceMandateOptionsPayto option }
-
-[<Struct>]
-type InvoicePaymentMethodOptionsMandateOptionsUpiAmountType =
-    | Fixed
-    | Maximum
-
-type InvoicePaymentMethodOptionsMandateOptionsUpi =
-    {
-        /// Amount to be charged for future payments.
-        Amount: int option
-        /// One of `fixed` or `maximum`. If `fixed`, the `amount` param refers to the exact amount to be charged in future payments. If `maximum`, the amount charged can be up to the value passed for the `amount` param.
-        AmountType: InvoicePaymentMethodOptionsMandateOptionsUpiAmountType option
-        /// A description of the mandate or subscription that is meant to be displayed to the customer.
-        Description: string option
-        /// End date of the mandate or subscription.
-        EndDate: DateTime option
-    }
-
-type InvoicePaymentMethodOptionsUpi =
-    { MandateOptions: InvoicePaymentMethodOptionsMandateOptionsUpi option }
 
 [<Struct>]
 type InvoicePaymentMethodOptionsUsBankAccountLinkedAccountOptionsFiltersAccountSubcategories =
@@ -1820,6 +1828,26 @@ type SubscriptionPaymentMethodOptionsPix =
 type SubscriptionPaymentMethodOptionsSepaDebit =
     { SubscriptionPaymentMethodOptionsSepaDebit: string option }
 
+[<Struct>]
+type InvoicePaymentMethodOptionsMandateOptionsUpiAmountType =
+    | Fixed
+    | Maximum
+
+type InvoicePaymentMethodOptionsMandateOptionsUpi =
+    {
+        /// Amount to be charged for future payments.
+        Amount: int option
+        /// One of `fixed` or `maximum`. If `fixed`, the `amount` param refers to the exact amount to be charged in future payments. If `maximum`, the amount charged can be up to the value passed for the `amount` param.
+        AmountType: InvoicePaymentMethodOptionsMandateOptionsUpiAmountType option
+        /// A description of the mandate or subscription that is meant to be displayed to the customer.
+        Description: string option
+        /// End date of the mandate or subscription.
+        EndDate: DateTime option
+    }
+
+type SubscriptionPaymentMethodOptionsUpi =
+    { MandateOptions: InvoicePaymentMethodOptionsMandateOptionsUpi option }
+
 type SubscriptionsResourcePaymentMethodOptions =
     {
         /// This sub-hash contains details about the Canadian pre-authorized debit payment method options to pass to invoices created by the subscription.
@@ -1843,7 +1871,7 @@ type SubscriptionsResourcePaymentMethodOptions =
         /// This sub-hash contains details about the SEPA Direct Debit payment method options to pass to invoices created by the subscription.
         SepaDebit: SubscriptionPaymentMethodOptionsSepaDebit option
         /// This sub-hash contains details about the UPI payment method options to pass to invoices created by the subscription.
-        Upi: InvoicePaymentMethodOptionsUpi option
+        Upi: SubscriptionPaymentMethodOptionsUpi option
         /// This sub-hash contains details about the ACH direct debit payment method options to pass to invoices created by the subscription.
         UsBankAccount: InvoicePaymentMethodOptionsUsBankAccount option
     }
@@ -3028,8 +3056,9 @@ type Person =
 
 /// For new integrations, we recommend using the [Accounts v2 API](/api/v2/core/accounts), in place of /v1/accounts and /v1/customers to represent a user.
 /// This is an object representing a Stripe account. You can retrieve it to see
-/// properties on the account like its current requirements or if the account is
-/// enabled to make live charges or receive payouts.
+/// properties on the account like whether the account is enabled to make live charges
+/// or receive payouts. Connect platforms can also retrieve a connected account to see
+/// its current requirements.
 /// For accounts where [controller.requirement_collection](/api/accounts/object#account_object-controller-requirement_collection)
 /// is `application`, which includes Custom accounts, the properties below are always
 /// returned.
@@ -3266,7 +3295,7 @@ and Customer =
         /// The prefix for the customer used to generate unique invoice numbers.
         InvoicePrefix: string option
         InvoiceSettings: InvoiceSettingCustomerSetting option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string> option
@@ -3386,6 +3415,8 @@ and Subscription =
         CanceledAt: DateTime option
         /// Details about why this subscription was cancelled
         CancellationDetails: CancellationDetails option
+        /// Details about collection issues that require attention on this subscription.
+        CollectionDetails: SubscriptionsResourceCollectionDetails option
         /// Either `charge_automatically`, or `send_invoice`. When charging automatically, Stripe will attempt to pay this subscription at the end of the cycle using the default source attached to the customer. When sending an invoice, Stripe will email your customer an invoice with payment instructions and mark the subscription as `active`.
         CollectionMethod: SubscriptionCollectionMethod
         /// Time at which the object was created. Measured in seconds since the Unix epoch.
@@ -3417,7 +3448,7 @@ and Subscription =
         Items: SubscriptionItems
         /// The most recent invoice this subscription has generated over its lifecycle (for example, when it cycles or is updated).
         LatestInvoice: StripeId<Markers.Invoice> option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Settings for Managed Payments for this Subscription and resulting [Invoices](/api/invoices/object) and [PaymentIntents](/api/payment_intents/object).
         ManagedPayments: SmorResourceManagedPayments option
@@ -3666,6 +3697,7 @@ type ApiErrorsCode =
     | BankAccountUnusable
     | BankAccountUnverified
     | BankAccountVerificationFailed
+    | BillingCycleAnchorInvalidTimestamp
     | BillingInvalidMandate
     | BitcoinUpgradeRequired
     | CapabilityNotActive
@@ -3712,6 +3744,7 @@ type ApiErrorsCode =
     | ForwardingApiUpstreamConnectionTimeout
     | ForwardingApiUpstreamError
     | IdempotencyKeyInUse
+    | InactiveApiOperationConfirmationRequired
     | IncorrectAddress
     | IncorrectCvc
     | IncorrectNumber
@@ -3903,6 +3936,7 @@ type PaymentFlowsAmountDetailsResourceLineItemsListResourceLineItemResourceTax =
         TotalTaxAmount: int
     }
 
+/// A line item of a given PaymentIntent.
 type PaymentIntentAmountDetailsLineItem =
     {
         /// The discount applied on this line item represented in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). An integer greater than 0.
@@ -3996,11 +4030,413 @@ type PaymentFlowsAutomaticPaymentMethodsPaymentIntent =
         Enabled: bool
     }
 
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryAffiliate =
+    {
+        /// Affiliate code.
+        Code: string option
+        /// Affiliate name.
+        Name: string option
+    }
+
+[<Struct>]
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDistanceUnit =
+    | Kilometers
+    | Miles
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDistance =
+    {
+        /// Distance amount.
+        Amount: int option
+        /// Unit for the distance.
+        Unit: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDistanceUnit option
+    }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDateOfBirth =
+    {
+        /// Day of birth.
+        Day: int option
+        /// Month of birth.
+        Month: int option
+        /// Year of birth.
+        Year: int option
+    }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDriver =
+    {
+        DateOfBirth: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDateOfBirth option
+        /// Driver's identification number.
+        DriverIdentificationNumber: string option
+        /// Driver's tax number.
+        DriverTaxNumber: string option
+        /// Full name of the driver.
+        Name: string option
+    }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryInsuranceInsuranceType =
+    | LiabilitySupplement
+    | LossDamageWaiver
+    | Other
+    | PartialDamageWaiver
+    | PersonalAccident
+    | PersonalEffects
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryInsurance =
+    {
+        /// Amount of the insurance.
+        Amount: int option
+        /// Currency for the insurance price.
+        Currency: IsoTypes.IsoCurrencyCode option
+        /// Name of the insurance company.
+        InsuranceCompanyName: string option
+        /// Type of insurance.
+        InsuranceType:
+            PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryInsuranceInsuranceType option
+    }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryLocation =
+    {
+        Address: Address option
+        /// Name of the location.
+        LocationName: string option
+        /// Time associated with the location.
+        Time: DateTime option
+    }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDiscounts =
+    {
+        /// Corporate client discount code.
+        CorporateClientCode: string option
+        /// Coupon code applied.
+        Coupon: string option
+        /// Maximum free miles or kilometers included.
+        MaximumFreeMilesOrKilometers: int option
+    }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryExtraChargeType =
+    | ExtraMileage
+    | Gas
+    | Gps
+    | LateCharge
+    | OneWayDropOff
+    | Other
+    | Parking
+    | Phone
+    | RegularMileage
+    | Towing
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryExtraCharge =
+    {
+        /// Amount of the extra charge.
+        Amount: int option
+        /// Type of extra charge.
+        Type: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryExtraChargeType option
+    }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTaxItem =
+    {
+        /// Tax amount.
+        Amount: int option
+        /// Tax rate.
+        Rate: int option
+        /// Type of tax.
+        Type: string option
+    }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTax =
+    {
+        /// Indicates whether the rental is tax-exempt.
+        TaxExemptIndicator: bool option
+        /// Tax details.
+        TaxItems: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTaxItem list option
+    }
+
+[<Struct>]
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTotalRateUnit =
+    | Kilometers
+    | Miles
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTotal =
+    {
+        /// Total amount.
+        Amount: int option
+        /// Currency for the total amount.
+        Currency: IsoTypes.IsoCurrencyCode option
+        Discounts: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDiscounts option
+        /// Additional charges for the rental.
+        ExtraCharges: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryExtraCharge list option
+        /// Rate per unit.
+        RatePerUnit: int option
+        /// Unit for the rate.
+        RateUnit: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTotalRateUnit option
+        Tax: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTax option
+    }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicleType =
+    | CargoVan
+    | Compact
+    | Economy
+    | Exotic
+    | ExoticSuv
+    | FifteenPassengerVan
+    | FourWheelDrive
+    | FullSize
+    | Intermediate
+    | LargeSuv
+    | LargeTruck
+    | Luxury
+    | MediumSuv
+    | Midsize
+    | Mini
+    | Minivan
+    | Miscellaneous
+    | Moped
+    | MovingVan
+    | Premium
+    | Regular
+    | SmallMediumTruck
+    | SmallSuv
+    | Special
+    | Standard
+    | Stretch
+    | Subcompact
+    | Taxi
+    | TwelveFootTruck
+    | TwelvePassengerVan
+    | TwentyFootTruck
+    | TwentyFourFootTruck
+    | TwentySixFootTruck
+    | Unique
+
+[<Struct>]
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicleVehicleClass =
+    | Business
+    | Economy
+    | FirstClass
+    | PremiumEconomy
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicle =
+    {
+        /// Make of the vehicle.
+        Make: string option
+        /// Model of the vehicle.
+        Model: string option
+        /// Odometer reading.
+        Odometer: int option
+        /// Type of the vehicle.
+        Type: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicleType option
+        /// Class of the vehicle.
+        VehicleClass: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicleVehicleClass option
+        /// Vehicle identification number.
+        VehicleIdentificationNumber: string option
+    }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRental =
+    {
+        Affiliate: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryAffiliate option
+        /// The booking number associated with the car rental.
+        BookingNumber: string option
+        /// The name of the car rental company.
+        CarrierName: string option
+        /// The customer service phone number of the car rental company.
+        CustomerServicePhoneNumber: string option
+        /// Number of days the car is being rented.
+        DaysRented: int option
+        Distance: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDistance option
+        /// The details of the drivers associated with the rental.
+        Drivers: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDriver list option
+        DropOff: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryLocation option
+        /// Insurance details for the car rental.
+        Insurances: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryInsurance list option
+        /// Indicates if the customer did not keep nor cancel their booking.
+        NoShowIndicator: bool option
+        Pickup: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryLocation option
+        /// Name of the person renting the vehicle.
+        RenterName: string option
+        Total: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTotal option
+        Vehicle: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicle option
+    }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAccommodationAccommodationType =
+    | Apartment
+    | Cabana
+    | House
+    | Penthouse
+    | Room
+    | Standard
+    | Suite
+    | Villa
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAccommodation =
+    {
+        /// Type of accommodation.
+        AccommodationType:
+            PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAccommodationAccommodationType option
+        /// Bed type.
+        BedType: string option
+        /// Daily accommodation rate in cents.
+        DailyRateAmount: int option
+        /// Number of nights.
+        Nights: int option
+        /// Number of rooms, cabanas, apartments, and so on.
+        NumberOfRooms: int option
+        /// Rate type.
+        RateType: string option
+        /// Whether smoking is allowed.
+        SmokingIndicator: bool option
+    }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAffiliate =
+    {
+        /// Affiliate partner code.
+        Code: string option
+        /// Affiliate partner name.
+        Name: string option
+    }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryGuest =
+    {
+        /// Guest's full name.
+        Name: string option
+    }
+
+[<Struct>]
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryHostHostType =
+    | Hostel
+    | Hotel
+    | Owner
+    | RentalAgency
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryHost =
+    {
+        Address: Address option
+        /// Host's country of domicile.
+        CountryOfDomicile: string option
+        /// Reference number for the host.
+        HostReference: string option
+        /// Type of host.
+        HostType: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryHostHostType option
+        /// Name of the lodging property or host.
+        Name: string option
+        /// Total number of reservations for the host.
+        NumberOfReservations: int option
+        /// Property phone number.
+        PropertyPhoneNumber: string option
+        /// Host's registration date.
+        RegisteredAt: DateTime option
+    }
+
+[<Struct>]
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryInsuranceInsuranceType =
+    | Bankruptcy
+    | Cancelation
+    | Emergency
+    | Medical
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryInsurance =
+    {
+        /// Price of the insurance coverage in cents.
+        Amount: int option
+        /// Currency of the insurance amount.
+        Currency: IsoTypes.IsoCurrencyCode option
+        /// Name of the insurance company.
+        InsuranceCompanyName: string option
+        /// Type of insurance coverage.
+        InsuranceType: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryInsuranceInsuranceType option
+    }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryDiscount =
+    {
+        /// Corporate client discount code.
+        CorporateClientCode: string option
+        /// Coupon code.
+        Coupon: string option
+    }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryExtraChargeType =
+    | GiftShop
+    | Laundry
+    | MiniBar
+    | Other
+    | Phone
+    | Restaurant
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryExtraCharge =
+    {
+        /// Amount of the extra charge in cents.
+        Amount: int option
+        /// Type of extra charge.
+        Type: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryExtraChargeType option
+    }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryTaxItem =
+    {
+        /// Tax amount in cents.
+        Amount: int option
+        /// Tax rate.
+        Rate: int option
+        /// Type of tax applied.
+        Type: string option
+    }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryTax =
+    {
+        /// Indicates whether the transaction is tax exempt.
+        TaxExemptIndicator: bool option
+        /// Tax details.
+        TaxItems: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryTaxItem list option
+    }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryTotal =
+    {
+        /// Total price of the lodging reservation in cents.
+        Amount: int option
+        /// Cash advances in cents.
+        CashAdvances: int option
+        /// Currency of the total amount.
+        Currency: IsoTypes.IsoCurrencyCode option
+        Discounts: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryDiscount option
+        /// Additional charges for the lodging.
+        ExtraCharges: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryExtraCharge list option
+        /// Prepaid amount in cents.
+        PrepaidAmount: int option
+        Tax: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryTax option
+    }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodging =
+    {
+        Accommodation: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAccommodation option
+        Affiliate: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAffiliate option
+        /// Booking confirmation number for the lodging.
+        BookingNumber: string option
+        /// Check-in date.
+        CheckinAt: DateTime option
+        /// Check-out date.
+        CheckoutAt: DateTime option
+        /// Customer service phone number for the lodging company.
+        CustomerServicePhoneNumber: string option
+        /// Whether the lodging is compliant with any hotel fire safety regulations.
+        FireSafetyActComplianceIndicator: bool option
+        /// List of guests for the lodging.
+        Guests: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryGuest list option
+        Host: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryHost option
+        /// List of insurances for the lodging.
+        Insurances: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryInsurance list option
+        /// Whether the renter is a no-show.
+        NoShowIndicator: bool option
+        /// Renter ID number for the lodging.
+        RenterIdNumber: string option
+        /// Renter name for the lodging.
+        RenterName: string option
+        Total: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryTotal option
+    }
+
 type PaymentFlowsPaymentDetails =
     {
+        CarRentalData: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRental list option
         /// A unique value to identify the customer. This field is available only for card payments.
         /// This field is truncated to 25 alphanumeric characters, excluding spaces, before being sent to card networks.
         CustomerReference: string option
+        LodgingData: PaymentFlowsIndustryMetadataLodgingDataResourceLodging list option
         /// A unique value assigned by the business to identify the transaction. Required for L2 and L3 rates.
         /// For Cards, this field is truncated to 25 alphanumeric characters, excluding spaces, before being sent to card networks. For Klarna, this field is truncated to 255 characters and is visible to customers when they view the order in the Klarna app.
         OrderReference: string option
@@ -4208,6 +4644,7 @@ type PaymentIntentExcludedPaymentMethodTypes =
     | Upi
     | UsBankAccount
     | WechatPay
+    | Wero
     | Zip
 
 type PaymentIntentNextActionAlipayHandleRedirect =
@@ -4390,15 +4827,15 @@ type PaymentIntentNextActionPaynowDisplayQrCode =
 type PaymentIntentNextActionPixDisplayQrCode =
     {
         /// The raw data string used to generate QR code, it should be used together with QR code library.
-        Data: string option
+        Data: string
         /// The date (unix timestamp) when the PIX expires.
-        ExpiresAt: int option
+        ExpiresAt: int
         /// The URL to the hosted pix instructions page, which allows customers to view the pix QR code.
-        HostedInstructionsUrl: string option
+        HostedInstructionsUrl: string
         /// The image_url_png string used to render png QR code
-        ImageUrlPng: string option
+        ImageUrlPng: string
         /// The image_url_svg string used to render svg QR code
-        ImageUrlSvg: string option
+        ImageUrlSvg: string
     }
 
 type PaymentIntentNextActionPromptpayDisplayQrCode =
@@ -4474,7 +4911,7 @@ type PaymentIntentNextActionVerifyWithMicrodepositsMicrodepositType =
 
 type PaymentIntentNextActionVerifyWithMicrodeposits =
     {
-        /// The timestamp when the microdeposits are expected to land.
+        /// The timestamp when the microdeposits are expected to land. Null for instant microdeposits.
         ArrivalDate: DateTime
         /// The URL for the hosted verification page, which allows customers to verify their bank account.
         HostedVerificationUrl: string
@@ -4876,7 +5313,7 @@ type PaymentIntentPaymentMethodOptionsCard =
         Installments: PaymentMethodOptionsCardInstallments option
         /// Configuration options for setting up an eMandate for cards issued in India.
         MandateOptions: PaymentMethodOptionsCardMandateOptions option
-        /// Selected network to process this payment intent on. Depends on the available networks of the card attached to the payment intent. Can be only set confirm-time.
+        /// Requested network to process this payment intent on. Depends on the available networks of the card attached to the payment intent. Can only be set at confirm-time. Adhered on a best-effort basis and doesn’t guarantee that the payment will process on the requested network.
         Network: PaymentIntentPaymentMethodOptionsCardNetwork option
         /// Request ability to [capture beyond the standard authorization validity window](https://docs.stripe.com/payments/extended-authorization) for this PaymentIntent.
         RequestExtendedAuthorization: PaymentIntentPaymentMethodOptionsCardRequestExtendedAuthorization option
@@ -5893,6 +6330,18 @@ type PaymentMethodOptionsWechatPay =
     }
 
 [<Struct>]
+type PaymentMethodOptionsWeroSetupFutureUsage = | [<JsonPropertyName("none")>] None'
+
+type PaymentMethodOptionsWero =
+    {
+        /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+        /// If you provide a Customer with the PaymentIntent, you can use this parameter to [attach the payment method](/payments/save-during-payment) to the Customer after the PaymentIntent is confirmed and the customer completes any required actions. If you don't provide a Customer, you can still [attach](/api/payment_methods/attach) the payment method to a Customer after the transaction completes.
+        /// If the payment method is `card_present` and isn't a digital wallet, Stripe creates and attaches a [generated_card](/api/charges/object#charge_object-payment_method_details-card_present-generated_card) payment method representing the card to the Customer instead.
+        /// When processing card payments, Stripe uses `setup_future_usage` to help you comply with regional legislation and network rules, such as [SCA](/strong-customer-authentication).
+        SetupFutureUsage: PaymentMethodOptionsWeroSetupFutureUsage option
+    }
+
+[<Struct>]
 type PaymentMethodOptionsZipSetupFutureUsage = | [<JsonPropertyName("none")>] None'
 
 type PaymentMethodOptionsZip =
@@ -5963,6 +6412,7 @@ type PaymentIntentPaymentMethodOptions =
       Upi: PaymentMethodOptionsUpi option
       UsBankAccount: PaymentIntentPaymentMethodOptionsUsBankAccount option
       WechatPay: PaymentMethodOptionsWechatPay option
+      Wero: PaymentMethodOptionsWero option
       Zip: PaymentMethodOptionsZip option }
 
 type PaymentIntentProcessingCustomerNotification =
@@ -6180,10 +6630,10 @@ type PaymentMethodCardChecksCvcCheck =
 
 type PaymentMethodCardChecks =
     {
-        /// If a address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+        /// If an address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
         [<JsonPropertyName("address_line1_check")>]
         AddressLine1Check: PaymentMethodCardChecksAddressLine1Check option
-        /// If a address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+        /// If an address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
         AddressPostalCodeCheck: PaymentMethodCardChecksAddressPostalCodeCheck option
         /// If a CVC was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
         CvcCheck: PaymentMethodCardChecksCvcCheck option
@@ -7065,6 +7515,7 @@ type PaymentMethodType =
     | Upi
     | UsBankAccount
     | WechatPay
+    | Wero
     | Zip
 
 type PaymentMethodUpi =
@@ -7156,6 +7607,8 @@ type PaymentMethodUsBankAccount =
 type PaymentMethodWechatPay =
     { PaymentMethodWechatPay: string option }
 
+type PaymentMethodWero = { PaymentMethodWero: string option }
+
 type PaymentMethodZip = { PaymentMethodZip: string option }
 
 /// PaymentMethod objects represent your customer's payment instruments.
@@ -7204,7 +7657,7 @@ type PaymentMethod =
         Konbini: PaymentMethodKonbini option
         KrCard: PaymentMethodKrCard option
         Link: PaymentMethodLink option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         MbWay: PaymentMethodMbWay option
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
@@ -7240,6 +7693,7 @@ type PaymentMethod =
         Upi: PaymentMethodUpi option
         UsBankAccount: PaymentMethodUsBankAccount option
         WechatPay: PaymentMethodWechatPay option
+        Wero: PaymentMethodWero option
         Zip: PaymentMethodZip option
     }
 
@@ -7424,6 +7878,7 @@ type SetupIntentExcludedPaymentMethodTypes =
     | Upi
     | UsBankAccount
     | WechatPay
+    | Wero
     | Zip
 
 [<Struct>]
@@ -7468,7 +7923,7 @@ type SetupIntentNextActionVerifyWithMicrodepositsMicrodepositType =
 
 type SetupIntentNextActionVerifyWithMicrodeposits =
     {
-        /// The timestamp when the microdeposits are expected to land.
+        /// The timestamp when the microdeposits are expected to land. Null for instant microdeposits.
         ArrivalDate: DateTime
         /// The URL for the hosted verification page, which allows customers to verify their bank account.
         HostedVerificationUrl: string
@@ -7884,7 +8339,7 @@ and PaymentIntent =
         LastPaymentError: ApiErrors option
         /// ID of the latest [Charge object](https://docs.stripe.com/api/charges) created by this PaymentIntent. This property is `null` until PaymentIntent confirmation is attempted.
         LatestCharge: StripeId<Markers.Charge> option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Settings for Managed Payments.
         ManagedPayments: SmorResourceManagedPayments option
@@ -7927,7 +8382,7 @@ and PaymentIntent =
         StatementDescriptor: string option
         /// Provides information about a card charge. Concatenated to the account's [statement descriptor prefix](https://docs.stripe.com/get-started/account/statement-descriptors#static) to form the complete statement descriptor that appears on the customer's statement.
         StatementDescriptorSuffix: string option
-        /// Status of this PaymentIntent, one of `requires_payment_method`, `requires_confirmation`, `requires_action`, `processing`, `requires_capture`, `canceled`, or `succeeded`. Read more about each PaymentIntent [status](https://docs.stripe.com/payments/intents#intent-statuses).
+        /// Status of this PaymentIntent, one of `requires_payment_method`, `requires_confirmation`, `requires_action`, `processing`, `requires_capture`, `canceled`, or `succeeded`. Read more about each PaymentIntent [status](https://docs.stripe.com/payments/paymentintents/lifecycle#lifecycle).
         Status: PaymentIntentStatus
         /// The data that automatically creates a Transfer after the payment finalizes. Learn more about the [use case for connected accounts](https://docs.stripe.com/payments/connected-accounts).
         TransferData: TransferData option
@@ -7940,7 +8395,7 @@ and PaymentIntent =
 /// Later, you can use [PaymentIntents](https://docs.stripe.com/api#payment_intents) to drive the payment flow.
 /// Create a SetupIntent when you're ready to collect your customer's payment credentials.
 /// Don't maintain long-lived, unconfirmed SetupIntents because they might not be valid.
-/// The SetupIntent transitions through multiple [statuses](https://docs.stripe.com/payments/intents#intent-statuses) as it guides
+/// The SetupIntent transitions through multiple [statuses](https://docs.stripe.com/payments/paymentintents/lifecycle#lifecycle) as it guides
 /// you through the setup process.
 /// Successful SetupIntents result in payment credentials that are optimized for future payments.
 /// For example, cardholders in [certain regions](https://stripe.com/guides/strong-customer-authentication) might need to be run through
@@ -7989,7 +8444,7 @@ and SetupIntent =
         LastSetupError: ApiErrors option
         /// The most recent SetupAttempt for this SetupIntent.
         LatestAttempt: StripeId<Markers.SetupAttempt> option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         ManagedPayments: SmorResourceManagedPayments option
         /// ID of the multi use Mandate generated by the SetupIntent.
@@ -8010,7 +8465,7 @@ and SetupIntent =
         PaymentMethodTypes: string list
         /// ID of the single_use Mandate generated by the SetupIntent.
         SingleUseMandate: StripeId<Markers.Mandate> option
-        /// [Status](https://docs.stripe.com/payments/intents#intent-statuses) of this SetupIntent, one of `requires_payment_method`, `requires_confirmation`, `requires_action`, `processing`, `canceled`, or `succeeded`.
+        /// [Status](https://docs.stripe.com/payments/paymentintents/lifecycle#lifecycle) of this SetupIntent, one of `requires_payment_method`, `requires_confirmation`, `requires_action`, `processing`, `canceled`, or `succeeded`.
         Status: SetupIntentStatus
         /// Indicates how the payment method is intended to be used in the future.
         /// Use `on_session` if you intend to only reuse the payment method when the customer is in your checkout flow. Use `off_session` if your customer may or may not be in your checkout flow. If not provided, this value defaults to `off_session`.
@@ -8147,7 +8602,7 @@ type BalanceTransaction =
         Currency: IsoTypes.IsoCurrencyCode
         /// An arbitrary string attached to the object. Often useful for displaying to users.
         Description: string option
-        /// If applicable, this transaction uses an exchange rate. If money converts from currency A to currency B, then the `amount` in currency A, multiplied by the `exchange_rate`, equals the `amount` in currency B. For example, if you charge a customer 10.00 EUR, the PaymentIntent's `amount` is `1000` and `currency` is `eur`. If this converts to 12.34 USD in your Stripe account, the BalanceTransaction's `amount` is `1234`, its `currency` is `usd`, and the `exchange_rate` is `1.234`.
+        /// The exchange rate used for this transaction, if applicable. Multiplying the source `amount` by the `exchange_rate` gives the destination `amount`, both in their currencies' smallest units. For example, `1000` EUR cents converts to `1234` USD cents at `1.234`. For a zero-decimal currency such as JPY, `1000` JPY converts to `640` USD cents (6.40 USD) at `0.64`, equivalent to `0.0064` USD per JPY. For JPY to USD, the API multiplier is 100 times the whole-unit rate because JPY amounts use yen and USD amounts use cents.
         ExchangeRate: decimal option
         /// Fees (in cents (or local equivalent)) paid for this transaction. Represented as a positive integer when assessed.
         Fee: int
@@ -8250,6 +8705,20 @@ type RefundDestinationDetailsAfterpayClearpay =
         Reference: string option
         /// Status of the reference on the refund. This can be `pending`, `available` or `unavailable`.
         ReferenceStatus: RefundDestinationDetailsAfterpayClearpayReferenceStatus option
+    }
+
+[<Struct>]
+type RefundDestinationDetailsBizumReferenceStatus =
+    | Pending
+    | Available
+    | Unavailable
+
+type RefundDestinationDetailsBizum =
+    {
+        /// The reference assigned to the refund.
+        Reference: string option
+        /// Status of the reference on the refund. This can be `pending`, `available` or `unavailable`.
+        ReferenceStatus: RefundDestinationDetailsBizumReferenceStatus option
     }
 
 [<Struct>]
@@ -8471,6 +8940,20 @@ type RefundDestinationDetailsThBankTransfer =
     }
 
 [<Struct>]
+type RefundDestinationDetailsUpiReferenceStatus =
+    | Pending
+    | Available
+    | Unavailable
+
+type RefundDestinationDetailsUpi =
+    {
+        /// The reference assigned to the refund.
+        Reference: string option
+        /// Status of the reference on the refund. This can be `pending`, `available` or `unavailable`.
+        ReferenceStatus: RefundDestinationDetailsUpiReferenceStatus option
+    }
+
+[<Struct>]
 type RefundDestinationDetailsUsBankTransferReferenceStatus =
     | Pending
     | Available
@@ -8492,6 +8975,7 @@ type RefundDestinationDetails =
         Alma: DestinationDetailsUnimplemented option
         AmazonPay: DestinationDetailsUnimplemented option
         AuBankTransfer: DestinationDetailsUnimplemented option
+        Bizum: RefundDestinationDetailsBizum option
         Blik: RefundDestinationDetailsBlik option
         BrBankTransfer: RefundDestinationDetailsBrBankTransfer option
         Card: RefundDestinationDetailsCard option
@@ -8522,6 +9006,7 @@ type RefundDestinationDetails =
         Twint: DestinationDetailsUnimplemented option
         /// The type of transaction-specific details of the payment method used in the refund (e.g., `card`). An additional hash is included on `destination_details` with a name matching this value. It contains information specific to the refund transaction.
         Type: string
+        Upi: RefundDestinationDetailsUpi option
         UsBankTransfer: RefundDestinationDetailsUsBankTransfer option
         WechatPay: DestinationDetailsUnimplemented option
         Zip: DestinationDetailsUnimplemented option
@@ -8587,6 +9072,8 @@ type Refund =
     {
         /// Amount, in cents (or local equivalent).
         Amount: int
+        /// ID of the Connect application that created the refund. This can differ from the application on the associated Charge or PaymentIntent. A null value does not necessarily mean the refund was created without a Connect application.
+        Application: StripeId<Markers.Application> option
         /// Balance transaction that describes the impact on your account balance.
         BalanceTransaction: StripeId<Markers.BalanceTransaction> option
         /// ID of the charge that's refunded.
@@ -8948,10 +9435,10 @@ type PaymentMethodDetailsCardChecksCvcCheck =
 
 type PaymentMethodDetailsCardChecks =
     {
-        /// If a address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+        /// If an address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
         [<JsonPropertyName("address_line1_check")>]
         AddressLine1Check: PaymentMethodDetailsCardChecksAddressLine1Check option
-        /// If a address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+        /// If an address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
         AddressPostalCodeCheck: PaymentMethodDetailsCardChecksAddressPostalCodeCheck option
         /// If a CVC was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
         CvcCheck: PaymentMethodDetailsCardChecksCvcCheck option
@@ -9016,10 +9503,100 @@ type PaymentMethodDetailsCardWalletApplePay =
 type PaymentMethodDetailsCardWalletGooglePay =
     { PaymentMethodDetailsCardWalletGooglePay: string option }
 
+type PaymentMethodDetailsLinkFundingSourceCardBrand =
+    | Amex
+    | CartesBancaires
+    | Diners
+    | Discover
+    | EftposAu
+    | Jcb
+    | Link
+    | Mastercard
+    | Unionpay
+    | Visa
+    | Unknown
+
+[<Struct>]
+type PaymentMethodDetailsLinkFundingSourceCardFunding =
+    | Credit
+    | Debit
+    | Prepaid
+    | Unknown
+
+type PaymentMethodDetailsLinkFundingSourceCardNetwork =
+    | Amex
+    | CartesBancaires
+    | Diners
+    | Discover
+    | EftposAu
+    | Interac
+    | Jcb
+    | Link
+    | Mastercard
+    | Unionpay
+    | Visa
+    | Unknown
+
+[<Struct>]
+type PaymentMethodDetailsLinkFundingSourceCardRegulatedStatus =
+    | Regulated
+    | Unregulated
+
+type PaymentMethodDetailsLinkFundingSourceCard =
+    {
+        /// The authorized amount.
+        AmountAuthorized: int option
+        /// Authorization code on the charge.
+        AuthorizationCode: string option
+        /// Card brand. Can be `amex`, `cartes_bancaires`, `diners`, `discover`, `eftpos_au`, `jcb`, `link`, `mastercard`, `unionpay`, `visa` or `unknown`.
+        Brand: PaymentMethodDetailsLinkFundingSourceCardBrand option
+        /// Check results by Card networks on Card address and CVC at time of payment.
+        Checks: PaymentMethodDetailsCardChecks option
+        /// Two-letter ISO code representing the country of the card. You could use this attribute to get a sense of the international breakdown of cards you've collected.
+        Country: IsoTypes.IsoCountryCode option
+        /// A high-level description of the type of cards issued in this range. (For internal use only and not typically available in standard API requests.)
+        Description: string option
+        /// The Electronic Commerce Indicator (ECI) returned by the card network in the authorization response. Indicates the level of authentication used. Only populated for Visa and Mastercard transactions. This is the network's final ECI and can differ from the request value. An authenticated ECI alone doesn't determine liability shift.
+        ElectronicCommerceIndicator: string option
+        /// Two-digit number representing the card's expiration month.
+        ExpMonth: int
+        /// Four-digit number representing the card's expiration year.
+        ExpYear: int
+        /// Uniquely identifies this particular card number. You can use this attribute to check whether two customers who’ve signed up with you are using the same card number, for example. For payment methods that tokenize card information (Apple Pay, Google Pay), the tokenized number might be provided instead of the underlying card number.
+        /// *As of May 1, 2021, card fingerprint in India for Connect changed to allow two fingerprints for the same card---one for India and one for the rest of the world.*
+        Fingerprint: string option
+        /// Card funding type. Can be `credit`, `debit`, `prepaid`, or `unknown`.
+        Funding: PaymentMethodDetailsLinkFundingSourceCardFunding option
+        /// Issuer identification number of the card. (For internal use only and not typically available in standard API requests.)
+        Iin: string option
+        /// The name of the card's issuing bank. (For internal use only and not typically available in standard API requests.)
+        Issuer: string option
+        /// The last four digits of the card.
+        [<JsonPropertyName("last4")>]
+        Last4: string option
+        /// Identifies which network this charge was processed on. Can be `amex`, `cartes_bancaires`, `diners`, `discover`, `eftpos_au`, `interac`, `jcb`, `link`, `mastercard`, `unionpay`, `visa`, or `unknown`.
+        Network: PaymentMethodDetailsLinkFundingSourceCardNetwork option
+        /// If this card has network token credentials, this contains the details of the network token credentials.
+        NetworkToken: PaymentMethodDetailsCardNetworkToken option
+        /// This is used by the financial networks to identify a transaction. Visa calls this the Transaction ID, Mastercard calls this the Trace ID, and American Express calls this the Acquirer Reference Data. This value will be present if it is returned by the financial network in the authorization response, and null otherwise.
+        NetworkTransactionId: string option
+        /// Status of a card based on the card issuer.
+        RegulatedStatus: PaymentMethodDetailsLinkFundingSourceCardRegulatedStatus option
+        /// Populated if this transaction used 3D Secure authentication.
+        ThreeDSecure: ThreeDSecureDetailsCharge option
+        /// Transaction Link ID (TLID) is a unique identifier for a transaction. This is used by some card networks, such as Mastercard, for transaction linking, in addition to Network Transaction IDs. This value will be present if it is returned by the financial network in the authorization response, and null otherwise.
+        TransactionLinkId: string option
+    }
+
+type PaymentMethodDetailsLinkFundingSource =
+    { Card: PaymentMethodDetailsLinkFundingSourceCard }
+
 type PaymentMethodDetailsCardWalletLink =
     {
         /// The [funding source group code](https://docs.stripe.com/payments/link/link-payment-methods) applied to this Link payment at confirmation time.
         FundingSourceGroup: string option
+        /// Details about the funding sources used for this Link payment.
+        FundingSources: PaymentMethodDetailsLinkFundingSource list option
     }
 
 type PaymentMethodDetailsCardWalletMasterpass =
@@ -9159,6 +9736,7 @@ type PaymentMethodDetailsCryptoNetwork =
     | Solana
     | Sui
     | Tempo
+    | Tron
 
 type PaymentMethodDetailsCryptoTokenCurrency =
     | Ousd
@@ -9568,6 +10146,8 @@ type PaymentMethodDetailsLink =
         Country: IsoTypes.IsoCountryCode option
         /// The [funding source group code](https://docs.stripe.com/payments/link/link-payment-methods) applied to this Link payment at confirmation time.
         FundingSourceGroup: string option
+        /// Details about the funding sources used for this Link payment.
+        FundingSources: PaymentMethodDetailsLinkFundingSource list option
     }
 
 type PaymentMethodDetailsMbWay =
@@ -9612,7 +10192,7 @@ type PaymentMethodDetailsNaverPay =
 
 type PaymentMethodDetailsNzBankAccount =
     {
-        /// The name on the bank account. Only present if the account holder name is different from the name of the authorized signatory collected in the PaymentMethod’s billing details.
+        /// The name on the bank account. Only present if the account holder name is different from the name of the authorized signatory collected in the PaymentMethod's billing details.
         AccountHolderName: string option
         /// The numeric code for the bank account's bank.
         BankCode: string
@@ -9734,7 +10314,10 @@ type PaymentMethodDetailsPaypal =
     }
 
 type PaymentMethodDetailsPaypay =
-    { PaymentMethodDetailsPaypay: string option }
+    {
+        /// Uniquely identifies this particular PayPay account. You can use this attribute to check whether two PayPay accounts are the same.
+        Fingerprint: string option
+    }
 
 type PaymentMethodDetailsPayto =
     {
@@ -9951,6 +10534,9 @@ type PaymentMethodDetailsWechatPay =
         TransactionId: string option
     }
 
+type PaymentMethodDetailsWero =
+    { PaymentMethodDetailsWero: string option }
+
 type PaymentMethodDetailsZip =
     { PaymentMethodDetailsZip: string option }
 
@@ -10023,6 +10609,7 @@ type PaymentMethodDetails =
         UsBankAccount: PaymentMethodDetailsUsBankAccount option
         Wechat: PaymentMethodDetailsWechat option
         WechatPay: PaymentMethodDetailsWechatPay option
+        Wero: PaymentMethodDetailsWero option
         Zip: PaymentMethodDetailsZip option
     }
 
@@ -10074,7 +10661,7 @@ type Charge =
         Id: string
         [<JsonPropertyName("level3")>]
         Level3: Level3 option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string>
@@ -10266,7 +10853,7 @@ type CustomerCashBalanceTransaction =
         Funded: CustomerBalanceResourceCashBalanceTransactionResourceFundedTransaction option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The amount by which the cash balance changed, represented in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). A positive value represents funds being added to the cash balance, a negative value represents funds being removed from the cash balance.
         NetAmount: int
@@ -10493,6 +11080,13 @@ type DisputeEnhancedEligibility =
       VisaCompliance: DisputeEnhancedEligibilityVisaCompliance option }
 
 [<Struct>]
+type DisputeEvidenceDetailsAppealMethod =
+    | Manual
+    | NotApplicable
+    | NotSubmitted
+    | SmartDisputes
+
+[<Struct>]
 type DisputeEvidenceDetailsSubmissionMethod =
     | Manual
     | NotSubmitted
@@ -10500,6 +11094,8 @@ type DisputeEvidenceDetailsSubmissionMethod =
 
 type DisputeEvidenceDetails =
     {
+        /// If the dispute was eligible for appeal, whether the appeal was submitted manually, with Smart Disputes, or not submitted.
+        AppealMethod: DisputeEvidenceDetailsAppealMethod option
         /// Date by which evidence must be submitted in order to successfully challenge dispute. Will be 0 if the customer's bank or credit card company doesn't allow a response for this particular dispute.
         DueBy: DateTime option
         EnhancedEligibility: DisputeEnhancedEligibility
@@ -10582,6 +11178,8 @@ type DisputePaymentMethodDetailsKlarna =
     {
         /// Chargeback loss reason mapped by Stripe from Klarna's chargeback loss reason
         ChargebackLossReasonCode: string option
+        /// The ID of the dispute in Klarna.
+        DisputeId: string option
         /// The reason for the dispute as defined by Klarna
         ReasonCode: string option
     }
@@ -10648,7 +11246,7 @@ type Dispute =
     {
         /// Disputed amount. Usually the amount of the charge, but it can differ (usually because of currency fluctuation or because only part of the order is disputed).
         Amount: int
-        /// List of zero, one, or two balance transactions that show funds withdrawn and reinstated to your Stripe account as a result of this dispute.
+        /// List of balance transactions that show funds withdrawn and reinstated to your Stripe account as a result of this dispute.
         BalanceTransactions: BalanceTransaction list
         /// ID of the charge that's disputed.
         Charge: StripeId<Markers.Charge>
@@ -10666,7 +11264,7 @@ type Dispute =
         IntendedSubmissionMethod: DisputeIntendedSubmissionMethod option
         /// If true, it's still possible to refund the disputed payment. After the payment has been fully refunded, no further funds are withdrawn from your Stripe account as a result of this dispute.
         IsChargeRefundable: bool
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string>
@@ -10869,7 +11467,7 @@ type IssuingAuthorizationPendingRequest =
         AmountDetails: IssuingAuthorizationAmountDetails option
         /// Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).
         Currency: IsoTypes.IsoCurrencyCode
-        /// If set `true`, you may provide [amount](https://docs.stripe.com/api/issuing/authorizations/approve#approve_issuing_authorization-amount) to control how much to hold for the authorization.
+        /// If set `true`, you may provide [amount](https://docs.stripe.com/api/issuing/authorizations/approve#approve_issuing_authorization-amount) to approve a lower amount than requested. You can't approve more than the requested amount, except for [fuel dispenser status checks](https://docs.stripe.com/issuing/purchases/authorizations#fuel-dispenser-authorizations).
         IsAmountControllable: bool
         /// The amount the merchant is requesting to be authorized in the `merchant_currency`. The amount is in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal).
         MerchantAmount: int
@@ -11257,7 +11855,7 @@ type IssuingTransaction =
         Dispute: StripeId<Markers.IssuingDispute> option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The amount that the merchant will receive, denominated in `merchant_currency` and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). It will be different from `amount` if the merchant is taking payment in a different currency.
         MerchantAmount: int
@@ -11313,7 +11911,7 @@ type IssuingAuthorization =
         Fuel: IssuingAuthorizationFuelData option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The total amount that was authorized or rejected. This amount is in the `merchant_currency` and in the [smallest currency unit](https://stripe.com/docs/currencies#zero-decimal). `merchant_amount` should be the same as `amount`, unless `merchant_currency` and `currency` are different.
         MerchantAmount: int
@@ -11557,7 +12155,7 @@ type IssuingDispute =
         Evidence: IssuingDisputeEvidence
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The enum that describes the dispute loss outcome. If the dispute is not lost, this field will be absent. New enum values may be added in the future, so be sure to handle unknown values.
         LossReason: IssuingDisputeLossReason option
@@ -11661,7 +12259,7 @@ type Payout =
         FailureMessage: string option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string> option
@@ -11737,7 +12335,7 @@ type Topup =
         Id: string
         /// Indicates whether the top-up was initiated by Stripe or by the user.
         InitiatedBy: TopupInitiatedBy option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string>
@@ -11789,7 +12387,7 @@ type Transfer =
         DestinationPayment: StripeId<Markers.Charge> option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string>
@@ -11881,12 +12479,12 @@ type BankConnectionsResourceAccountholderType =
 
 type BankConnectionsResourceAccountholder =
     {
-        /// The ID of the Stripe account that this account belongs to. Only available when `account_holder.type` is `account`.
+        /// The ID of the Stripe account that is the account holder. Only available when `account_holder.type` is `account`.
         Account: StripeId<Markers.Account> option
-        /// The ID for an Account representing a customer that this account belongs to. Only available when `account_holder.type` is `customer`.
+        /// The ID for an Account representing a customer that is the account holder. Only available when `account_holder.type` is `customer`.
         Customer: StripeId<Markers.Customer> option
         CustomerAccount: string option
-        /// Type of account holder that this account belongs to.
+        /// Type of account holder.
         Type: BankConnectionsResourceAccountholderType
     }
 
@@ -12080,7 +12678,7 @@ type BillingAlert =
     {
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Status of the alert. This can be active, inactive or archived.
         Status: BillingAlertStatus option
@@ -12097,7 +12695,7 @@ type BillingAlertTriggered =
         Created: DateTime
         /// ID of customer for which the alert triggered
         Customer: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The value triggering the alert
         Value: int
@@ -12280,7 +12878,7 @@ type BillingCreditGrantsResourceMonetaryAmount =
     {
         /// Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).
         Currency: IsoTypes.IsoCurrencyCode
-        /// A positive integer representing the amount.
+        /// A non-negative integer representing the amount.
         Value: int
     }
 
@@ -12303,7 +12901,7 @@ type BillingCreditBalanceSummary =
         Customer: BillingCreditBalanceSummaryCustomer'AnyOf
         /// The account the balance is for.
         CustomerAccount: string option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
     }
 
@@ -12372,7 +12970,7 @@ type BillingCreditBalanceTransaction =
         EffectiveAt: DateTime
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// ID of the test clock this credit balance transaction belongs to.
         TestClock: StripeId<Markers.TestHelpersTestClock> option
@@ -12414,7 +13012,7 @@ type BillingCreditGrantsResourceScope =
 type BillingCreditGrantsResourceApplicabilityConfig =
     { Scope: BillingCreditGrantsResourceScope }
 
-/// A credit grant is an API resource that documents the allocation of some billing credits to a customer.
+/// A credit grant is an API resource that documents the allocation of billing credits to a customer you invoice for a metered subscription.
 /// Related guide: [Billing credits](https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits)
 type BillingCreditGrant =
     {
@@ -12434,7 +13032,7 @@ type BillingCreditGrant =
         ExpiresAt: DateTime option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string>
@@ -12477,7 +13075,7 @@ type BillingFeedbackOption =
         Description: string
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The feedback option's status.
         Status: BillingFeedbackOptionStatus
@@ -12540,7 +13138,7 @@ type BillingMeter =
         EventTimeWindow: BillingMeterEventTimeWindow option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The meter's status.
         Status: BillingMeterStatus
@@ -12565,7 +13163,7 @@ type BillingMeterEvent =
         EventName: string
         /// A unique identifier for the event.
         Identifier: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The payload of the event. This contains the fields corresponding to a meter's `customer_mapping.event_payload_key` (default is `stripe_customer_id`) and `value_settings.event_payload_key` (default is `value`). Read more about the [payload](https://docs.stripe.com/billing/subscriptions/usage-based/meters/configure#meter-configuration-attributes).
         Payload: Map<string, string>
@@ -12591,7 +13189,7 @@ type BillingMeterEventAdjustment =
         Cancel: BillingMeterResourceBillingMeterEventAdjustmentCancel option
         /// The name of the meter event. Corresponds with the `event_name` field on a meter.
         EventName: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The meter event adjustment's status.
         Status: BillingMeterEventAdjustmentStatus
@@ -12602,13 +13200,13 @@ type BillingMeterEventAdjustment =
 /// Note: Meters events are aggregated asynchronously so the meter event summaries provide an eventually consistent view of the reported usage.
 type BillingMeterEventSummary =
     {
-        /// Aggregated value of all the events within `start_time` (inclusive) and `end_time` (inclusive). The aggregation strategy is defined on meter via `default_aggregation`.
+        /// Aggregated value of all the events within `start_time` (inclusive) and `end_time` (exclusive). The aggregation strategy is defined on meter via `default_aggregation`.
         AggregatedValue: decimal
         /// End timestamp for this event summary (exclusive). Must be aligned with minute boundaries.
         EndTime: DateTime
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The meter associated with this event summary.
         Meter: string
@@ -12773,7 +13371,7 @@ type ConnectEmbeddedInstantPayoutsPromotionFeatures =
         DisableStripeUserAuthentication: bool
         /// Whether external account collection is enabled. This feature can only be `false` for accounts where you’re responsible for collecting updated information when requirements are due or change, like Custom accounts. The default value for this feature is `true`.
         ExternalAccountCollection: bool
-        /// Whether to allow creation of instant payouts. The default value is `enabled` when Stripe is responsible for negative account balances, and `use_dashboard_rules` otherwise.
+        /// Whether to allow creation of instant payouts. Defaults to `true` when `controller.losses.payments` is set to `stripe` for the account, otherwise `false`.
         InstantPayouts: bool
     }
 
@@ -12822,6 +13420,21 @@ type ConnectEmbeddedIssuingCardsListConfigClaim =
         /// Whether the embedded component is enabled.
         Enabled: bool
         Features: ConnectEmbeddedIssuingCardsListFeatures
+    }
+
+type ConnectEmbeddedNotificationBannerFeatures =
+    {
+        /// Whether Stripe user authentication is disabled. This value can only be `true` for accounts where `controller.requirement_collection` is `application` for the account. The default value is the opposite of the `external_account_collection` value. For example, if you don't set `external_account_collection`, it defaults to `true` and `disable_stripe_user_authentication` defaults to `false`.
+        DisableStripeUserAuthentication: bool
+        /// Whether external account collection is enabled. This feature can only be `false` for accounts where you’re responsible for collecting updated information when requirements are due or change, like Custom accounts. The default value for this feature is `true`.
+        ExternalAccountCollection: bool
+    }
+
+type ConnectEmbeddedNotificationBannerConfig =
+    {
+        /// Whether the embedded component is enabled.
+        Enabled: bool
+        Features: ConnectEmbeddedNotificationBannerFeatures
     }
 
 type ConnectEmbeddedPaymentDisputesFeatures =
@@ -12885,7 +13498,7 @@ type ConnectEmbeddedPayoutsFeatures =
         EditPayoutSchedule: bool
         /// Whether external account collection is enabled. This feature can only be `false` for accounts where you’re responsible for collecting updated information when requirements are due or change, like Custom accounts. The default value for this feature is `true`.
         ExternalAccountCollection: bool
-        /// Whether to allow creation of instant payouts. The default value is `enabled` when Stripe is responsible for negative account balances, and `use_dashboard_rules` otherwise.
+        /// Whether to allow creation of instant payouts. Defaults to `true` when `controller.losses.payments` is set to `stripe` for the account, otherwise `false`.
         InstantPayouts: bool
         /// Whether to allow creation of standard payouts. Defaults to `true` when `controller.losses.payments` is set to `stripe` for the account, otherwise `false`.
         StandardPayouts: bool
@@ -12910,7 +13523,7 @@ type ConnectEmbeddedAccountSessionCreateComponents =
       InstantPayoutsPromotion: ConnectEmbeddedInstantPayoutsPromotionConfig
       IssuingCard: ConnectEmbeddedIssuingCardConfigClaim
       IssuingCardsList: ConnectEmbeddedIssuingCardsListConfigClaim
-      NotificationBanner: ConnectEmbeddedAccountConfigClaim
+      NotificationBanner: ConnectEmbeddedNotificationBannerConfig
       PaymentDetails: ConnectEmbeddedPaymentsConfigClaim
       PaymentDisputes: ConnectEmbeddedPaymentDisputesConfig
       PaymentMethodSettings: ConnectEmbeddedPaymentMethodSettingsConfigClaim
@@ -13225,7 +13838,7 @@ type FinancialConnectionsAccount =
         /// The last 4 digits of the account number. If present, this will be 4 numeric characters.
         [<JsonPropertyName("last4")>]
         Last4: string option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The ID of the [Financial Connections Account Ownership](https://docs.stripe.com/api/financial_connections/ownership) object associated with this account.
         Ownership: StripeId<Markers.FinancialConnectionsAccountOwnership> option
@@ -13344,7 +13957,7 @@ type FinancialConnectionsAuthorization =
         Id: string
         /// The name of the institution that this authorization belongs to.
         InstitutionName: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The status of the connection to the Authorization.
         Status: FinancialConnectionsAuthorizationStatus
@@ -13418,7 +14031,7 @@ type Token =
         Created: DateTime
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Type of the token: `account`, `bank_account`, `card`, or `pii`.
         Type: TokenType
@@ -13440,7 +14053,7 @@ type FinancialConnectionsSession =
         /// Unique identifier for the object.
         Id: string
         Limits: BankConnectionsResourceLinkAccountSessionLimits option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         ManualEntry: BankConnectionsResourceLinkAccountSessionManualEntry option
         /// Permissions requested for accounts collected during this session.
@@ -13470,7 +14083,7 @@ type FinancialConnectionsTransaction =
         Description: string
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The status of the transaction.
         Status: FinancialConnectionsTransactionStatus
@@ -13575,9 +14188,9 @@ type LineItem =
         Id: string
         /// The ID of the invoice that contains this line item.
         Invoice: string option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
-        /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Note that for line items with `type=subscription`, `metadata` reflects the current metadata from the subscription associated with the line item, unless the invoice line was directly updated with different metadata after creation.
+        /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Note that for line items whose `parent.type` is `subscription_item_details` and that weren't generated from an invoice item (`parent.subscription_item_details.invoice_item` is null), `metadata` reflects the current metadata from the subscription associated with the line item, unless the invoice line was directly updated with different metadata after creation.
         Metadata: Map<string, string>
         /// The parent that generated this line item.
         Parent: BillingBillResourceInvoicingLinesParentsInvoiceLineItemParent option
@@ -13755,6 +14368,9 @@ type InvoicePaymentMethodOptionsPix =
 
 type InvoicePaymentMethodOptionsSepaDebit =
     { InvoicePaymentMethodOptionsSepaDebit: string option }
+
+type InvoicePaymentMethodOptionsUpi =
+    { MandateOptions: InvoicePaymentMethodOptionsMandateOptionsUpi option }
 
 type InvoicesPaymentMethodOptions =
     {
@@ -14231,7 +14847,7 @@ type Invoice =
         LatestRevision: StripeId<Markers.Invoice> option
         /// The individual line items that make up the invoice. `lines` is sorted as follows: (1) pending invoice items (including prorations) in reverse chronological order, (2) subscription items in reverse chronological order, and (3) invoice items added after invoice creation in chronological order.
         Lines: InvoiceLines
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string> option
@@ -14266,7 +14882,7 @@ type Invoice =
         StartingBalance: int
         /// Extra information about an invoice for the customer's credit card statement.
         StatementDescriptor: string option
-        /// The status of the invoice, one of `draft`, `open`, `paid`, `uncollectible`, or `void`. [Learn more](https://docs.stripe.com/billing/invoices/workflow#workflow-overview)
+        /// The status of the invoice, one of `draft`, `open`, `paid`, `uncollectible`, or `void`. [Learn more](https://docs.stripe.com/invoicing/overview#invoice-statuses)
         Status: InvoiceStatus option
         StatusDetails: InvoicesResourceStatusDetails option
         StatusTransitions: InvoicesResourceStatusTransitions
@@ -14305,7 +14921,7 @@ and InvoicePayments =
 
 /// Invoice Payments represent payments made against invoices. Invoice Payments can
 /// be accessed in two ways:
-/// 1. By expanding the `payments` field on the [Invoice](https://docs.stripe.com/api#invoice) resource.
+/// 1. By expanding the `payments` field on the [Invoice](/api/invoices/object#invoice_object-payments) resource.
 /// 2. By using the Invoice Payment retrieve and list endpoints.
 /// Invoice Payments include the mapping between payment objects, such as Payment Intent, and Invoices.
 /// This resource and its endpoints allows you to easily track if a payment is associated with a specific invoice and
@@ -14326,7 +14942,7 @@ and InvoicePayment =
         Invoice: InvoicePaymentInvoice'AnyOf
         /// Stripe automatically creates a default InvoicePayment when the invoice is finalized, and keeps it synchronized with the invoice’s `amount_remaining`. The PaymentIntent associated with the default payment can’t be edited or canceled directly.
         IsDefault: bool
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         Payment: InvoicesPaymentsInvoicePaymentAssociatedPayment
         /// The status of the payment, one of `open`, `paid`, or `canceled`.
@@ -14427,7 +15043,7 @@ type InvoiceSettingSubscriptionSchedulePhaseSetting =
         AccountTaxIds: InvoiceSettingSubscriptionSchedulePhaseSettingAccountTaxIds'AnyOf list option
         /// A list of up to 4 custom fields to be displayed on the invoice.
         CustomFields: InvoiceSettingCustomField list option
-        /// Number of days within which a customer must pay invoices generated by this subscription schedule. This value will be `null` for subscription schedules where `billing=charge_automatically`.
+        /// Number of days within which a customer must pay invoices generated by this subscription schedule. This value will be `null` for subscription schedules where `collection_method=charge_automatically`.
         DaysUntilDue: int option
         /// An arbitrary string attached to the object. Often useful for displaying to users.
         Description: string option
@@ -14448,7 +15064,7 @@ type InvoiceSettingSubscriptionScheduleSetting =
         AccountTaxIds: InvoiceSettingSubscriptionScheduleSettingAccountTaxIds'AnyOf list option
         /// A list of up to 4 custom fields to be displayed on the invoice.
         CustomFields: InvoiceSettingCustomField list option
-        /// Number of days within which a customer must pay invoices generated by this subscription schedule. This value will be `null` for subscription schedules where `billing=charge_automatically`.
+        /// Number of days within which a customer must pay invoices generated by this subscription schedule. This value will be `null` for subscription schedules where `collection_method=charge_automatically`.
         DaysUntilDue: int option
         /// An arbitrary string attached to the object. Often useful for displaying to users.
         Description: string option
@@ -14544,8 +15160,24 @@ type Item =
         Taxes: LineItemsTaxAmount list option
     }
 
+/// A list of line items, each containing information about a product in the PaymentIntent. There is a maximum of 200 line items.
+type PaymentFlowsAmountDetailsClientLineItems =
+    {
+        /// Details about each object.
+        Data: PaymentIntentAmountDetailsLineItem list
+        /// True if this list has another page of items after this one that can be fetched.
+        HasMore: bool
+        /// The URL where this list can be accessed.
+        Url: string
+    }
+
 type PaymentFlowsAmountDetailsClient =
-    { Tip: PaymentFlowsAmountDetailsClientResourceTip option }
+    {
+        Error: PaymentFlowsAmountDetailsResourceError option
+        /// A list of line items, each containing information about a product in the PaymentIntent. There is a maximum of 200 line items.
+        LineItems: PaymentFlowsAmountDetailsClientLineItems option
+        Tip: PaymentFlowsAmountDetailsClientResourceTip option
+    }
 
 type PaymentFlowsInstallmentOptions =
     { Enabled: bool
@@ -15633,12 +16265,211 @@ type PaymentMethodDetailsPaymentRecordKonbini =
         Store: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodKonbiniDetailsResourceStore option
     }
 
+type PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand =
+    | Amex
+    | CartesBancaires
+    | Diners
+    | Discover
+    | EftposAu
+    | Interac
+    | Jcb
+    | Link
+    | Mastercard
+    | Unionpay
+    | Unknown
+    | Visa
+
+[<Struct>]
+type PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding =
+    | Credit
+    | Debit
+    | Prepaid
+    | Unknown
+
+type PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork =
+    | Amex
+    | CartesBancaires
+    | Diners
+    | Discover
+    | EftposAu
+    | Interac
+    | Jcb
+    | Link
+    | Mastercard
+    | Unionpay
+    | Unknown
+    | Visa
+
+[<Struct>]
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksAddressLine1Check =
+    | Fail
+    | Pass
+    | Unavailable
+    | Unchecked
+
+[<Struct>]
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksAddressPostalCodeCheck =
+    | Fail
+    | Pass
+    | Unavailable
+    | Unchecked
+
+[<Struct>]
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksCvcCheck =
+    | Fail
+    | Pass
+    | Unavailable
+    | Unchecked
+
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecks =
+    {
+        /// If you provide a value for `address.line1`, the check result is one of `pass`, `fail`, `unavailable`, or `unchecked`.
+        [<JsonPropertyName("address_line1_check")>]
+        AddressLine1Check:
+            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksAddressLine1Check option
+        /// If you provide an address postal code, the check result is one of `pass`, `fail`, `unavailable`, or `unchecked`.
+        AddressPostalCodeCheck:
+            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksAddressPostalCodeCheck option
+        /// If you provide a CVC, the check results is one of `pass`, `fail`, `unavailable`, or `unchecked`.
+        CvcCheck: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksCvcCheck option
+    }
+
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkToken =
+    {
+        /// Indicates if Stripe used a network token, either user provided or Stripe managed when processing the transaction.
+        Used: bool
+    }
+
+[<Struct>]
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureAuthenticationFlow =
+    | Challenge
+    | Frictionless
+
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureElectronicCommerceIndicator =
+    | [<JsonPropertyName("01")>] Numeric01
+    | [<JsonPropertyName("02")>] Numeric02
+    | [<JsonPropertyName("03")>] Numeric03
+    | [<JsonPropertyName("04")>] Numeric04
+    | [<JsonPropertyName("05")>] Numeric05
+    | [<JsonPropertyName("06")>] Numeric06
+    | [<JsonPropertyName("07")>] Numeric07
+
+[<Struct>]
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureExemptionIndicator =
+    | LowRisk
+    | [<JsonPropertyName("none")>] None'
+
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureResult =
+    | AttemptAcknowledged
+    | Authenticated
+    | DataShareOnly
+    | Exempted
+    | Failed
+    | NotSupported
+    | ProcessingError
+
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureResultReason =
+    | Abandoned
+    | Bypassed
+    | Canceled
+    | CardNotEnrolled
+    | NetworkNotSupported
+    | ProtocolError
+    | Rejected
+
+[<Struct>]
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureVersion =
+    | [<JsonPropertyName("1.0.2")>] Numeric102
+    | [<JsonPropertyName("2.1.0")>] Numeric210
+    | [<JsonPropertyName("2.2.0")>] Numeric220
+    | [<JsonPropertyName("2.3.0")>] Numeric230
+    | [<JsonPropertyName("2.3.1")>] Numeric231
+
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecure =
+    {
+        /// For authenticated transactions: Indicates how the issuing bank authenticated the customer.
+        AuthenticationFlow:
+            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureAuthenticationFlow option
+        /// The Electronic Commerce Indicator (ECI). A protocol-level field indicating what degree of authentication was performed.
+        ElectronicCommerceIndicator:
+            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureElectronicCommerceIndicator option
+        /// The exemption requested via 3DS and accepted by the issuer at authentication time.
+        ExemptionIndicator:
+            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureExemptionIndicator option
+        /// Whether Stripe requested the value of `exemption_indicator` in the transaction. This will depend on the outcome of Stripe's internal risk assessment.
+        ExemptionIndicatorApplied: bool option
+        /// Indicates the outcome of 3D Secure authentication.
+        Result: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureResult option
+        /// Additional information about why 3D Secure succeeded or failed, based on the `result`.
+        ResultReason:
+            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureResultReason option
+        /// The version of 3D Secure that was used.
+        Version: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureVersion option
+    }
+
+type PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCard =
+    {
+        /// The authorization code of the payment.
+        AuthorizationCode: string option
+        /// Card brand. Can be `amex`, `cartes_bancaires`, `diners`, `discover`, `eftpos_au`, `jcb`, `link`, `mastercard`, `unionpay`, `visa` or `unknown`.
+        Brand: PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand option
+        /// Check results by Card networks on Card address and CVC at time of payment.
+        Checks: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecks option
+        /// Two-letter ISO code representing the country of the card. You could use this attribute to get a sense of the international breakdown of cards you've collected.
+        Country: IsoTypes.IsoCountryCode option
+        /// A high-level description of the type of cards issued in this range.
+        Description: string option
+        /// Two-digit number representing the card's expiration month.
+        ExpMonth: int option
+        /// Four-digit number representing the card's expiration year.
+        ExpYear: int option
+        /// Uniquely identifies this particular card number. You can use this attribute to check whether two customers who’ve signed up with you are using the same card number, for example. For payment methods that tokenize card information (Apple Pay, Google Pay), the tokenized number might be provided instead of the underlying card number.
+        /// *As of May 1, 2021, card fingerprint in India for Connect changed to allow two fingerprints for the same card---one for India and one for the rest of the world.*
+        Fingerprint: string option
+        /// Card funding type. Can be `credit`, `debit`, `prepaid`, or `unknown`.
+        Funding:
+            PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding option
+        /// Issuer identification number of the card.
+        Iin: string option
+        /// The name of the card's issuing bank.
+        Issuer: string option
+        /// The last four digits of the card.
+        [<JsonPropertyName("last4")>]
+        Last4: string option
+        /// Identifies which network this charge was processed on. Can be `amex`, `cartes_bancaires`, `diners`, `discover`, `eftpos_au`, `interac`, `jcb`, `link`, `mastercard`, `unionpay`, `visa`, or `unknown`.
+        Network:
+            PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork option
+        /// Advice code from the card network for the failed payment.
+        NetworkAdviceCode: string option
+        /// Decline code from the card network for the failed payment.
+        NetworkDeclineCode: string option
+        /// If this card has network token credentials, this contains the details of the network token credentials.
+        NetworkToken: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkToken option
+        /// This is used by the financial networks to identify a transaction. Visa calls this the Transaction ID, Mastercard calls this the Trace ID, and American Express calls this the Acquirer Reference Data. This value will be present if it is returned by the financial network in the authorization response, and null otherwise.
+        NetworkTransactionId: string option
+        /// Populated if this transaction used 3D Secure authentication.
+        ThreeDSecure: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecure option
+    }
+
+[<Struct>]
+type PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesType = | Card
+
+type PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSources =
+    {
+        Card: PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCard option
+        /// The type of the underlying funding source.
+        Type: PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesType option
+    }
+
 type PaymentMethodDetailsPaymentRecordLink =
     {
         /// Two-letter ISO code representing the funding source country beneath the Link payment. You could use this attribute to get a sense of international fees.
         Country: IsoTypes.IsoCountryCode option
         /// The [funding source group code](https://docs.stripe.com/payments/link/link-payment-methods) applied to this Link payment at confirmation time.
         FundingSourceGroup: string option
+        /// The underlying funding sources used to fund the Link payment.
+        FundingSources:
+            PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSources list option
     }
 
 type PaymentMethodDetailsPaymentRecordMbWay =
@@ -15774,7 +16605,10 @@ type PaymentMethodDetailsPaymentRecordPaynow =
     }
 
 type PaymentMethodDetailsPaymentRecordPaypay =
-    { PaymentMethodDetailsPaymentRecordPaypay: string option }
+    {
+        /// Uniquely identifies this particular PayPay account. You can use this attribute to check whether two PayPay accounts are the same.
+        Fingerprint: string option
+    }
 
 type PaymentMethodDetailsPaymentRecordPayto =
     {
@@ -16011,6 +16845,9 @@ type PaymentMethodDetailsPaymentRecordWechatPay =
         TransactionId: string option
     }
 
+type PaymentMethodDetailsPaymentRecordWero =
+    { PaymentMethodDetailsPaymentRecordWero: string option }
+
 type PaymentMethodDetailsPaymentRecordZip =
     { PaymentMethodDetailsPaymentRecordZip: string option }
 
@@ -16044,6 +16881,11 @@ type PaymentPagesCheckoutSessionAfterExpiration =
     }
 
 [<Struct>]
+type PaymentPagesCheckoutSessionAutomaticTaxAddressCollectionPrecision =
+    | Full
+    | Minimal
+
+[<Struct>]
 type PaymentPagesCheckoutSessionAutomaticTaxStatus =
     | Complete
     | Failed
@@ -16051,6 +16893,8 @@ type PaymentPagesCheckoutSessionAutomaticTaxStatus =
 
 type PaymentPagesCheckoutSessionAutomaticTax =
     {
+        /// Controls how much address information Checkout collects when automatic tax is enabled.
+        AddressCollectionPrecision: PaymentPagesCheckoutSessionAutomaticTaxAddressCollectionPrecision option
         /// Indicates whether automatic tax is enabled for the session
         Enabled: bool
         /// The account that's liable for tax. If set, the business address and tax registrations required to perform the tax calculation are loaded from this account. The tax transaction is returned in the report of the connected account.
@@ -16990,40 +17834,6 @@ type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsNetwork =
     | Visa
 
 [<Struct>]
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksAddressLine1Check =
-    | Fail
-    | Pass
-    | Unavailable
-    | Unchecked
-
-[<Struct>]
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksAddressPostalCodeCheck =
-    | Fail
-    | Pass
-    | Unavailable
-    | Unchecked
-
-[<Struct>]
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksCvcCheck =
-    | Fail
-    | Pass
-    | Unavailable
-    | Unchecked
-
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecks =
-    {
-        /// If you provide a value for `address.line1`, the check result is one of `pass`, `fail`, `unavailable`, or `unchecked`.
-        [<JsonPropertyName("address_line1_check")>]
-        AddressLine1Check:
-            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksAddressLine1Check option
-        /// If you provide a address postal code, the check result is one of `pass`, `fail`, `unavailable`, or `unchecked`.
-        AddressPostalCodeCheck:
-            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksAddressPostalCodeCheck option
-        /// If you provide a CVC, the check results is one of `pass`, `fail`, `unavailable`, or `unchecked`.
-        CvcCheck: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksCvcCheck option
-    }
-
-[<Struct>]
 type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceInstallmentPlanInterval = | Month
 
 [<Struct>]
@@ -17048,79 +17858,6 @@ type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceIns
         Plan: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceInstallmentPlan option
     }
 
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkToken =
-    {
-        /// Indicates if Stripe used a network token, either user provided or Stripe managed when processing the transaction.
-        Used: bool
-    }
-
-[<Struct>]
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureAuthenticationFlow =
-    | Challenge
-    | Frictionless
-
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureElectronicCommerceIndicator =
-    | [<JsonPropertyName("01")>] Numeric01
-    | [<JsonPropertyName("02")>] Numeric02
-    | [<JsonPropertyName("03")>] Numeric03
-    | [<JsonPropertyName("04")>] Numeric04
-    | [<JsonPropertyName("05")>] Numeric05
-    | [<JsonPropertyName("06")>] Numeric06
-    | [<JsonPropertyName("07")>] Numeric07
-
-[<Struct>]
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureExemptionIndicator =
-    | LowRisk
-    | [<JsonPropertyName("none")>] None'
-
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureResult =
-    | AttemptAcknowledged
-    | Authenticated
-    | DataShareOnly
-    | Exempted
-    | Failed
-    | NotSupported
-    | ProcessingError
-
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureResultReason =
-    | Abandoned
-    | Bypassed
-    | Canceled
-    | CardNotEnrolled
-    | NetworkNotSupported
-    | ProtocolError
-    | Rejected
-
-[<Struct>]
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureVersion =
-    | [<JsonPropertyName("1.0.2")>] Numeric102
-    | [<JsonPropertyName("2.1.0")>] Numeric210
-    | [<JsonPropertyName("2.2.0")>] Numeric220
-    | [<JsonPropertyName("2.3.0")>] Numeric230
-    | [<JsonPropertyName("2.3.1")>] Numeric231
-
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecure =
-    {
-        /// For authenticated transactions: Indicates how the issuing bank authenticated the customer.
-        AuthenticationFlow:
-            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureAuthenticationFlow option
-        /// The Electronic Commerce Indicator (ECI). A protocol-level field indicating what degree of authentication was performed.
-        ElectronicCommerceIndicator:
-            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureElectronicCommerceIndicator option
-        /// The exemption requested via 3DS and accepted by the issuer at authentication time.
-        ExemptionIndicator:
-            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureExemptionIndicator option
-        /// Whether Stripe requested the value of `exemption_indicator` in the transaction. This will depend on the outcome of Stripe's internal risk assessment.
-        ExemptionIndicatorApplied: bool option
-        /// Indicates the outcome of 3D Secure authentication.
-        Result: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureResult option
-        /// Additional information about why 3D Secure succeeded or failed, based on the `result`.
-        ResultReason:
-            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureResultReason option
-        /// The version of 3D Secure that was used.
-        Version: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureVersion option
-    }
-
 [<Struct>]
 type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceApplePayType =
     | ApplePay
@@ -17136,7 +17873,10 @@ type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWal
     { PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceGooglePay: string option }
 
 type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceLink =
-    { PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceLink: string option }
+    {
+        /// The [funding source group code](https://docs.stripe.com/payments/link/link-payment-methods) applied to this Link payment at confirmation time.
+        FundingSourceGroup: string option
+    }
 
 [<Struct>]
 type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletType =
@@ -17168,7 +17908,7 @@ type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetails =
     {
         /// The authorization code of the payment.
         AuthorizationCode: string option
-        /// Card brand. Can be `amex`, `cartes_bancaires`, `diners`, `discover`, `eftpos_au`, `jcb`, `link`, `mastercard`, `unionpay`, `visa` or `unknown`.
+        /// Card brand. Can be `amex`, `cartes_bancaires`, `diners`, `discover`, `eftpos_au`, `interac`, `jcb`, `link`, `mastercard`, `unionpay`, `visa` or `unknown`.
         Brand: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsBrand option
         /// When using manual capture, a future timestamp at which the charge will be automatically refunded if uncaptured.
         CaptureBefore: DateTime option
@@ -17208,7 +17948,7 @@ type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetails =
         NetworkToken: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkToken option
         /// This is used by the financial networks to identify a transaction. Visa calls this the Transaction ID, Mastercard calls this the Trace ID, and American Express calls this the Acquirer Reference Data. This value will be present if it is returned by the financial network in the authorization response, and null otherwise.
         NetworkTransactionId: string option
-        /// The transaction type that was passed for an off-session, Merchant-Initiated transaction, one of `recurring` or `unscheduled`.
+        /// The transaction type that was passed for an off-session, Merchant-Initiated transaction, one of `recurring`, `unscheduled`, or `installment`.
         StoredCredentialUsage:
             PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage option
         /// Populated if this transaction used 3D Secure authentication.
@@ -17304,6 +18044,7 @@ type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodDetails =
         UsBankAccount: PaymentMethodDetailsPaymentRecordUsBankAccount option
         Wechat: PaymentMethodDetailsWechat option
         WechatPay: PaymentMethodDetailsPaymentRecordWechatPay option
+        Wero: PaymentMethodDetailsPaymentRecordWero option
         Zip: PaymentMethodDetailsPaymentRecordZip option
     }
 
@@ -17664,7 +18405,7 @@ type AccountBusinessProfile with
         }
 
 type AccountCapabilities with
-    static member New(?acssDebitPayments: AccountCapabilitiesAcssDebitPayments, ?affirmPayments: AccountCapabilitiesAffirmPayments, ?afterpayClearpayPayments: AccountCapabilitiesAfterpayClearpayPayments, ?almaPayments: AccountCapabilitiesAlmaPayments, ?amazonPayPayments: AccountCapabilitiesAmazonPayPayments, ?appDistribution: AccountCapabilitiesAppDistribution, ?auBecsDebitPayments: AccountCapabilitiesAuBecsDebitPayments, ?bacsDebitPayments: AccountCapabilitiesBacsDebitPayments, ?bancontactPayments: AccountCapabilitiesBancontactPayments, ?bankTransferPayments: AccountCapabilitiesBankTransferPayments, ?billiePayments: AccountCapabilitiesBilliePayments, ?bizumPayments: AccountCapabilitiesBizumPayments, ?blikPayments: AccountCapabilitiesBlikPayments, ?blikRecurringPayments: AccountCapabilitiesBlikRecurringPayments, ?boletoPayments: AccountCapabilitiesBoletoPayments, ?cardIssuing: AccountCapabilitiesCardIssuing, ?cardPayments: AccountCapabilitiesCardPayments, ?cartesBancairesPayments: AccountCapabilitiesCartesBancairesPayments, ?cashappPayments: AccountCapabilitiesCashappPayments, ?cryptoPayments: AccountCapabilitiesCryptoPayments, ?epsPayments: AccountCapabilitiesEpsPayments, ?fpxPayments: AccountCapabilitiesFpxPayments, ?gbBankTransferPayments: AccountCapabilitiesGbBankTransferPayments, ?giropayPayments: AccountCapabilitiesGiropayPayments, ?grabpayPayments: AccountCapabilitiesGrabpayPayments, ?idealPayments: AccountCapabilitiesIdealPayments, ?indiaInternationalPayments: AccountCapabilitiesIndiaInternationalPayments, ?jcbPayments: AccountCapabilitiesJcbPayments, ?jpBankTransferPayments: AccountCapabilitiesJpBankTransferPayments, ?kakaoPayPayments: AccountCapabilitiesKakaoPayPayments, ?klarnaPayments: AccountCapabilitiesKlarnaPayments, ?konbiniPayments: AccountCapabilitiesKonbiniPayments, ?krCardPayments: AccountCapabilitiesKrCardPayments, ?legacyPayments: AccountCapabilitiesLegacyPayments, ?linkPayments: AccountCapabilitiesLinkPayments, ?mbWayPayments: AccountCapabilitiesMbWayPayments, ?mobilepayPayments: AccountCapabilitiesMobilepayPayments, ?multibancoPayments: AccountCapabilitiesMultibancoPayments, ?mxBankTransferPayments: AccountCapabilitiesMxBankTransferPayments, ?naverPayPayments: AccountCapabilitiesNaverPayPayments, ?nzBankAccountBecsDebitPayments: AccountCapabilitiesNzBankAccountBecsDebitPayments, ?oxxoPayments: AccountCapabilitiesOxxoPayments, ?p24Payments: AccountCapabilitiesP24Payments, ?payByBankPayments: AccountCapabilitiesPayByBankPayments, ?paycoPayments: AccountCapabilitiesPaycoPayments, ?paynowPayments: AccountCapabilitiesPaynowPayments, ?paypayPayments: AccountCapabilitiesPaypayPayments, ?paytoPayments: AccountCapabilitiesPaytoPayments, ?pixPayments: AccountCapabilitiesPixPayments, ?promptpayPayments: AccountCapabilitiesPromptpayPayments, ?revolutPayPayments: AccountCapabilitiesRevolutPayPayments, ?samsungPayPayments: AccountCapabilitiesSamsungPayPayments, ?satispayPayments: AccountCapabilitiesSatispayPayments, ?scalapayPayments: AccountCapabilitiesScalapayPayments, ?sepaBankTransferPayments: AccountCapabilitiesSepaBankTransferPayments, ?sepaDebitPayments: AccountCapabilitiesSepaDebitPayments, ?sequraPayments: AccountCapabilitiesSequraPayments, ?sofortPayments: AccountCapabilitiesSofortPayments, ?sunbitPayments: AccountCapabilitiesSunbitPayments, ?swishPayments: AccountCapabilitiesSwishPayments, ?taxReportingUs1099K: AccountCapabilitiesTaxReportingUs1099K, ?taxReportingUs1099Misc: AccountCapabilitiesTaxReportingUs1099Misc, ?transfers: AccountCapabilitiesTransfers, ?treasury: AccountCapabilitiesTreasury, ?twintPayments: AccountCapabilitiesTwintPayments, ?upiPayments: AccountCapabilitiesUpiPayments, ?usBankAccountAchPayments: AccountCapabilitiesUsBankAccountAchPayments, ?usBankTransferPayments: AccountCapabilitiesUsBankTransferPayments, ?weroPayments: AccountCapabilitiesWeroPayments, ?zipPayments: AccountCapabilitiesZipPayments) =
+    static member New(?acssDebitPayments: AccountCapabilitiesAcssDebitPayments, ?affirmPayments: AccountCapabilitiesAffirmPayments, ?afterpayClearpayPayments: AccountCapabilitiesAfterpayClearpayPayments, ?almaPayments: AccountCapabilitiesAlmaPayments, ?amazonPayPayments: AccountCapabilitiesAmazonPayPayments, ?appDistribution: AccountCapabilitiesAppDistribution, ?auBecsDebitPayments: AccountCapabilitiesAuBecsDebitPayments, ?bacsDebitPayments: AccountCapabilitiesBacsDebitPayments, ?bancontactPayments: AccountCapabilitiesBancontactPayments, ?bankTransferPayments: AccountCapabilitiesBankTransferPayments, ?billiePayments: AccountCapabilitiesBilliePayments, ?bizumPayments: AccountCapabilitiesBizumPayments, ?blikPayments: AccountCapabilitiesBlikPayments, ?blikRecurringPayments: AccountCapabilitiesBlikRecurringPayments, ?boletoPayments: AccountCapabilitiesBoletoPayments, ?cardIssuing: AccountCapabilitiesCardIssuing, ?cardPayments: AccountCapabilitiesCardPayments, ?cartesBancairesPayments: AccountCapabilitiesCartesBancairesPayments, ?cashappPayments: AccountCapabilitiesCashappPayments, ?cryptoPayments: AccountCapabilitiesCryptoPayments, ?epsPayments: AccountCapabilitiesEpsPayments, ?fpxPayments: AccountCapabilitiesFpxPayments, ?gbBankTransferPayments: AccountCapabilitiesGbBankTransferPayments, ?giropayPayments: AccountCapabilitiesGiropayPayments, ?grabpayPayments: AccountCapabilitiesGrabpayPayments, ?idealPayments: AccountCapabilitiesIdealPayments, ?indiaInternationalPayments: AccountCapabilitiesIndiaInternationalPayments, ?jcbPayments: AccountCapabilitiesJcbPayments, ?jpBankTransferPayments: AccountCapabilitiesJpBankTransferPayments, ?kakaoPayPayments: AccountCapabilitiesKakaoPayPayments, ?klarnaPayments: AccountCapabilitiesKlarnaPayments, ?konbiniPayments: AccountCapabilitiesKonbiniPayments, ?krCardPayments: AccountCapabilitiesKrCardPayments, ?legacyPayments: AccountCapabilitiesLegacyPayments, ?linkPayments: AccountCapabilitiesLinkPayments, ?mbWayPayments: AccountCapabilitiesMbWayPayments, ?mobilepayPayments: AccountCapabilitiesMobilepayPayments, ?multibancoPayments: AccountCapabilitiesMultibancoPayments, ?mxBankTransferPayments: AccountCapabilitiesMxBankTransferPayments, ?naverPayPayments: AccountCapabilitiesNaverPayPayments, ?nzBankAccountBecsDebitPayments: AccountCapabilitiesNzBankAccountBecsDebitPayments, ?oxxoPayments: AccountCapabilitiesOxxoPayments, ?p24Payments: AccountCapabilitiesP24Payments, ?payByBankPayments: AccountCapabilitiesPayByBankPayments, ?paycoPayments: AccountCapabilitiesPaycoPayments, ?paynowPayments: AccountCapabilitiesPaynowPayments, ?paypayPayments: AccountCapabilitiesPaypayPayments, ?paytoPayments: AccountCapabilitiesPaytoPayments, ?pixPayments: AccountCapabilitiesPixPayments, ?promptpayPayments: AccountCapabilitiesPromptpayPayments, ?revolutPayPayments: AccountCapabilitiesRevolutPayPayments, ?samsungPayPayments: AccountCapabilitiesSamsungPayPayments, ?satispayPayments: AccountCapabilitiesSatispayPayments, ?scalapayPayments: AccountCapabilitiesScalapayPayments, ?sepaBankTransferPayments: AccountCapabilitiesSepaBankTransferPayments, ?sepaDebitPayments: AccountCapabilitiesSepaDebitPayments, ?sequraPayments: AccountCapabilitiesSequraPayments, ?sofortPayments: AccountCapabilitiesSofortPayments, ?sunbitPayments: AccountCapabilitiesSunbitPayments, ?swishPayments: AccountCapabilitiesSwishPayments, ?taxReportingUs1099K: AccountCapabilitiesTaxReportingUs1099K, ?taxReportingUs1099Misc: AccountCapabilitiesTaxReportingUs1099Misc, ?transfers: AccountCapabilitiesTransfers, ?treasury: AccountCapabilitiesTreasury, ?twintPayments: AccountCapabilitiesTwintPayments, ?upiPayments: AccountCapabilitiesUpiPayments, ?usBankAccountAchPayments: AccountCapabilitiesUsBankAccountAchPayments, ?usBankTransferPayments: AccountCapabilitiesUsBankTransferPayments, ?vippsPayments: AccountCapabilitiesVippsPayments, ?weroPayments: AccountCapabilitiesWeroPayments, ?zipPayments: AccountCapabilitiesZipPayments) =
         {
             AcssDebitPayments = acssDebitPayments
             AffirmPayments = affirmPayments
@@ -17734,6 +18475,7 @@ type AccountCapabilities with
             UpiPayments = upiPayments
             UsBankAccountAchPayments = usBankAccountAchPayments
             UsBankTransferPayments = usBankTransferPayments
+            VippsPayments = vippsPayments
             WeroPayments = weroPayments
             ZipPayments = zipPayments
         }
@@ -18321,6 +19063,29 @@ type SubscriptionsResourceBillingSchedules with
             Key = key
         }
 
+type SubscriptionsResourceFailedInvoiceFinalization with
+    static member New(failedAt: DateTime, invoice: StripeId<Markers.Invoice>) =
+        {
+            FailedAt = failedAt
+            Invoice = invoice
+        }
+
+type SubscriptionsResourceRequiresAttention with
+    static member New(failedInvoiceFinalization: SubscriptionsResourceFailedInvoiceFinalization) =
+        {
+            FailedInvoiceFinalization = failedInvoiceFinalization
+        }
+
+module SubscriptionsResourceRequiresAttention =
+    ///Reason collection requires attention.
+    let reason = "failed_invoice_finalization"
+
+type SubscriptionsResourceCollectionDetails with
+    static member New(requiresAttention: SubscriptionsResourceRequiresAttention option) =
+        {
+            RequiresAttention = requiresAttention
+        }
+
 type SubscriptionsResourcePauseCollection with
     static member New(behavior: SubscriptionsResourcePauseCollectionBehavior, resumesAt: DateTime option) =
         {
@@ -18383,21 +19148,6 @@ type InvoiceMandateOptionsPayto with
 
 type InvoicePaymentMethodOptionsPayto with
     static member New(?mandateOptions: InvoiceMandateOptionsPayto) =
-        {
-            MandateOptions = mandateOptions
-        }
-
-type InvoicePaymentMethodOptionsMandateOptionsUpi with
-    static member New(amount: int option, amountType: InvoicePaymentMethodOptionsMandateOptionsUpiAmountType option, description: string option, endDate: DateTime option) =
-        {
-            Amount = amount
-            AmountType = amountType
-            Description = description
-            EndDate = endDate
-        }
-
-type InvoicePaymentMethodOptionsUpi with
-    static member New(?mandateOptions: InvoicePaymentMethodOptionsMandateOptionsUpi) =
         {
             MandateOptions = mandateOptions
         }
@@ -18500,8 +19250,23 @@ type SubscriptionPaymentMethodOptionsSepaDebit with
             SubscriptionPaymentMethodOptionsSepaDebit = subscriptionPaymentMethodOptionsSepaDebit |> Option.flatten
         }
 
+type InvoicePaymentMethodOptionsMandateOptionsUpi with
+    static member New(amount: int option, amountType: InvoicePaymentMethodOptionsMandateOptionsUpiAmountType option, description: string option, endDate: DateTime option) =
+        {
+            Amount = amount
+            AmountType = amountType
+            Description = description
+            EndDate = endDate
+        }
+
+type SubscriptionPaymentMethodOptionsUpi with
+    static member New(?mandateOptions: InvoicePaymentMethodOptionsMandateOptionsUpi) =
+        {
+            MandateOptions = mandateOptions
+        }
+
 type SubscriptionsResourcePaymentMethodOptions with
-    static member New(acssDebit: InvoicePaymentMethodOptionsAcssDebit option, bancontact: InvoicePaymentMethodOptionsBancontact option, card: SubscriptionPaymentMethodOptionsCard option, customerBalance: InvoicePaymentMethodOptionsCustomerBalance option, konbini: InvoicePaymentMethodOptionsKonbini option, payto: InvoicePaymentMethodOptionsPayto option, pix: SubscriptionPaymentMethodOptionsPix option, sepaDebit: SubscriptionPaymentMethodOptionsSepaDebit option, upi: InvoicePaymentMethodOptionsUpi option, usBankAccount: InvoicePaymentMethodOptionsUsBankAccount option, ?billie: SubscriptionPaymentMethodOptionsBillie option, ?blik: SubscriptionPaymentMethodOptionsBlik option) =
+    static member New(acssDebit: InvoicePaymentMethodOptionsAcssDebit option, bancontact: InvoicePaymentMethodOptionsBancontact option, card: SubscriptionPaymentMethodOptionsCard option, customerBalance: InvoicePaymentMethodOptionsCustomerBalance option, konbini: InvoicePaymentMethodOptionsKonbini option, payto: InvoicePaymentMethodOptionsPayto option, pix: SubscriptionPaymentMethodOptionsPix option, sepaDebit: SubscriptionPaymentMethodOptionsSepaDebit option, upi: SubscriptionPaymentMethodOptionsUpi option, usBankAccount: InvoicePaymentMethodOptionsUsBankAccount option, ?billie: SubscriptionPaymentMethodOptionsBillie option, ?blik: SubscriptionPaymentMethodOptionsBlik option) =
         {
             AcssDebit = acssDebit
             Bancontact = bancontact
@@ -19318,7 +20083,7 @@ module Discount =
     let object = "discount"
 
 type Subscription with
-    static member New(application: SubscriptionApplication'AnyOf option, applicationFeePercent: decimal option, automaticTax: SubscriptionAutomaticTax, billingCycleAnchor: DateTime, billingCycleAnchorConfig: SubscriptionsResourceBillingCycleAnchorConfig option, billingMode: SubscriptionsResourceBillingMode, billingSchedules: SubscriptionsResourceBillingSchedules list, billingThresholds: SubscriptionBillingThresholds option, cancelAt: DateTime option, cancelAtPeriodEnd: bool, canceledAt: DateTime option, cancellationDetails: CancellationDetails option, collectionMethod: SubscriptionCollectionMethod, created: DateTime, currency: IsoTypes.IsoCurrencyCode, customer: SubscriptionCustomer'AnyOf, customerAccount: string option, daysUntilDue: int option, defaultPaymentMethod: StripeId<Markers.PaymentMethod> option, defaultSource: StripeId<Markers.PaymentSource> option, description: string option, discounts: StripeId<Markers.Discount> list, endedAt: DateTime option, id: string, invoiceSettings: SubscriptionsResourceSubscriptionInvoiceSettings, items: SubscriptionItems, latestInvoice: StripeId<Markers.Invoice> option, livemode: bool, managedPayments: SmorResourceManagedPayments option, metadata: Map<string, string>, nextPendingInvoiceItemInvoice: DateTime option, onBehalfOf: StripeId<Markers.Account> option, pauseCollection: SubscriptionsResourcePauseCollection option, paymentSettings: SubscriptionsResourcePaymentSettings option, pendingInvoiceItemInterval: SubscriptionPendingInvoiceItemInterval option, pendingSetupIntent: StripeId<Markers.SetupIntent> option, pendingUpdate: SubscriptionsResourcePendingUpdate option, schedule: StripeId<Markers.SubscriptionSchedule> option, startDate: DateTime, status: SubscriptionStatus, testClock: StripeId<Markers.TestHelpersTestClock> option, transferData: SubscriptionTransferData option, trialEnd: DateTime option, trialSettings: SubscriptionsResourceTrialSettingsTrialSettings option, trialStart: DateTime option, ?defaultTaxRates: TaxRate list option, ?presentmentDetails: SubscriptionsResourceSubscriptionPresentmentDetails, ?statusDetails: SubscriptionsResourceStatusDetailsPublic) =
+    static member New(application: SubscriptionApplication'AnyOf option, applicationFeePercent: decimal option, automaticTax: SubscriptionAutomaticTax, billingCycleAnchor: DateTime, billingCycleAnchorConfig: SubscriptionsResourceBillingCycleAnchorConfig option, billingMode: SubscriptionsResourceBillingMode, billingSchedules: SubscriptionsResourceBillingSchedules list, billingThresholds: SubscriptionBillingThresholds option, cancelAt: DateTime option, cancelAtPeriodEnd: bool, canceledAt: DateTime option, cancellationDetails: CancellationDetails option, collectionMethod: SubscriptionCollectionMethod, created: DateTime, currency: IsoTypes.IsoCurrencyCode, customer: SubscriptionCustomer'AnyOf, customerAccount: string option, daysUntilDue: int option, defaultPaymentMethod: StripeId<Markers.PaymentMethod> option, defaultSource: StripeId<Markers.PaymentSource> option, description: string option, discounts: StripeId<Markers.Discount> list, endedAt: DateTime option, id: string, invoiceSettings: SubscriptionsResourceSubscriptionInvoiceSettings, items: SubscriptionItems, latestInvoice: StripeId<Markers.Invoice> option, livemode: bool, managedPayments: SmorResourceManagedPayments option, metadata: Map<string, string>, nextPendingInvoiceItemInvoice: DateTime option, onBehalfOf: StripeId<Markers.Account> option, pauseCollection: SubscriptionsResourcePauseCollection option, paymentSettings: SubscriptionsResourcePaymentSettings option, pendingInvoiceItemInterval: SubscriptionPendingInvoiceItemInterval option, pendingSetupIntent: StripeId<Markers.SetupIntent> option, pendingUpdate: SubscriptionsResourcePendingUpdate option, schedule: StripeId<Markers.SubscriptionSchedule> option, startDate: DateTime, status: SubscriptionStatus, testClock: StripeId<Markers.TestHelpersTestClock> option, transferData: SubscriptionTransferData option, trialEnd: DateTime option, trialSettings: SubscriptionsResourceTrialSettingsTrialSettings option, trialStart: DateTime option, ?collectionDetails: SubscriptionsResourceCollectionDetails option, ?defaultTaxRates: TaxRate list option, ?presentmentDetails: SubscriptionsResourceSubscriptionPresentmentDetails, ?statusDetails: SubscriptionsResourceStatusDetailsPublic) =
         {
             Application = application
             ApplicationFeePercent = applicationFeePercent
@@ -19365,6 +20130,7 @@ type Subscription with
             TrialEnd = trialEnd
             TrialSettings = trialSettings
             TrialStart = trialStart
+            CollectionDetails = collectionDetails |> Option.flatten
             DefaultTaxRates = defaultTaxRates |> Option.flatten
             PresentmentDetails = presentmentDetails
             StatusDetails = statusDetails
@@ -19587,11 +20353,240 @@ type PaymentFlowsAutomaticPaymentMethodsPaymentIntent with
             AllowRedirects = allowRedirects
         }
 
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryAffiliate with
+    static member New(?code: string, ?name: string) =
+        {
+            Code = code
+            Name = name
+        }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDistance with
+    static member New(?amount: int, ?unit: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDistanceUnit) =
+        {
+            Amount = amount
+            Unit = unit
+        }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDateOfBirth with
+    static member New(?day: int, ?month: int, ?year: int) =
+        {
+            Day = day
+            Month = month
+            Year = year
+        }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDriver with
+    static member New(?dateOfBirth: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDateOfBirth, ?driverIdentificationNumber: string, ?driverTaxNumber: string, ?name: string) =
+        {
+            DateOfBirth = dateOfBirth
+            DriverIdentificationNumber = driverIdentificationNumber
+            DriverTaxNumber = driverTaxNumber
+            Name = name
+        }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryInsurance with
+    static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?insuranceCompanyName: string, ?insuranceType: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryInsuranceInsuranceType) =
+        {
+            Amount = amount
+            Currency = currency
+            InsuranceCompanyName = insuranceCompanyName
+            InsuranceType = insuranceType
+        }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryLocation with
+    static member New(?address: Address, ?locationName: string, ?time: DateTime) =
+        {
+            Address = address
+            LocationName = locationName
+            Time = time
+        }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDiscounts with
+    static member New(?corporateClientCode: string, ?coupon: string, ?maximumFreeMilesOrKilometers: int) =
+        {
+            CorporateClientCode = corporateClientCode
+            Coupon = coupon
+            MaximumFreeMilesOrKilometers = maximumFreeMilesOrKilometers
+        }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryExtraCharge with
+    static member New(?amount: int, ?``type``: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryExtraChargeType) =
+        {
+            Amount = amount
+            Type = ``type``
+        }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTaxItem with
+    static member New(?amount: int, ?rate: int, ?``type``: string) =
+        {
+            Amount = amount
+            Rate = rate
+            Type = ``type``
+        }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTax with
+    static member New(?taxExemptIndicator: bool, ?taxItems: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTaxItem list) =
+        {
+            TaxExemptIndicator = taxExemptIndicator
+            TaxItems = taxItems
+        }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTotal with
+    static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?discounts: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDiscounts, ?extraCharges: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryExtraCharge list, ?ratePerUnit: int, ?rateUnit: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTotalRateUnit, ?tax: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTax) =
+        {
+            Amount = amount
+            Currency = currency
+            Discounts = discounts
+            ExtraCharges = extraCharges
+            RatePerUnit = ratePerUnit
+            RateUnit = rateUnit
+            Tax = tax
+        }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicle with
+    static member New(?make: string, ?model: string, ?odometer: int, ?``type``: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicleType, ?vehicleClass: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicleVehicleClass, ?vehicleIdentificationNumber: string) =
+        {
+            Make = make
+            Model = model
+            Odometer = odometer
+            Type = ``type``
+            VehicleClass = vehicleClass
+            VehicleIdentificationNumber = vehicleIdentificationNumber
+        }
+
+type PaymentFlowsIndustryMetadataCarRentalDataResourceCarRental with
+    static member New(?affiliate: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryAffiliate, ?bookingNumber: string, ?carrierName: string, ?customerServicePhoneNumber: string, ?daysRented: int, ?distance: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDistance, ?drivers: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryDriver list, ?dropOff: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryLocation, ?insurances: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryInsurance list, ?noShowIndicator: bool, ?pickup: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryLocation, ?renterName: string, ?total: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryTotal, ?vehicle: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRentalSupplementaryVehicle) =
+        {
+            Affiliate = affiliate
+            BookingNumber = bookingNumber
+            CarrierName = carrierName
+            CustomerServicePhoneNumber = customerServicePhoneNumber
+            DaysRented = daysRented
+            Distance = distance
+            Drivers = drivers
+            DropOff = dropOff
+            Insurances = insurances
+            NoShowIndicator = noShowIndicator
+            Pickup = pickup
+            RenterName = renterName
+            Total = total
+            Vehicle = vehicle
+        }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAccommodation with
+    static member New(accommodationType: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAccommodationAccommodationType option, ?bedType: string, ?dailyRateAmount: int, ?nights: int, ?numberOfRooms: int, ?rateType: string, ?smokingIndicator: bool) =
+        {
+            AccommodationType = accommodationType
+            BedType = bedType
+            DailyRateAmount = dailyRateAmount
+            Nights = nights
+            NumberOfRooms = numberOfRooms
+            RateType = rateType
+            SmokingIndicator = smokingIndicator
+        }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAffiliate with
+    static member New(?code: string, ?name: string) =
+        {
+            Code = code
+            Name = name
+        }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryGuest with
+    static member New(?name: string) =
+        {
+            Name = name
+        }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryHost with
+    static member New(?address: Address, ?countryOfDomicile: string, ?hostReference: string, ?hostType: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryHostHostType, ?name: string, ?numberOfReservations: int, ?propertyPhoneNumber: string, ?registeredAt: DateTime) =
+        {
+            Address = address
+            CountryOfDomicile = countryOfDomicile
+            HostReference = hostReference
+            HostType = hostType
+            Name = name
+            NumberOfReservations = numberOfReservations
+            PropertyPhoneNumber = propertyPhoneNumber
+            RegisteredAt = registeredAt
+        }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryInsurance with
+    static member New(?amount: int, ?currency: IsoTypes.IsoCurrencyCode, ?insuranceCompanyName: string, ?insuranceType: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryInsuranceInsuranceType) =
+        {
+            Amount = amount
+            Currency = currency
+            InsuranceCompanyName = insuranceCompanyName
+            InsuranceType = insuranceType
+        }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryDiscount with
+    static member New(?corporateClientCode: string, ?coupon: string) =
+        {
+            CorporateClientCode = corporateClientCode
+            Coupon = coupon
+        }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryExtraCharge with
+    static member New(?amount: int, ?``type``: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryExtraChargeType) =
+        {
+            Amount = amount
+            Type = ``type``
+        }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryTaxItem with
+    static member New(?amount: int, ?rate: int, ?``type``: string) =
+        {
+            Amount = amount
+            Rate = rate
+            Type = ``type``
+        }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryTax with
+    static member New(?taxExemptIndicator: bool, ?taxItems: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryTaxItem list) =
+        {
+            TaxExemptIndicator = taxExemptIndicator
+            TaxItems = taxItems
+        }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryTotal with
+    static member New(?amount: int, ?cashAdvances: int, ?currency: IsoTypes.IsoCurrencyCode, ?discounts: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryDiscount, ?extraCharges: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryExtraCharge list, ?prepaidAmount: int, ?tax: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryTax) =
+        {
+            Amount = amount
+            CashAdvances = cashAdvances
+            Currency = currency
+            Discounts = discounts
+            ExtraCharges = extraCharges
+            PrepaidAmount = prepaidAmount
+            Tax = tax
+        }
+
+type PaymentFlowsIndustryMetadataLodgingDataResourceLodging with
+    static member New(?accommodation: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAccommodation, ?affiliate: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryAffiliate, ?bookingNumber: string, ?checkinAt: DateTime, ?checkoutAt: DateTime, ?customerServicePhoneNumber: string, ?fireSafetyActComplianceIndicator: bool, ?guests: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryGuest list, ?host: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryHost, ?insurances: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryInsurance list, ?noShowIndicator: bool, ?renterIdNumber: string, ?renterName: string, ?total: PaymentFlowsIndustryMetadataLodgingDataResourceLodgingSupplementaryTotal) =
+        {
+            Accommodation = accommodation
+            Affiliate = affiliate
+            BookingNumber = bookingNumber
+            CheckinAt = checkinAt
+            CheckoutAt = checkoutAt
+            CustomerServicePhoneNumber = customerServicePhoneNumber
+            FireSafetyActComplianceIndicator = fireSafetyActComplianceIndicator
+            Guests = guests
+            Host = host
+            Insurances = insurances
+            NoShowIndicator = noShowIndicator
+            RenterIdNumber = renterIdNumber
+            RenterName = renterName
+            Total = total
+        }
+
 type PaymentFlowsPaymentDetails with
-    static member New(customerReference: string option, orderReference: string option) =
+    static member New(customerReference: string option, orderReference: string option, ?carRentalData: PaymentFlowsIndustryMetadataCarRentalDataResourceCarRental list, ?lodgingData: PaymentFlowsIndustryMetadataLodgingDataResourceLodging list) =
         {
             CustomerReference = customerReference
             OrderReference = orderReference
+            CarRentalData = carRentalData
+            LodgingData = lodgingData
         }
 
 type PaymentFlowsPaymentIntentAsyncWorkflowsResourceInputsResourceTax with
@@ -19758,7 +20753,7 @@ type PaymentIntentNextActionPaynowDisplayQrCode with
         }
 
 type PaymentIntentNextActionPixDisplayQrCode with
-    static member New(?data: string, ?expiresAt: int, ?hostedInstructionsUrl: string, ?imageUrlPng: string, ?imageUrlSvg: string) =
+    static member New(data: string, expiresAt: int, hostedInstructionsUrl: string, imageUrlPng: string, imageUrlSvg: string) =
         {
             Data = data
             ExpiresAt = expiresAt
@@ -20439,6 +21434,12 @@ type PaymentMethodOptionsWechatPay with
             SetupFutureUsage = setupFutureUsage
         }
 
+type PaymentMethodOptionsWero with
+    static member New(?setupFutureUsage: PaymentMethodOptionsWeroSetupFutureUsage) =
+        {
+            SetupFutureUsage = setupFutureUsage
+        }
+
 type PaymentMethodOptionsZip with
     static member New(?setupFutureUsage: PaymentMethodOptionsZipSetupFutureUsage) =
         {
@@ -20446,7 +21447,7 @@ type PaymentMethodOptionsZip with
         }
 
 type PaymentIntentPaymentMethodOptions with
-    static member New(?acssDebit: PaymentIntentPaymentMethodOptionsAcssDebit, ?affirm: PaymentMethodOptionsAffirm, ?afterpayClearpay: PaymentMethodOptionsAfterpayClearpay, ?alipay: PaymentMethodOptionsAlipay, ?alma: PaymentMethodOptionsAlma, ?amazonPay: PaymentMethodOptionsAmazonPay, ?auBecsDebit: PaymentIntentPaymentMethodOptionsAuBecsDebit, ?bacsDebit: PaymentIntentPaymentMethodOptionsBacsDebit, ?bancontact: PaymentMethodOptionsBancontact, ?billie: PaymentMethodOptionsBillie, ?bizum: PaymentMethodOptionsBizum, ?blik: PaymentIntentPaymentMethodOptionsBlik, ?boleto: PaymentMethodOptionsBoleto, ?card: PaymentIntentPaymentMethodOptionsCard, ?cardPresent: PaymentMethodOptionsCardPresent, ?cashapp: PaymentMethodOptionsCashapp, ?crypto: PaymentMethodOptionsCrypto, ?customerBalance: PaymentMethodOptionsCustomerBalance, ?eps: PaymentIntentPaymentMethodOptionsEps, ?fpx: PaymentMethodOptionsFpx, ?giropay: PaymentMethodOptionsGiropay, ?grabpay: PaymentMethodOptionsGrabpay, ?ideal: PaymentMethodOptionsIdeal, ?interacPresent: PaymentMethodOptionsInteracPresent, ?kakaoPay: PaymentFlowsPrivatePaymentMethodsKakaoPayPaymentMethodOptions, ?klarna: PaymentMethodOptionsKlarna, ?konbini: PaymentMethodOptionsKonbini, ?krCard: PaymentMethodOptionsKrCard, ?link: PaymentIntentPaymentMethodOptionsLink, ?mbWay: PaymentMethodOptionsMbWay, ?mobilepay: PaymentIntentPaymentMethodOptionsMobilepay, ?multibanco: PaymentMethodOptionsMultibanco, ?naverPay: PaymentFlowsPrivatePaymentMethodsNaverPayPaymentMethodOptions, ?nzBankAccount: PaymentIntentPaymentMethodOptionsNzBankAccount, ?oxxo: PaymentMethodOptionsOxxo, ?p24: PaymentMethodOptionsP24, ?payByBank: PaymentMethodOptionsPayByBank, ?payco: PaymentFlowsPrivatePaymentMethodsPaycoPaymentMethodOptions, ?paynow: PaymentMethodOptionsPaynow, ?paypal: PaymentMethodOptionsPaypal, ?paypay: PaymentMethodOptionsPaypay, ?payto: PaymentIntentPaymentMethodOptionsPayto, ?pix: PaymentMethodOptionsPix, ?promptpay: PaymentMethodOptionsPromptpay, ?revolutPay: PaymentMethodOptionsRevolutPay, ?samsungPay: PaymentFlowsPrivatePaymentMethodsSamsungPayPaymentMethodOptions, ?satispay: PaymentMethodOptionsSatispay, ?scalapay: PaymentMethodOptionsScalapay, ?sepaDebit: PaymentIntentPaymentMethodOptionsSepaDebit, ?sequra: PaymentMethodOptionsSequra, ?sofort: PaymentMethodOptionsSofort, ?sunbit: PaymentMethodOptionsSunbit, ?swish: PaymentIntentPaymentMethodOptionsSwish, ?twint: PaymentMethodOptionsTwint, ?upi: PaymentMethodOptionsUpi, ?usBankAccount: PaymentIntentPaymentMethodOptionsUsBankAccount, ?wechatPay: PaymentMethodOptionsWechatPay, ?zip: PaymentMethodOptionsZip) =
+    static member New(?acssDebit: PaymentIntentPaymentMethodOptionsAcssDebit, ?affirm: PaymentMethodOptionsAffirm, ?afterpayClearpay: PaymentMethodOptionsAfterpayClearpay, ?alipay: PaymentMethodOptionsAlipay, ?alma: PaymentMethodOptionsAlma, ?amazonPay: PaymentMethodOptionsAmazonPay, ?auBecsDebit: PaymentIntentPaymentMethodOptionsAuBecsDebit, ?bacsDebit: PaymentIntentPaymentMethodOptionsBacsDebit, ?bancontact: PaymentMethodOptionsBancontact, ?billie: PaymentMethodOptionsBillie, ?bizum: PaymentMethodOptionsBizum, ?blik: PaymentIntentPaymentMethodOptionsBlik, ?boleto: PaymentMethodOptionsBoleto, ?card: PaymentIntentPaymentMethodOptionsCard, ?cardPresent: PaymentMethodOptionsCardPresent, ?cashapp: PaymentMethodOptionsCashapp, ?crypto: PaymentMethodOptionsCrypto, ?customerBalance: PaymentMethodOptionsCustomerBalance, ?eps: PaymentIntentPaymentMethodOptionsEps, ?fpx: PaymentMethodOptionsFpx, ?giropay: PaymentMethodOptionsGiropay, ?grabpay: PaymentMethodOptionsGrabpay, ?ideal: PaymentMethodOptionsIdeal, ?interacPresent: PaymentMethodOptionsInteracPresent, ?kakaoPay: PaymentFlowsPrivatePaymentMethodsKakaoPayPaymentMethodOptions, ?klarna: PaymentMethodOptionsKlarna, ?konbini: PaymentMethodOptionsKonbini, ?krCard: PaymentMethodOptionsKrCard, ?link: PaymentIntentPaymentMethodOptionsLink, ?mbWay: PaymentMethodOptionsMbWay, ?mobilepay: PaymentIntentPaymentMethodOptionsMobilepay, ?multibanco: PaymentMethodOptionsMultibanco, ?naverPay: PaymentFlowsPrivatePaymentMethodsNaverPayPaymentMethodOptions, ?nzBankAccount: PaymentIntentPaymentMethodOptionsNzBankAccount, ?oxxo: PaymentMethodOptionsOxxo, ?p24: PaymentMethodOptionsP24, ?payByBank: PaymentMethodOptionsPayByBank, ?payco: PaymentFlowsPrivatePaymentMethodsPaycoPaymentMethodOptions, ?paynow: PaymentMethodOptionsPaynow, ?paypal: PaymentMethodOptionsPaypal, ?paypay: PaymentMethodOptionsPaypay, ?payto: PaymentIntentPaymentMethodOptionsPayto, ?pix: PaymentMethodOptionsPix, ?promptpay: PaymentMethodOptionsPromptpay, ?revolutPay: PaymentMethodOptionsRevolutPay, ?samsungPay: PaymentFlowsPrivatePaymentMethodsSamsungPayPaymentMethodOptions, ?satispay: PaymentMethodOptionsSatispay, ?scalapay: PaymentMethodOptionsScalapay, ?sepaDebit: PaymentIntentPaymentMethodOptionsSepaDebit, ?sequra: PaymentMethodOptionsSequra, ?sofort: PaymentMethodOptionsSofort, ?sunbit: PaymentMethodOptionsSunbit, ?swish: PaymentIntentPaymentMethodOptionsSwish, ?twint: PaymentMethodOptionsTwint, ?upi: PaymentMethodOptionsUpi, ?usBankAccount: PaymentIntentPaymentMethodOptionsUsBankAccount, ?wechatPay: PaymentMethodOptionsWechatPay, ?wero: PaymentMethodOptionsWero, ?zip: PaymentMethodOptionsZip) =
         {
             AcssDebit = acssDebit
             Affirm = affirm
@@ -20505,6 +21506,7 @@ type PaymentIntentPaymentMethodOptions with
             Upi = upi
             UsBankAccount = usBankAccount
             WechatPay = wechatPay
+            Wero = wero
             Zip = zip
         }
 
@@ -21208,6 +22210,12 @@ type PaymentMethodWechatPay with
             PaymentMethodWechatPay = paymentMethodWechatPay |> Option.flatten
         }
 
+type PaymentMethodWero with
+    static member New(?paymentMethodWero: string option) =
+        {
+            PaymentMethodWero = paymentMethodWero |> Option.flatten
+        }
+
 type PaymentMethodZip with
     static member New(?paymentMethodZip: string option) =
         {
@@ -21215,7 +22223,7 @@ type PaymentMethodZip with
         }
 
 type PaymentMethod with
-    static member New(billingDetails: BillingDetails, created: DateTime, customer: StripeId<Markers.Customer> option, customerAccount: string option, id: string, livemode: bool, metadata: Map<string, string> option, ``type``: PaymentMethodType, ?acssDebit: PaymentMethodAcssDebit, ?affirm: PaymentMethodAffirm, ?afterpayClearpay: PaymentMethodAfterpayClearpay, ?alipay: PaymentFlowsPrivatePaymentMethodsAlipay, ?allowRedisplay: PaymentMethodAllowRedisplay, ?alma: PaymentMethodAlma, ?amazonPay: PaymentMethodAmazonPay, ?auBecsDebit: PaymentMethodAuBecsDebit, ?bacsDebit: PaymentMethodBacsDebit, ?bancontact: PaymentMethodBancontact, ?billie: PaymentMethodBillie, ?bizum: PaymentMethodBizum, ?blik: PaymentMethodBlik, ?boleto: PaymentMethodBoleto, ?card: PaymentMethodCard, ?cardPresent: PaymentMethodCardPresent, ?cashapp: PaymentMethodCashapp, ?crypto: PaymentMethodCrypto, ?custom: PaymentMethodCustom, ?customerBalance: PaymentMethodCustomerBalance, ?eps: PaymentMethodEps, ?fpx: PaymentMethodFpx, ?giropay: PaymentMethodGiropay, ?grabpay: PaymentMethodGrabpay, ?ideal: PaymentMethodIdeal, ?interacPresent: PaymentMethodInteracPresent, ?kakaoPay: PaymentMethodKakaoPay, ?klarna: PaymentMethodKlarna, ?konbini: PaymentMethodKonbini, ?krCard: PaymentMethodKrCard, ?link: PaymentMethodLink, ?mbWay: PaymentMethodMbWay, ?mobilepay: PaymentMethodMobilepay, ?multibanco: PaymentMethodMultibanco, ?naverPay: PaymentMethodNaverPay, ?nzBankAccount: PaymentMethodNzBankAccount, ?oxxo: PaymentMethodOxxo, ?p24: PaymentMethodP24, ?payByBank: PaymentMethodPayByBank, ?payco: PaymentMethodPayco, ?paynow: PaymentMethodPaynow, ?paypal: PaymentMethodPaypal, ?paypay: PaymentMethodPaypay, ?payto: PaymentMethodPayto, ?pix: PaymentMethodPix, ?promptpay: PaymentMethodPromptpay, ?radarOptions: RadarRadarOptions, ?revolutPay: PaymentMethodRevolutPay, ?samsungPay: PaymentMethodSamsungPay, ?satispay: PaymentMethodSatispay, ?scalapay: PaymentMethodScalapay, ?sepaDebit: PaymentMethodSepaDebit, ?sequra: PaymentMethodSequra, ?sofort: PaymentMethodSofort, ?sunbit: PaymentMethodSunbit, ?swish: PaymentMethodSwish, ?twint: PaymentMethodTwint, ?upi: PaymentMethodUpi, ?usBankAccount: PaymentMethodUsBankAccount, ?wechatPay: PaymentMethodWechatPay, ?zip: PaymentMethodZip) =
+    static member New(billingDetails: BillingDetails, created: DateTime, customer: StripeId<Markers.Customer> option, customerAccount: string option, id: string, livemode: bool, metadata: Map<string, string> option, ``type``: PaymentMethodType, ?acssDebit: PaymentMethodAcssDebit, ?affirm: PaymentMethodAffirm, ?afterpayClearpay: PaymentMethodAfterpayClearpay, ?alipay: PaymentFlowsPrivatePaymentMethodsAlipay, ?allowRedisplay: PaymentMethodAllowRedisplay, ?alma: PaymentMethodAlma, ?amazonPay: PaymentMethodAmazonPay, ?auBecsDebit: PaymentMethodAuBecsDebit, ?bacsDebit: PaymentMethodBacsDebit, ?bancontact: PaymentMethodBancontact, ?billie: PaymentMethodBillie, ?bizum: PaymentMethodBizum, ?blik: PaymentMethodBlik, ?boleto: PaymentMethodBoleto, ?card: PaymentMethodCard, ?cardPresent: PaymentMethodCardPresent, ?cashapp: PaymentMethodCashapp, ?crypto: PaymentMethodCrypto, ?custom: PaymentMethodCustom, ?customerBalance: PaymentMethodCustomerBalance, ?eps: PaymentMethodEps, ?fpx: PaymentMethodFpx, ?giropay: PaymentMethodGiropay, ?grabpay: PaymentMethodGrabpay, ?ideal: PaymentMethodIdeal, ?interacPresent: PaymentMethodInteracPresent, ?kakaoPay: PaymentMethodKakaoPay, ?klarna: PaymentMethodKlarna, ?konbini: PaymentMethodKonbini, ?krCard: PaymentMethodKrCard, ?link: PaymentMethodLink, ?mbWay: PaymentMethodMbWay, ?mobilepay: PaymentMethodMobilepay, ?multibanco: PaymentMethodMultibanco, ?naverPay: PaymentMethodNaverPay, ?nzBankAccount: PaymentMethodNzBankAccount, ?oxxo: PaymentMethodOxxo, ?p24: PaymentMethodP24, ?payByBank: PaymentMethodPayByBank, ?payco: PaymentMethodPayco, ?paynow: PaymentMethodPaynow, ?paypal: PaymentMethodPaypal, ?paypay: PaymentMethodPaypay, ?payto: PaymentMethodPayto, ?pix: PaymentMethodPix, ?promptpay: PaymentMethodPromptpay, ?radarOptions: RadarRadarOptions, ?revolutPay: PaymentMethodRevolutPay, ?samsungPay: PaymentMethodSamsungPay, ?satispay: PaymentMethodSatispay, ?scalapay: PaymentMethodScalapay, ?sepaDebit: PaymentMethodSepaDebit, ?sequra: PaymentMethodSequra, ?sofort: PaymentMethodSofort, ?sunbit: PaymentMethodSunbit, ?swish: PaymentMethodSwish, ?twint: PaymentMethodTwint, ?upi: PaymentMethodUpi, ?usBankAccount: PaymentMethodUsBankAccount, ?wechatPay: PaymentMethodWechatPay, ?wero: PaymentMethodWero, ?zip: PaymentMethodZip) =
         {
             BillingDetails = billingDetails
             Created = created
@@ -21285,6 +22293,7 @@ type PaymentMethod with
             Upi = upi
             UsBankAccount = usBankAccount
             WechatPay = wechatPay
+            Wero = wero
             Zip = zip
         }
 
@@ -21712,6 +22721,13 @@ type RefundDestinationDetailsAfterpayClearpay with
             ReferenceStatus = referenceStatus
         }
 
+type RefundDestinationDetailsBizum with
+    static member New(reference: string option, referenceStatus: RefundDestinationDetailsBizumReferenceStatus option) =
+        {
+            Reference = reference
+            ReferenceStatus = referenceStatus
+        }
+
 type RefundDestinationDetailsBlik with
     static member New(networkDeclineCode: string option, reference: string option, referenceStatus: RefundDestinationDetailsBlikReferenceStatus option) =
         {
@@ -21821,6 +22837,13 @@ type RefundDestinationDetailsThBankTransfer with
             ReferenceStatus = referenceStatus
         }
 
+type RefundDestinationDetailsUpi with
+    static member New(reference: string option, referenceStatus: RefundDestinationDetailsUpiReferenceStatus option) =
+        {
+            Reference = reference
+            ReferenceStatus = referenceStatus
+        }
+
 type RefundDestinationDetailsUsBankTransfer with
     static member New(reference: string option, referenceStatus: RefundDestinationDetailsUsBankTransferReferenceStatus option) =
         {
@@ -21829,7 +22852,7 @@ type RefundDestinationDetailsUsBankTransfer with
         }
 
 type RefundDestinationDetails with
-    static member New(``type``: string, ?affirm: DestinationDetailsUnimplemented, ?afterpayClearpay: RefundDestinationDetailsAfterpayClearpay, ?alipay: DestinationDetailsUnimplemented, ?alma: DestinationDetailsUnimplemented, ?amazonPay: DestinationDetailsUnimplemented, ?auBankTransfer: DestinationDetailsUnimplemented, ?blik: RefundDestinationDetailsBlik, ?brBankTransfer: RefundDestinationDetailsBrBankTransfer, ?card: RefundDestinationDetailsCard, ?cashapp: DestinationDetailsUnimplemented, ?crypto: RefundDestinationDetailsCrypto, ?customerCashBalance: DestinationDetailsUnimplemented, ?eps: DestinationDetailsUnimplemented, ?euBankTransfer: RefundDestinationDetailsEuBankTransfer, ?gbBankTransfer: RefundDestinationDetailsGbBankTransfer, ?giropay: DestinationDetailsUnimplemented, ?grabpay: DestinationDetailsUnimplemented, ?jpBankTransfer: RefundDestinationDetailsJpBankTransfer, ?klarna: RefundDestinationDetailsKlarna, ?mbWay: RefundDestinationDetailsMbWay, ?multibanco: RefundDestinationDetailsMultibanco, ?mxBankTransfer: RefundDestinationDetailsMxBankTransfer, ?nzBankTransfer: DestinationDetailsUnimplemented, ?p24: RefundDestinationDetailsP24, ?paynow: DestinationDetailsUnimplemented, ?paypal: RefundDestinationDetailsPaypal, ?pix: DestinationDetailsUnimplemented, ?revolut: DestinationDetailsUnimplemented, ?scalapay: DestinationDetailsUnimplemented, ?sofort: DestinationDetailsUnimplemented, ?swish: RefundDestinationDetailsSwish, ?thBankTransfer: RefundDestinationDetailsThBankTransfer, ?twint: DestinationDetailsUnimplemented, ?usBankTransfer: RefundDestinationDetailsUsBankTransfer, ?wechatPay: DestinationDetailsUnimplemented, ?zip: DestinationDetailsUnimplemented) =
+    static member New(``type``: string, ?affirm: DestinationDetailsUnimplemented, ?afterpayClearpay: RefundDestinationDetailsAfterpayClearpay, ?alipay: DestinationDetailsUnimplemented, ?alma: DestinationDetailsUnimplemented, ?amazonPay: DestinationDetailsUnimplemented, ?auBankTransfer: DestinationDetailsUnimplemented, ?bizum: RefundDestinationDetailsBizum, ?blik: RefundDestinationDetailsBlik, ?brBankTransfer: RefundDestinationDetailsBrBankTransfer, ?card: RefundDestinationDetailsCard, ?cashapp: DestinationDetailsUnimplemented, ?crypto: RefundDestinationDetailsCrypto, ?customerCashBalance: DestinationDetailsUnimplemented, ?eps: DestinationDetailsUnimplemented, ?euBankTransfer: RefundDestinationDetailsEuBankTransfer, ?gbBankTransfer: RefundDestinationDetailsGbBankTransfer, ?giropay: DestinationDetailsUnimplemented, ?grabpay: DestinationDetailsUnimplemented, ?jpBankTransfer: RefundDestinationDetailsJpBankTransfer, ?klarna: RefundDestinationDetailsKlarna, ?mbWay: RefundDestinationDetailsMbWay, ?multibanco: RefundDestinationDetailsMultibanco, ?mxBankTransfer: RefundDestinationDetailsMxBankTransfer, ?nzBankTransfer: DestinationDetailsUnimplemented, ?p24: RefundDestinationDetailsP24, ?paynow: DestinationDetailsUnimplemented, ?paypal: RefundDestinationDetailsPaypal, ?pix: DestinationDetailsUnimplemented, ?revolut: DestinationDetailsUnimplemented, ?scalapay: DestinationDetailsUnimplemented, ?sofort: DestinationDetailsUnimplemented, ?swish: RefundDestinationDetailsSwish, ?thBankTransfer: RefundDestinationDetailsThBankTransfer, ?twint: DestinationDetailsUnimplemented, ?upi: RefundDestinationDetailsUpi, ?usBankTransfer: RefundDestinationDetailsUsBankTransfer, ?wechatPay: DestinationDetailsUnimplemented, ?zip: DestinationDetailsUnimplemented) =
         {
             Type = ``type``
             Affirm = affirm
@@ -21838,6 +22861,7 @@ type RefundDestinationDetails with
             Alma = alma
             AmazonPay = amazonPay
             AuBankTransfer = auBankTransfer
+            Bizum = bizum
             Blik = blik
             BrBankTransfer = brBankTransfer
             Card = card
@@ -21865,6 +22889,7 @@ type RefundDestinationDetails with
             Swish = swish
             ThBankTransfer = thBankTransfer
             Twint = twint
+            Upi = upi
             UsBankTransfer = usBankTransfer
             WechatPay = wechatPay
             Zip = zip
@@ -21892,9 +22917,10 @@ type RefundNextAction with
         }
 
 type Refund with
-    static member New(amount: int, balanceTransaction: StripeId<Markers.BalanceTransaction> option, charge: StripeId<Markers.Charge> option, created: DateTime, currency: IsoTypes.IsoCurrencyCode, customer: RefundCustomer'AnyOf option, customerAccount: string option, id: string, metadata: Map<string, string> option, paymentIntent: StripeId<Markers.PaymentIntent> option, paymentMethod: StripeId<Markers.PaymentMethod> option, reason: RefundReason option, receiptNumber: string option, sourceTransferReversal: StripeId<Markers.TransferReversal> option, status: RefundStatus option, transferReversal: StripeId<Markers.TransferReversal> option, ?description: string, ?destinationDetails: RefundDestinationDetails, ?failureBalanceTransaction: StripeId<Markers.BalanceTransaction>, ?failureReason: RefundFailureReason, ?instructionsEmail: string, ?nextAction: RefundNextAction, ?pendingReason: RefundPendingReason, ?presentmentDetails: PaymentFlowsPaymentIntentPresentmentDetails) =
+    static member New(amount: int, application: StripeId<Markers.Application> option, balanceTransaction: StripeId<Markers.BalanceTransaction> option, charge: StripeId<Markers.Charge> option, created: DateTime, currency: IsoTypes.IsoCurrencyCode, customer: RefundCustomer'AnyOf option, customerAccount: string option, id: string, metadata: Map<string, string> option, paymentIntent: StripeId<Markers.PaymentIntent> option, paymentMethod: StripeId<Markers.PaymentMethod> option, reason: RefundReason option, receiptNumber: string option, sourceTransferReversal: StripeId<Markers.TransferReversal> option, status: RefundStatus option, transferReversal: StripeId<Markers.TransferReversal> option, ?description: string, ?destinationDetails: RefundDestinationDetails, ?failureBalanceTransaction: StripeId<Markers.BalanceTransaction>, ?failureReason: RefundFailureReason, ?instructionsEmail: string, ?nextAction: RefundNextAction, ?pendingReason: RefundPendingReason, ?presentmentDetails: PaymentFlowsPaymentIntentPresentmentDetails) =
         {
             Amount = amount
+            Application = application
             BalanceTransaction = balanceTransaction
             Charge = charge
             Created = created
@@ -22161,10 +23187,46 @@ type PaymentMethodDetailsCardWalletGooglePay with
             PaymentMethodDetailsCardWalletGooglePay = paymentMethodDetailsCardWalletGooglePay |> Option.flatten
         }
 
+type PaymentMethodDetailsLinkFundingSourceCard with
+    static member New(amountAuthorized: int option, authorizationCode: string option, brand: PaymentMethodDetailsLinkFundingSourceCardBrand option, checks: PaymentMethodDetailsCardChecks option, country: IsoTypes.IsoCountryCode option, electronicCommerceIndicator: string option, expMonth: int, expYear: int, funding: PaymentMethodDetailsLinkFundingSourceCardFunding option, last4: string option, network: PaymentMethodDetailsLinkFundingSourceCardNetwork option, networkTransactionId: string option, regulatedStatus: PaymentMethodDetailsLinkFundingSourceCardRegulatedStatus option, threeDSecure: ThreeDSecureDetailsCharge option, transactionLinkId: string option, ?description: string option, ?fingerprint: string option, ?iin: string option, ?issuer: string option, ?networkToken: PaymentMethodDetailsCardNetworkToken option) =
+        {
+            AmountAuthorized = amountAuthorized
+            AuthorizationCode = authorizationCode
+            Brand = brand
+            Checks = checks
+            Country = country
+            ElectronicCommerceIndicator = electronicCommerceIndicator
+            ExpMonth = expMonth
+            ExpYear = expYear
+            Funding = funding
+            Last4 = last4
+            Network = network
+            NetworkTransactionId = networkTransactionId
+            RegulatedStatus = regulatedStatus
+            ThreeDSecure = threeDSecure
+            TransactionLinkId = transactionLinkId
+            Description = description |> Option.flatten
+            Fingerprint = fingerprint |> Option.flatten
+            Iin = iin |> Option.flatten
+            Issuer = issuer |> Option.flatten
+            NetworkToken = networkToken |> Option.flatten
+        }
+
+type PaymentMethodDetailsLinkFundingSource with
+    static member New(card: PaymentMethodDetailsLinkFundingSourceCard) =
+        {
+            Card = card
+        }
+
+module PaymentMethodDetailsLinkFundingSource =
+    ///The type of funding source used for this Link payment.
+    let ``type`` = "card"
+
 type PaymentMethodDetailsCardWalletLink with
-    static member New(fundingSourceGroup: string option) =
+    static member New(fundingSourceGroup: string option, ?fundingSources: PaymentMethodDetailsLinkFundingSource list) =
         {
             FundingSourceGroup = fundingSourceGroup
+            FundingSources = fundingSources
         }
 
 type PaymentMethodDetailsCardWalletMasterpass with
@@ -22396,10 +23458,11 @@ type PaymentMethodDetailsKrCard with
         }
 
 type PaymentMethodDetailsLink with
-    static member New(country: IsoTypes.IsoCountryCode option, ?fundingSourceGroup: string) =
+    static member New(country: IsoTypes.IsoCountryCode option, ?fundingSourceGroup: string, ?fundingSources: PaymentMethodDetailsLinkFundingSource list) =
         {
             Country = country
             FundingSourceGroup = fundingSourceGroup
+            FundingSources = fundingSources
         }
 
 type PaymentMethodDetailsMbWay with
@@ -22504,9 +23567,9 @@ type PaymentMethodDetailsPaypal with
         }
 
 type PaymentMethodDetailsPaypay with
-    static member New(?paymentMethodDetailsPaypay: string option) =
+    static member New(fingerprint: string option) =
         {
-            PaymentMethodDetailsPaypay = paymentMethodDetailsPaypay |> Option.flatten
+            Fingerprint = fingerprint
         }
 
 type PaymentMethodDetailsPayto with
@@ -22519,9 +23582,9 @@ type PaymentMethodDetailsPayto with
         }
 
 type PaymentMethodDetailsPix with
-    static member New(?bankTransactionId: string option, ?fingerprint: string option, ?mandate: string) =
+    static member New(bankTransactionId: string option, ?fingerprint: string option, ?mandate: string) =
         {
-            BankTransactionId = bankTransactionId |> Option.flatten
+            BankTransactionId = bankTransactionId
             Fingerprint = fingerprint |> Option.flatten
             Mandate = mandate
         }
@@ -22666,6 +23729,12 @@ type PaymentMethodDetailsWechatPay with
             Reader = reader
         }
 
+type PaymentMethodDetailsWero with
+    static member New(?paymentMethodDetailsWero: string option) =
+        {
+            PaymentMethodDetailsWero = paymentMethodDetailsWero |> Option.flatten
+        }
+
 type PaymentMethodDetailsZip with
     static member New(?paymentMethodDetailsZip: string option) =
         {
@@ -22673,7 +23742,7 @@ type PaymentMethodDetailsZip with
         }
 
 type PaymentMethodDetails with
-    static member New(``type``: string, ?achCreditTransfer: PaymentMethodDetailsAchCreditTransfer, ?achDebit: PaymentMethodDetailsAchDebit, ?acssDebit: PaymentMethodDetailsAcssDebit, ?affirm: PaymentMethodDetailsAffirm, ?afterpayClearpay: PaymentMethodDetailsAfterpayClearpay, ?alipay: PaymentMethodDetailsAlipay, ?alma: PaymentMethodDetailsAlma, ?amazonPay: PaymentMethodDetailsAmazonPay, ?auBecsDebit: PaymentMethodDetailsAuBecsDebit, ?bacsDebit: PaymentMethodDetailsBacsDebit, ?bancontact: PaymentMethodDetailsBancontact, ?billie: PaymentMethodDetailsBillie, ?bizum: PaymentMethodDetailsBizum, ?blik: PaymentMethodDetailsBlik, ?boleto: PaymentMethodDetailsBoleto, ?card: PaymentMethodDetailsCard, ?cardPresent: PaymentMethodDetailsCardPresent, ?cashapp: PaymentMethodDetailsCashapp, ?crypto: PaymentMethodDetailsCrypto, ?customerBalance: PaymentMethodDetailsCustomerBalance, ?eps: PaymentMethodDetailsEps, ?fpx: PaymentMethodDetailsFpx, ?giropay: PaymentMethodDetailsGiropay, ?grabpay: PaymentMethodDetailsGrabpay, ?ideal: PaymentMethodDetailsIdeal, ?interacPresent: PaymentMethodDetailsInteracPresent, ?kakaoPay: PaymentMethodDetailsKakaoPay, ?klarna: PaymentMethodDetailsKlarna, ?konbini: PaymentMethodDetailsKonbini, ?krCard: PaymentMethodDetailsKrCard, ?link: PaymentMethodDetailsLink, ?mbWay: PaymentMethodDetailsMbWay, ?mobilepay: PaymentMethodDetailsMobilepay, ?multibanco: PaymentMethodDetailsMultibanco, ?naverPay: PaymentMethodDetailsNaverPay, ?nzBankAccount: PaymentMethodDetailsNzBankAccount, ?oxxo: PaymentMethodDetailsOxxo, ?p24: PaymentMethodDetailsP24, ?payByBank: PaymentMethodDetailsPayByBank, ?payco: PaymentMethodDetailsPayco, ?paynow: PaymentMethodDetailsPaynow, ?paypal: PaymentMethodDetailsPaypal, ?paypay: PaymentMethodDetailsPaypay, ?payto: PaymentMethodDetailsPayto, ?pix: PaymentMethodDetailsPix, ?promptpay: PaymentMethodDetailsPromptpay, ?revolutPay: PaymentMethodDetailsRevolutPay, ?samsungPay: PaymentMethodDetailsSamsungPay, ?satispay: PaymentMethodDetailsSatispay, ?scalapay: PaymentMethodDetailsScalapay, ?sepaCreditTransfer: PaymentMethodDetailsSepaCreditTransfer, ?sepaDebit: PaymentMethodDetailsSepaDebit, ?sequra: PaymentMethodDetailsSequra, ?sofort: PaymentMethodDetailsSofort, ?stripeAccount: PaymentMethodDetailsStripeAccount, ?sunbit: PaymentMethodDetailsSunbit, ?swish: PaymentMethodDetailsSwish, ?twint: PaymentMethodDetailsTwint, ?upi: PaymentMethodDetailsUpi, ?usBankAccount: PaymentMethodDetailsUsBankAccount, ?wechat: PaymentMethodDetailsWechat, ?wechatPay: PaymentMethodDetailsWechatPay, ?zip: PaymentMethodDetailsZip) =
+    static member New(``type``: string, ?achCreditTransfer: PaymentMethodDetailsAchCreditTransfer, ?achDebit: PaymentMethodDetailsAchDebit, ?acssDebit: PaymentMethodDetailsAcssDebit, ?affirm: PaymentMethodDetailsAffirm, ?afterpayClearpay: PaymentMethodDetailsAfterpayClearpay, ?alipay: PaymentMethodDetailsAlipay, ?alma: PaymentMethodDetailsAlma, ?amazonPay: PaymentMethodDetailsAmazonPay, ?auBecsDebit: PaymentMethodDetailsAuBecsDebit, ?bacsDebit: PaymentMethodDetailsBacsDebit, ?bancontact: PaymentMethodDetailsBancontact, ?billie: PaymentMethodDetailsBillie, ?bizum: PaymentMethodDetailsBizum, ?blik: PaymentMethodDetailsBlik, ?boleto: PaymentMethodDetailsBoleto, ?card: PaymentMethodDetailsCard, ?cardPresent: PaymentMethodDetailsCardPresent, ?cashapp: PaymentMethodDetailsCashapp, ?crypto: PaymentMethodDetailsCrypto, ?customerBalance: PaymentMethodDetailsCustomerBalance, ?eps: PaymentMethodDetailsEps, ?fpx: PaymentMethodDetailsFpx, ?giropay: PaymentMethodDetailsGiropay, ?grabpay: PaymentMethodDetailsGrabpay, ?ideal: PaymentMethodDetailsIdeal, ?interacPresent: PaymentMethodDetailsInteracPresent, ?kakaoPay: PaymentMethodDetailsKakaoPay, ?klarna: PaymentMethodDetailsKlarna, ?konbini: PaymentMethodDetailsKonbini, ?krCard: PaymentMethodDetailsKrCard, ?link: PaymentMethodDetailsLink, ?mbWay: PaymentMethodDetailsMbWay, ?mobilepay: PaymentMethodDetailsMobilepay, ?multibanco: PaymentMethodDetailsMultibanco, ?naverPay: PaymentMethodDetailsNaverPay, ?nzBankAccount: PaymentMethodDetailsNzBankAccount, ?oxxo: PaymentMethodDetailsOxxo, ?p24: PaymentMethodDetailsP24, ?payByBank: PaymentMethodDetailsPayByBank, ?payco: PaymentMethodDetailsPayco, ?paynow: PaymentMethodDetailsPaynow, ?paypal: PaymentMethodDetailsPaypal, ?paypay: PaymentMethodDetailsPaypay, ?payto: PaymentMethodDetailsPayto, ?pix: PaymentMethodDetailsPix, ?promptpay: PaymentMethodDetailsPromptpay, ?revolutPay: PaymentMethodDetailsRevolutPay, ?samsungPay: PaymentMethodDetailsSamsungPay, ?satispay: PaymentMethodDetailsSatispay, ?scalapay: PaymentMethodDetailsScalapay, ?sepaCreditTransfer: PaymentMethodDetailsSepaCreditTransfer, ?sepaDebit: PaymentMethodDetailsSepaDebit, ?sequra: PaymentMethodDetailsSequra, ?sofort: PaymentMethodDetailsSofort, ?stripeAccount: PaymentMethodDetailsStripeAccount, ?sunbit: PaymentMethodDetailsSunbit, ?swish: PaymentMethodDetailsSwish, ?twint: PaymentMethodDetailsTwint, ?upi: PaymentMethodDetailsUpi, ?usBankAccount: PaymentMethodDetailsUsBankAccount, ?wechat: PaymentMethodDetailsWechat, ?wechatPay: PaymentMethodDetailsWechatPay, ?wero: PaymentMethodDetailsWero, ?zip: PaymentMethodDetailsZip) =
         {
             Type = ``type``
             AchCreditTransfer = achCreditTransfer
@@ -22738,6 +23807,7 @@ type PaymentMethodDetails with
             UsBankAccount = usBankAccount
             Wechat = wechat
             WechatPay = wechatPay
+            Wero = wero
             Zip = zip
         }
 
@@ -22978,9 +24048,10 @@ type DisputeEnhancedEvidence with
         }
 
 type DisputeEvidence with
-    static member New(accessActivityLog: string option, billingAddress: string option, cancellationPolicy: StripeId<Markers.File> option, cancellationPolicyDisclosure: string option, cancellationRebuttal: string option, customerCommunication: StripeId<Markers.File> option, customerEmailAddress: string option, customerName: string option, customerPurchaseIp: string option, customerSignature: StripeId<Markers.File> option, duplicateChargeDocumentation: StripeId<Markers.File> option, duplicateChargeExplanation: string option, duplicateChargeId: string option, enhancedEvidence: DisputeEnhancedEvidence, productDescription: string option, receipt: StripeId<Markers.File> option, refundPolicy: StripeId<Markers.File> option, refundPolicyDisclosure: string option, refundRefusalExplanation: string option, serviceDate: string option, serviceDocumentation: StripeId<Markers.File> option, shippingAddress: string option, shippingCarrier: string option, shippingDate: string option, shippingDocumentation: StripeId<Markers.File> option, shippingTrackingNumber: string option, uncategorizedFile: StripeId<Markers.File> option, uncategorizedText: string option, ?appeal: DisputeAppeal option) =
+    static member New(accessActivityLog: string option, appeal: DisputeAppeal option, billingAddress: string option, cancellationPolicy: StripeId<Markers.File> option, cancellationPolicyDisclosure: string option, cancellationRebuttal: string option, customerCommunication: StripeId<Markers.File> option, customerEmailAddress: string option, customerName: string option, customerPurchaseIp: string option, customerSignature: StripeId<Markers.File> option, duplicateChargeDocumentation: StripeId<Markers.File> option, duplicateChargeExplanation: string option, duplicateChargeId: string option, enhancedEvidence: DisputeEnhancedEvidence, productDescription: string option, receipt: StripeId<Markers.File> option, refundPolicy: StripeId<Markers.File> option, refundPolicyDisclosure: string option, refundRefusalExplanation: string option, serviceDate: string option, serviceDocumentation: StripeId<Markers.File> option, shippingAddress: string option, shippingCarrier: string option, shippingDate: string option, shippingDocumentation: StripeId<Markers.File> option, shippingTrackingNumber: string option, uncategorizedFile: StripeId<Markers.File> option, uncategorizedText: string option) =
         {
             AccessActivityLog = accessActivityLog
+            Appeal = appeal
             BillingAddress = billingAddress
             CancellationPolicy = cancellationPolicy
             CancellationPolicyDisclosure = cancellationPolicyDisclosure
@@ -23008,7 +24079,6 @@ type DisputeEvidence with
             ShippingTrackingNumber = shippingTrackingNumber
             UncategorizedFile = uncategorizedFile
             UncategorizedText = uncategorizedText
-            Appeal = appeal |> Option.flatten
         }
 
 type DisputeEnhancedEligibilityMastercardCompliance with
@@ -23039,7 +24109,7 @@ type DisputeEnhancedEligibility with
         }
 
 type DisputeEvidenceDetails with
-    static member New(dueBy: DateTime option, enhancedEligibility: DisputeEnhancedEligibility, hasEvidence: bool, pastDue: bool, submissionCount: int, submissionMethod: DisputeEvidenceDetailsSubmissionMethod) =
+    static member New(dueBy: DateTime option, enhancedEligibility: DisputeEnhancedEligibility, hasEvidence: bool, pastDue: bool, submissionCount: int, submissionMethod: DisputeEvidenceDetailsSubmissionMethod, ?appealMethod: DisputeEvidenceDetailsAppealMethod) =
         {
             DueBy = dueBy
             EnhancedEligibility = enhancedEligibility
@@ -23047,6 +24117,7 @@ type DisputeEvidenceDetails with
             PastDue = pastDue
             SubmissionCount = submissionCount
             SubmissionMethod = submissionMethod
+            AppealMethod = appealMethod
         }
 
 type DisputePaymentMethodDetailsAmazonPay with
@@ -23065,10 +24136,11 @@ type DisputePaymentMethodDetailsCard with
         }
 
 type DisputePaymentMethodDetailsKlarna with
-    static member New(reasonCode: string option, ?chargebackLossReasonCode: string) =
+    static member New(reasonCode: string option, ?chargebackLossReasonCode: string, ?disputeId: string) =
         {
             ReasonCode = reasonCode
             ChargebackLossReasonCode = chargebackLossReasonCode
+            DisputeId = disputeId
         }
 
 type DisputePaymentMethodDetailsPaypal with
@@ -24519,6 +25591,20 @@ type ConnectEmbeddedIssuingCardsListConfigClaim with
             Features = features
         }
 
+type ConnectEmbeddedNotificationBannerFeatures with
+    static member New(disableStripeUserAuthentication: bool, externalAccountCollection: bool) =
+        {
+            DisableStripeUserAuthentication = disableStripeUserAuthentication
+            ExternalAccountCollection = externalAccountCollection
+        }
+
+type ConnectEmbeddedNotificationBannerConfig with
+    static member New(enabled: bool, features: ConnectEmbeddedNotificationBannerFeatures) =
+        {
+            Enabled = enabled
+            Features = features
+        }
+
 type ConnectEmbeddedPaymentDisputesFeatures with
     static member New(destinationOnBehalfOfChargeManagement: bool, disputeManagement: bool, refundManagement: bool, smartDisputesManagement: bool) =
         {
@@ -24583,7 +25669,7 @@ type ConnectEmbeddedPayoutsConfig with
         }
 
 type ConnectEmbeddedAccountSessionCreateComponents with
-    static member New(accountManagement: ConnectEmbeddedAccountConfigClaim, accountOnboarding: ConnectEmbeddedAccountConfigClaim, balanceReport: ConnectEmbeddedBaseConfigClaim, balances: ConnectEmbeddedPayoutsConfig, disputesList: ConnectEmbeddedDisputesListConfig, documents: ConnectEmbeddedBaseConfigClaim, financialAccount: ConnectEmbeddedFinancialAccountConfigClaim, financialAccountTransactions: ConnectEmbeddedFinancialAccountTransactionsConfigClaim, instantPayoutsPromotion: ConnectEmbeddedInstantPayoutsPromotionConfig, issuingCard: ConnectEmbeddedIssuingCardConfigClaim, issuingCardsList: ConnectEmbeddedIssuingCardsListConfigClaim, notificationBanner: ConnectEmbeddedAccountConfigClaim, paymentDetails: ConnectEmbeddedPaymentsConfigClaim, paymentDisputes: ConnectEmbeddedPaymentDisputesConfig, paymentMethodSettings: ConnectEmbeddedPaymentMethodSettingsConfigClaim, payments: ConnectEmbeddedPaymentsConfigClaim, payoutDetails: ConnectEmbeddedBaseConfigClaim, payoutReconciliationReport: ConnectEmbeddedBaseConfigClaim, payouts: ConnectEmbeddedPayoutsConfig, payoutsList: ConnectEmbeddedBaseConfigClaim, reportingChart: ConnectEmbeddedBaseConfig, taxRegistrations: ConnectEmbeddedBaseConfigClaim, taxSettings: ConnectEmbeddedBaseConfigClaim, terminalHardwareOrders: ConnectEmbeddedBaseConfig, terminalHardwareShop: ConnectEmbeddedBaseConfig) =
+    static member New(accountManagement: ConnectEmbeddedAccountConfigClaim, accountOnboarding: ConnectEmbeddedAccountConfigClaim, balanceReport: ConnectEmbeddedBaseConfigClaim, balances: ConnectEmbeddedPayoutsConfig, disputesList: ConnectEmbeddedDisputesListConfig, documents: ConnectEmbeddedBaseConfigClaim, financialAccount: ConnectEmbeddedFinancialAccountConfigClaim, financialAccountTransactions: ConnectEmbeddedFinancialAccountTransactionsConfigClaim, instantPayoutsPromotion: ConnectEmbeddedInstantPayoutsPromotionConfig, issuingCard: ConnectEmbeddedIssuingCardConfigClaim, issuingCardsList: ConnectEmbeddedIssuingCardsListConfigClaim, notificationBanner: ConnectEmbeddedNotificationBannerConfig, paymentDetails: ConnectEmbeddedPaymentsConfigClaim, paymentDisputes: ConnectEmbeddedPaymentDisputesConfig, paymentMethodSettings: ConnectEmbeddedPaymentMethodSettingsConfigClaim, payments: ConnectEmbeddedPaymentsConfigClaim, payoutDetails: ConnectEmbeddedBaseConfigClaim, payoutReconciliationReport: ConnectEmbeddedBaseConfigClaim, payouts: ConnectEmbeddedPayoutsConfig, payoutsList: ConnectEmbeddedBaseConfigClaim, reportingChart: ConnectEmbeddedBaseConfig, taxRegistrations: ConnectEmbeddedBaseConfigClaim, taxSettings: ConnectEmbeddedBaseConfigClaim, terminalHardwareOrders: ConnectEmbeddedBaseConfig, terminalHardwareShop: ConnectEmbeddedBaseConfig) =
         {
             AccountManagement = accountManagement
             AccountOnboarding = accountOnboarding
@@ -25252,6 +26338,12 @@ type InvoicePaymentMethodOptionsSepaDebit with
             InvoicePaymentMethodOptionsSepaDebit = invoicePaymentMethodOptionsSepaDebit |> Option.flatten
         }
 
+type InvoicePaymentMethodOptionsUpi with
+    static member New(?mandateOptions: InvoicePaymentMethodOptionsMandateOptionsUpi) =
+        {
+            MandateOptions = mandateOptions
+        }
+
 type InvoicesPaymentMethodOptions with
     static member New(acssDebit: InvoicePaymentMethodOptionsAcssDebit option, bancontact: InvoicePaymentMethodOptionsBancontact option, card: InvoicePaymentMethodOptionsCard option, customerBalance: InvoicePaymentMethodOptionsCustomerBalance option, konbini: InvoicePaymentMethodOptionsKonbini option, payto: InvoicePaymentMethodOptionsPayto option, pix: InvoicePaymentMethodOptionsPix option, sepaDebit: InvoicePaymentMethodOptionsSepaDebit option, upi: InvoicePaymentMethodOptionsUpi option, usBankAccount: InvoicePaymentMethodOptionsUsBankAccount option, ?billie: InvoicePaymentMethodOptionsBillie option, ?blik: InvoicePaymentMethodOptionsBlik option) =
         {
@@ -25731,9 +26823,23 @@ module Item =
     ///String representing the object's type. Objects of the same type share the same value.
     let object = "item"
 
-type PaymentFlowsAmountDetailsClient with
-    static member New(?tip: PaymentFlowsAmountDetailsClientResourceTip) =
+type PaymentFlowsAmountDetailsClientLineItems with
+    static member New(data: PaymentIntentAmountDetailsLineItem list, hasMore: bool, url: string) =
         {
+            Data = data
+            HasMore = hasMore
+            Url = url
+        }
+
+module PaymentFlowsAmountDetailsClientLineItems =
+    ///String representing the object's type. Objects of the same type share the same value. Always has the value `list`.
+    let object = "list"
+
+type PaymentFlowsAmountDetailsClient with
+    static member New(?error: PaymentFlowsAmountDetailsResourceError, ?lineItems: PaymentFlowsAmountDetailsClientLineItems, ?tip: PaymentFlowsAmountDetailsClientResourceTip) =
+        {
+            Error = error
+            LineItems = lineItems
             Tip = tip
         }
 
@@ -26318,11 +27424,68 @@ type PaymentMethodDetailsPaymentRecordKonbini with
             Store = store
         }
 
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecks with
+    static member New(addressLine1Check: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksAddressLine1Check option, addressPostalCodeCheck: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksAddressPostalCodeCheck option, cvcCheck: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksCvcCheck option) =
+        {
+            AddressLine1Check = addressLine1Check
+            AddressPostalCodeCheck = addressPostalCodeCheck
+            CvcCheck = cvcCheck
+        }
+
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkToken with
+    static member New(used: bool) =
+        {
+            Used = used
+        }
+
+type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecure with
+    static member New(authenticationFlow: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureAuthenticationFlow option, electronicCommerceIndicator: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureElectronicCommerceIndicator option, exemptionIndicator: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureExemptionIndicator option, exemptionIndicatorApplied: bool option, result: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureResult option, resultReason: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureResultReason option, version: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureVersion option) =
+        {
+            AuthenticationFlow = authenticationFlow
+            ElectronicCommerceIndicator = electronicCommerceIndicator
+            ExemptionIndicator = exemptionIndicator
+            ExemptionIndicatorApplied = exemptionIndicatorApplied
+            Result = result
+            ResultReason = resultReason
+            Version = version
+        }
+
+type PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCard with
+    static member New(authorizationCode: string option, brand: PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardBrand option, checks: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecks option, country: IsoTypes.IsoCountryCode option, expMonth: int option, expYear: int option, funding: PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardFunding option, last4: string option, network: PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCardNetwork option, networkAdviceCode: string option, networkDeclineCode: string option, networkTransactionId: string option, threeDSecure: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecure option, ?description: string option, ?fingerprint: string option, ?iin: string option, ?issuer: string option, ?networkToken: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkToken option) =
+        {
+            AuthorizationCode = authorizationCode
+            Brand = brand
+            Checks = checks
+            Country = country
+            ExpMonth = expMonth
+            ExpYear = expYear
+            Funding = funding
+            Last4 = last4
+            Network = network
+            NetworkAdviceCode = networkAdviceCode
+            NetworkDeclineCode = networkDeclineCode
+            NetworkTransactionId = networkTransactionId
+            ThreeDSecure = threeDSecure
+            Description = description |> Option.flatten
+            Fingerprint = fingerprint |> Option.flatten
+            Iin = iin |> Option.flatten
+            Issuer = issuer |> Option.flatten
+            NetworkToken = networkToken |> Option.flatten
+        }
+
+type PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSources with
+    static member New(``type``: PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesType option, ?card: PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSourcesCard) =
+        {
+            Type = ``type``
+            Card = card
+        }
+
 type PaymentMethodDetailsPaymentRecordLink with
-    static member New(country: IsoTypes.IsoCountryCode option, ?fundingSourceGroup: string) =
+    static member New(country: IsoTypes.IsoCountryCode option, ?fundingSourceGroup: string, ?fundingSources: PaymentsPrimitivesPaymentRecordsApiResourcePaymentMethodLinkDetailsResourceFundingSources list) =
         {
             Country = country
             FundingSourceGroup = fundingSourceGroup
+            FundingSources = fundingSources
         }
 
 type PaymentMethodDetailsPaymentRecordMbWay with
@@ -26416,9 +27579,9 @@ type PaymentMethodDetailsPaymentRecordPaynow with
         }
 
 type PaymentMethodDetailsPaymentRecordPaypay with
-    static member New(?paymentMethodDetailsPaymentRecordPaypay: string option) =
+    static member New(?fingerprint: string) =
         {
-            PaymentMethodDetailsPaymentRecordPaypay = paymentMethodDetailsPaymentRecordPaypay |> Option.flatten
+            Fingerprint = fingerprint
         }
 
 type PaymentMethodDetailsPaymentRecordPayto with
@@ -26431,9 +27594,9 @@ type PaymentMethodDetailsPaymentRecordPayto with
         }
 
 type PaymentMethodDetailsPaymentRecordPix with
-    static member New(?bankTransactionId: string option, ?mandate: string) =
+    static member New(bankTransactionId: string option, ?mandate: string) =
         {
-            BankTransactionId = bankTransactionId |> Option.flatten
+            BankTransactionId = bankTransactionId
             Mandate = mandate
         }
 
@@ -26568,6 +27731,12 @@ type PaymentMethodDetailsPaymentRecordWechatPay with
             Reader = reader
         }
 
+type PaymentMethodDetailsPaymentRecordWero with
+    static member New(?paymentMethodDetailsPaymentRecordWero: string option) =
+        {
+            PaymentMethodDetailsPaymentRecordWero = paymentMethodDetailsPaymentRecordWero |> Option.flatten
+        }
+
 type PaymentMethodDetailsPaymentRecordZip with
     static member New(?paymentMethodDetailsPaymentRecordZip: string option) =
         {
@@ -26602,12 +27771,13 @@ type PaymentPagesCheckoutSessionAfterExpiration with
         }
 
 type PaymentPagesCheckoutSessionAutomaticTax with
-    static member New(enabled: bool, liability: ConnectAccountReference option, provider: string option, status: PaymentPagesCheckoutSessionAutomaticTaxStatus option) =
+    static member New(enabled: bool, liability: ConnectAccountReference option, provider: string option, status: PaymentPagesCheckoutSessionAutomaticTaxStatus option, ?addressCollectionPrecision: PaymentPagesCheckoutSessionAutomaticTaxAddressCollectionPrecision option) =
         {
             Enabled = enabled
             Liability = liability
             Provider = provider
             Status = status
+            AddressCollectionPrecision = addressCollectionPrecision |> Option.flatten
         }
 
 type PaymentPagesCheckoutSessionBrandingSettingsIcon with
@@ -26951,14 +28121,6 @@ type PaymentsPrimitivesPaymentRecordsResourceCustomerDetails with
             Phone = phone
         }
 
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecks with
-    static member New(addressLine1Check: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksAddressLine1Check option, addressPostalCodeCheck: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksAddressPostalCodeCheck option, cvcCheck: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecksCvcCheck option) =
-        {
-            AddressLine1Check = addressLine1Check
-            AddressPostalCodeCheck = addressPostalCodeCheck
-            CvcCheck = cvcCheck
-        }
-
 type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceInstallmentPlan with
     static member New(count: int option, interval: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceInstallmentPlanInterval option, ``type``: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceInstallmentPlanType) =
         {
@@ -26971,24 +28133,6 @@ type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceIns
     static member New(plan: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceInstallmentPlan option) =
         {
             Plan = plan
-        }
-
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkToken with
-    static member New(used: bool) =
-        {
-            Used = used
-        }
-
-type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecure with
-    static member New(authenticationFlow: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureAuthenticationFlow option, electronicCommerceIndicator: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureElectronicCommerceIndicator option, exemptionIndicator: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureExemptionIndicator option, exemptionIndicatorApplied: bool option, result: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureResult option, resultReason: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureResultReason option, version: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecureVersion option) =
-        {
-            AuthenticationFlow = authenticationFlow
-            ElectronicCommerceIndicator = electronicCommerceIndicator
-            ExemptionIndicator = exemptionIndicator
-            ExemptionIndicatorApplied = exemptionIndicatorApplied
-            Result = result
-            ResultReason = resultReason
-            Version = version
         }
 
 type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceApplePay with
@@ -27004,9 +28148,9 @@ type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWal
         }
 
 type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceLink with
-    static member New(?paymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceLink: string option) =
+    static member New(fundingSourceGroup: string option) =
         {
-            PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceLink = paymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceLink |> Option.flatten
+            FundingSourceGroup = fundingSourceGroup
         }
 
 type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWallet with
@@ -27020,7 +28164,7 @@ type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWal
         }
 
 type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetails with
-    static member New(authorizationCode: string option, brand: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsBrand option, checks: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecks option, country: IsoTypes.IsoCountryCode option, expMonth: int option, expYear: int option, funding: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsFunding option, installments: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceInstallments option, last4: string option, network: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsNetwork option, networkAdviceCode: string option, networkDeclineCode: string option, networkTransactionId: string option, threeDSecure: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecure option, wallet: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWallet option, ?captureBefore: DateTime, ?description: string option, ?fingerprint: string option, ?iin: string option, ?issuer: string option, ?moto: bool option, ?networkToken: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkToken option, ?storedCredentialUsage: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage option) =
+    static member New(authorizationCode: string option, brand: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsBrand option, checks: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecks option, country: IsoTypes.IsoCountryCode option, expMonth: int option, expYear: int option, funding: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsFunding option, installments: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceInstallments option, last4: string option, network: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsNetwork option, networkAdviceCode: string option, networkDeclineCode: string option, networkTransactionId: string option, storedCredentialUsage: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsStoredCredentialUsage option, threeDSecure: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceThreeDSecure option, wallet: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWallet option, ?captureBefore: DateTime, ?description: string option, ?fingerprint: string option, ?iin: string option, ?issuer: string option, ?moto: bool option, ?networkToken: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceNetworkToken option) =
         {
             AuthorizationCode = authorizationCode
             Brand = brand
@@ -27035,6 +28179,7 @@ type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetails with
             NetworkAdviceCode = networkAdviceCode
             NetworkDeclineCode = networkDeclineCode
             NetworkTransactionId = networkTransactionId
+            StoredCredentialUsage = storedCredentialUsage
             ThreeDSecure = threeDSecure
             Wallet = wallet
             CaptureBefore = captureBefore
@@ -27044,7 +28189,6 @@ type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetails with
             Issuer = issuer |> Option.flatten
             Moto = moto |> Option.flatten
             NetworkToken = networkToken |> Option.flatten
-            StoredCredentialUsage = storedCredentialUsage |> Option.flatten
         }
 
 type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCustomDetails with
@@ -27055,7 +28199,7 @@ type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCustomDetails with
         }
 
 type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodDetails with
-    static member New(billingDetails: PaymentsPrimitivesPaymentRecordsResourceBillingDetails option, paymentMethod: string option, ``type``: string, ?achCreditTransfer: PaymentMethodDetailsAchCreditTransfer, ?achDebit: PaymentMethodDetailsAchDebit, ?acssDebit: PaymentMethodDetailsPaymentRecordAcssDebit, ?affirm: PaymentMethodDetailsPaymentRecordAffirm, ?afterpayClearpay: PaymentMethodDetailsPaymentRecordAfterpayClearpay, ?alipay: PaymentMethodDetailsPaymentRecordAlipay, ?alma: PaymentMethodDetailsPaymentRecordAlma, ?amazonPay: PaymentMethodDetailsPaymentRecordAmazonPay, ?auBecsDebit: PaymentMethodDetailsPaymentRecordAuBecsDebit, ?bacsDebit: PaymentMethodDetailsPaymentRecordBacsDebit, ?bancontact: PaymentMethodDetailsPaymentRecordBancontact, ?billie: PaymentMethodDetailsPaymentRecordBillie, ?bizum: PaymentMethodDetailsPaymentRecordBizum, ?blik: PaymentMethodDetailsPaymentRecordBlik, ?boleto: PaymentMethodDetailsPaymentRecordBoleto, ?card: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetails, ?cardPresent: PaymentMethodDetailsCardPresent, ?cashapp: PaymentMethodDetailsPaymentRecordCashapp, ?crypto: PaymentMethodDetailsCrypto, ?custom: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCustomDetails, ?customerBalance: PaymentMethodDetailsCustomerBalance, ?eps: PaymentMethodDetailsPaymentRecordEps, ?fpx: PaymentMethodDetailsFpx, ?giropay: PaymentMethodDetailsPaymentRecordGiropay, ?grabpay: PaymentMethodDetailsGrabpay, ?ideal: PaymentMethodDetailsPaymentRecordIdeal, ?interacPresent: PaymentMethodDetailsInteracPresent, ?kakaoPay: PaymentMethodDetailsPaymentRecordKakaoPay, ?klarna: PaymentMethodDetailsPaymentRecordKlarna, ?konbini: PaymentMethodDetailsPaymentRecordKonbini, ?krCard: PaymentMethodDetailsKrCard, ?link: PaymentMethodDetailsPaymentRecordLink, ?mbWay: PaymentMethodDetailsPaymentRecordMbWay, ?mobilepay: PaymentMethodDetailsPaymentRecordMobilepay, ?momo: PaymentMethodDetailsPaymentRecordMomo, ?multibanco: PaymentMethodDetailsPaymentRecordMultibanco, ?naverPay: PaymentMethodDetailsPaymentRecordNaverPay, ?nzBankAccount: PaymentMethodDetailsPaymentRecordNzBankAccount, ?oxxo: PaymentMethodDetailsPaymentRecordOxxo, ?p24: PaymentMethodDetailsPaymentRecordP24, ?payByBank: PaymentMethodDetailsPaymentRecordPayByBank, ?payco: PaymentMethodDetailsPaymentRecordPayco, ?paynow: PaymentMethodDetailsPaymentRecordPaynow, ?paypal: PaymentMethodDetailsPaypal, ?paypay: PaymentMethodDetailsPaymentRecordPaypay, ?payto: PaymentMethodDetailsPaymentRecordPayto, ?pix: PaymentMethodDetailsPaymentRecordPix, ?promptpay: PaymentMethodDetailsPaymentRecordPromptpay, ?revolutPay: PaymentMethodDetailsPaymentRecordRevolutPay, ?samsungPay: PaymentMethodDetailsPaymentRecordSamsungPay, ?satispay: PaymentMethodDetailsPaymentRecordSatispay, ?scalapay: PaymentMethodDetailsPaymentRecordScalapay, ?sepaCreditTransfer: PaymentMethodDetailsSepaCreditTransfer, ?sepaDebit: PaymentMethodDetailsPaymentRecordSepaDebit, ?sequra: PaymentMethodDetailsPaymentRecordSequra, ?sofort: PaymentMethodDetailsPaymentRecordSofort, ?stripeAccount: PaymentMethodDetailsStripeAccount, ?sunbit: PaymentMethodDetailsPaymentRecordSunbit, ?swish: PaymentMethodDetailsPaymentRecordSwish, ?twint: PaymentMethodDetailsPaymentRecordTwint, ?upi: PaymentMethodDetailsPaymentRecordUpi, ?usBankAccount: PaymentMethodDetailsPaymentRecordUsBankAccount, ?wechat: PaymentMethodDetailsWechat, ?wechatPay: PaymentMethodDetailsPaymentRecordWechatPay, ?zip: PaymentMethodDetailsPaymentRecordZip) =
+    static member New(billingDetails: PaymentsPrimitivesPaymentRecordsResourceBillingDetails option, paymentMethod: string option, ``type``: string, ?achCreditTransfer: PaymentMethodDetailsAchCreditTransfer, ?achDebit: PaymentMethodDetailsAchDebit, ?acssDebit: PaymentMethodDetailsPaymentRecordAcssDebit, ?affirm: PaymentMethodDetailsPaymentRecordAffirm, ?afterpayClearpay: PaymentMethodDetailsPaymentRecordAfterpayClearpay, ?alipay: PaymentMethodDetailsPaymentRecordAlipay, ?alma: PaymentMethodDetailsPaymentRecordAlma, ?amazonPay: PaymentMethodDetailsPaymentRecordAmazonPay, ?auBecsDebit: PaymentMethodDetailsPaymentRecordAuBecsDebit, ?bacsDebit: PaymentMethodDetailsPaymentRecordBacsDebit, ?bancontact: PaymentMethodDetailsPaymentRecordBancontact, ?billie: PaymentMethodDetailsPaymentRecordBillie, ?bizum: PaymentMethodDetailsPaymentRecordBizum, ?blik: PaymentMethodDetailsPaymentRecordBlik, ?boleto: PaymentMethodDetailsPaymentRecordBoleto, ?card: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetails, ?cardPresent: PaymentMethodDetailsCardPresent, ?cashapp: PaymentMethodDetailsPaymentRecordCashapp, ?crypto: PaymentMethodDetailsCrypto, ?custom: PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCustomDetails, ?customerBalance: PaymentMethodDetailsCustomerBalance, ?eps: PaymentMethodDetailsPaymentRecordEps, ?fpx: PaymentMethodDetailsFpx, ?giropay: PaymentMethodDetailsPaymentRecordGiropay, ?grabpay: PaymentMethodDetailsGrabpay, ?ideal: PaymentMethodDetailsPaymentRecordIdeal, ?interacPresent: PaymentMethodDetailsInteracPresent, ?kakaoPay: PaymentMethodDetailsPaymentRecordKakaoPay, ?klarna: PaymentMethodDetailsPaymentRecordKlarna, ?konbini: PaymentMethodDetailsPaymentRecordKonbini, ?krCard: PaymentMethodDetailsKrCard, ?link: PaymentMethodDetailsPaymentRecordLink, ?mbWay: PaymentMethodDetailsPaymentRecordMbWay, ?mobilepay: PaymentMethodDetailsPaymentRecordMobilepay, ?momo: PaymentMethodDetailsPaymentRecordMomo, ?multibanco: PaymentMethodDetailsPaymentRecordMultibanco, ?naverPay: PaymentMethodDetailsPaymentRecordNaverPay, ?nzBankAccount: PaymentMethodDetailsPaymentRecordNzBankAccount, ?oxxo: PaymentMethodDetailsPaymentRecordOxxo, ?p24: PaymentMethodDetailsPaymentRecordP24, ?payByBank: PaymentMethodDetailsPaymentRecordPayByBank, ?payco: PaymentMethodDetailsPaymentRecordPayco, ?paynow: PaymentMethodDetailsPaymentRecordPaynow, ?paypal: PaymentMethodDetailsPaypal, ?paypay: PaymentMethodDetailsPaymentRecordPaypay, ?payto: PaymentMethodDetailsPaymentRecordPayto, ?pix: PaymentMethodDetailsPaymentRecordPix, ?promptpay: PaymentMethodDetailsPaymentRecordPromptpay, ?revolutPay: PaymentMethodDetailsPaymentRecordRevolutPay, ?samsungPay: PaymentMethodDetailsPaymentRecordSamsungPay, ?satispay: PaymentMethodDetailsPaymentRecordSatispay, ?scalapay: PaymentMethodDetailsPaymentRecordScalapay, ?sepaCreditTransfer: PaymentMethodDetailsSepaCreditTransfer, ?sepaDebit: PaymentMethodDetailsPaymentRecordSepaDebit, ?sequra: PaymentMethodDetailsPaymentRecordSequra, ?sofort: PaymentMethodDetailsPaymentRecordSofort, ?stripeAccount: PaymentMethodDetailsStripeAccount, ?sunbit: PaymentMethodDetailsPaymentRecordSunbit, ?swish: PaymentMethodDetailsPaymentRecordSwish, ?twint: PaymentMethodDetailsPaymentRecordTwint, ?upi: PaymentMethodDetailsPaymentRecordUpi, ?usBankAccount: PaymentMethodDetailsPaymentRecordUsBankAccount, ?wechat: PaymentMethodDetailsWechat, ?wechatPay: PaymentMethodDetailsPaymentRecordWechatPay, ?wero: PaymentMethodDetailsPaymentRecordWero, ?zip: PaymentMethodDetailsPaymentRecordZip) =
         {
             BillingDetails = billingDetails
             PaymentMethod = paymentMethod
@@ -27124,6 +28268,7 @@ type PaymentsPrimitivesPaymentRecordsResourcePaymentMethodDetails with
             UsBankAccount = usBankAccount
             Wechat = wechat
             WechatPay = wechatPay
+            Wero = wero
             Zip = zip
         }
 

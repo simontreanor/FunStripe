@@ -5,7 +5,7 @@ open FunStripe
 open System
 open Stripe.PaymentMethod
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type AddressApiResourceTerminal =
     {
         /// City, district, suburb, town, or village.
@@ -54,6 +54,25 @@ module DeletedTerminalConfiguration =
     ///String representing the object's type. Objects of the same type share the same value.
     let object = "terminal.configuration"
 
+type DeletedTerminalDeviceDeployGroup =
+    {
+        /// Always true for a deleted object
+        Deleted: bool
+        /// Unique identifier for the object.
+        Id: string
+    }
+
+type DeletedTerminalDeviceDeployGroup with
+    static member New(deleted: bool, id: string) =
+        {
+            Deleted = deleted
+            Id = id
+        }
+
+module DeletedTerminalDeviceDeployGroup =
+    ///String representing the object's type. Objects of the same type share the same value.
+    let object = "terminal.device_deploy_group"
+
 type DeletedTerminalLocation =
     {
         /// Always true for a deleted object
@@ -88,13 +107,18 @@ type DeletedTerminalReaderDeviceType =
     | [<JsonPropertyName("simulated_wisepos_e")>] SimulatedWiseposE
     | [<JsonPropertyName("stripe_m2")>] StripeM2
     | [<JsonPropertyName("stripe_s700")>] StripeS700
+    | [<JsonPropertyName("stripe_s700_devkit")>] StripeS700Devkit
     | [<JsonPropertyName("stripe_s710")>] StripeS710
+    | [<JsonPropertyName("stripe_s710_devkit")>] StripeS710Devkit
     | [<JsonPropertyName("stripe_t600")>] StripeT600
+    | [<JsonPropertyName("stripe_t600_devkit")>] StripeT600Devkit
     | [<JsonPropertyName("verifone_P400")>] VerifoneP400
     | [<JsonPropertyName("verifone_m425")>] VerifoneM425
     | [<JsonPropertyName("verifone_p630")>] VerifoneP630
     | [<JsonPropertyName("verifone_ux700")>] VerifoneUx700
+    | [<JsonPropertyName("verifone_ux700_devkit")>] VerifoneUx700Devkit
     | [<JsonPropertyName("verifone_v660p")>] VerifoneV660p
+    | [<JsonPropertyName("verifone_v660p_devkit")>] VerifoneV660pDevkit
 
 type DeletedTerminalReader =
     {
@@ -253,7 +277,7 @@ type TerminalConfigurationConfigurationResourceTipping with
 
 type TerminalConfigurationConfigurationResourceEnterprisePeapWifi =
     {
-        /// A File ID representing a PEM file containing the server certificate
+        /// A File ID representing a PEM file containing the server certificate. The certificate is not currently used to validate the identity of the server, but will be used in a future device update.
         CaCertificateFile: string option
         /// Password for connecting to the WiFi network
         Password: string
@@ -347,7 +371,7 @@ type TerminalConfiguration =
         Id: string
         /// Whether this Configuration is the default for your account
         IsAccountDefault: bool option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// String indicating the name of the Configuration object, set by the user
         Name: string option
@@ -424,6 +448,462 @@ module TerminalConnectionToken =
     ///String representing the object's type. Objects of the same type share the same value.
     let object = "terminal.connection_token"
 
+type TerminalDeployPlanDeployPlanResourceProgress =
+    {
+        /// The number of devices on which the asset version was successfully installed.
+        Applied: int
+        /// The number of devices on which the asset version failed to install.
+        Error: int
+        /// The number of devices that have not yet checked the Terminal backend for updates.
+        Pending: int
+        /// The number of devices to which the asset version has been served.
+        Served: int
+    }
+
+type TerminalDeployPlanDeployPlanResourceProgress with
+    static member New(applied: int, error: int, pending: int, served: int) =
+        {
+            Applied = applied
+            Error = error
+            Pending = pending
+            Served = served
+        }
+
+/// Installation status for an asset version in the deploy plan.
+type TerminalDeployPlanDeployPlanResourceInstallationStatus =
+    {
+        /// Device asset version id this status associated to
+        DeviceAssetVersion: string
+        Progress: TerminalDeployPlanDeployPlanResourceProgress
+    }
+
+type TerminalDeployPlanDeployPlanResourceInstallationStatus with
+    static member New(deviceAssetVersion: string, progress: TerminalDeployPlanDeployPlanResourceProgress) =
+        {
+            DeviceAssetVersion = deviceAssetVersion
+            Progress = progress
+        }
+
+/// Configuration for updates that become mandatory at a specified future time.
+type TerminalDeployPlanDeployPlanResourceDeferredMandatoryUpdateConfiguration =
+    {
+        /// A timestamp (measured in seconds since the Unix epoch) representing when the updates should be enforced.
+        MandatoryAt: DateTime
+    }
+
+type TerminalDeployPlanDeployPlanResourceDeferredMandatoryUpdateConfiguration with
+    static member New(mandatoryAt: DateTime) =
+        {
+            MandatoryAt = mandatoryAt
+        }
+
+[<Struct>]
+type TerminalDeployPlanDeployPlanResourceMandatoryUpdateConfigurationV2Type =
+    | Deferred
+    | Immediate
+    | Never
+
+/// Mandatory update configuration for a deploy plan.
+type TerminalDeployPlanDeployPlanResourceMandatoryUpdateConfigurationV2 =
+    {
+        Deferred: TerminalDeployPlanDeployPlanResourceDeferredMandatoryUpdateConfiguration option
+        /// Configuration for updates that become mandatory immediately.
+        Immediate: RawJson option
+        /// Configuration for updates that never become mandatory.
+        Never: RawJson option
+        /// The type of mandatory update configuration.
+        Type: TerminalDeployPlanDeployPlanResourceMandatoryUpdateConfigurationV2Type
+    }
+
+type TerminalDeployPlanDeployPlanResourceMandatoryUpdateConfigurationV2 with
+    static member New(``type``: TerminalDeployPlanDeployPlanResourceMandatoryUpdateConfigurationV2Type, ?deferred: TerminalDeployPlanDeployPlanResourceDeferredMandatoryUpdateConfiguration, ?immediate: RawJson, ?never: RawJson) =
+        {
+            Type = ``type``
+            Deferred = deferred
+            Immediate = immediate
+            Never = never
+        }
+
+/// Rollout state info
+type TerminalDeployPlanDeployPlanResourceRolloutStageInfo =
+    {
+        /// Time at which the rollout stage completed. Measured in seconds since the Unix epoch.
+        CompletedAt: DateTime option
+        /// Total number of devices in deploy group checking for updates since this stage was activated
+        ConnectedDeviceCount: int
+        /// Total number of devices served for this deploy plan
+        CumulativeServedDeviceCount: int
+        /// Percent value of stage from rollout plan
+        RolloutPercent: int
+        /// Total number of devices in deploy group served updates from this deploy plan since the stage was activated
+        ServedDeviceCount: int
+        /// Time at which the rollout stage started. Measured in seconds since the Unix epoch.
+        StartedAt: DateTime
+    }
+
+type TerminalDeployPlanDeployPlanResourceRolloutStageInfo with
+    static member New(connectedDeviceCount: int, cumulativeServedDeviceCount: int, rolloutPercent: int, servedDeviceCount: int, startedAt: DateTime, ?completedAt: DateTime) =
+        {
+            ConnectedDeviceCount = connectedDeviceCount
+            CumulativeServedDeviceCount = cumulativeServedDeviceCount
+            RolloutPercent = rolloutPercent
+            ServedDeviceCount = servedDeviceCount
+            StartedAt = startedAt
+            CompletedAt = completedAt
+        }
+
+type TerminalDeployPlanDeployPlanResourceUninstallationStatusProgress =
+    {
+        /// The number of devices on which the asset was successfully uninstalled.
+        Applied: int
+        /// The number of devices on which the asset failed to uninstall.
+        Error: int
+        /// The number of devices that have not yet checked the Terminal backend for the asset uninstallation request.
+        Pending: int
+        /// The number of devices to which the asset uninstallation request has been served.
+        Served: int
+    }
+
+type TerminalDeployPlanDeployPlanResourceUninstallationStatusProgress with
+    static member New(applied: int, error: int, pending: int, served: int) =
+        {
+            Applied = applied
+            Error = error
+            Pending = pending
+            Served = served
+        }
+
+/// Uninstallation status for an asset in the deploy plan.
+type TerminalDeployPlanDeployPlanResourceUninstallationStatus =
+    {
+        /// Device asset id this status associated to
+        DeviceAsset: string
+        Progress: TerminalDeployPlanDeployPlanResourceUninstallationStatusProgress
+    }
+
+type TerminalDeployPlanDeployPlanResourceUninstallationStatus with
+    static member New(deviceAsset: string, progress: TerminalDeployPlanDeployPlanResourceUninstallationStatusProgress) =
+        {
+            DeviceAsset = deviceAsset
+            Progress = progress
+        }
+
+[<Struct>]
+type TerminalDeployPlanStatus =
+    | Active
+    | Canceled
+    | Completed
+    | Paused
+    | Submitted
+
+/// Preferred Android APK device assets
+type TerminalPreferredDeviceAssetsV2ResourceAndroidApk =
+    {
+        /// ID of the DeviceAsset for the app that launches automatically when the device starts
+        DefaultLaunchApp: string option
+    }
+
+type TerminalPreferredDeviceAssetsV2ResourceAndroidApk with
+    static member New(defaultLaunchApp: string option) =
+        {
+            DefaultLaunchApp = defaultLaunchApp
+        }
+
+/// Preferred device assets to use for the deployment
+type TerminalPreferredDeviceAssetsV2 =
+    { AndroidApk: TerminalPreferredDeviceAssetsV2ResourceAndroidApk }
+
+type TerminalPreferredDeviceAssetsV2 with
+    static member New(androidApk: TerminalPreferredDeviceAssetsV2ResourceAndroidApk) =
+        {
+            AndroidApk = androidApk
+        }
+
+/// A DeployPlan includes deployment instructions and to-be-deployed assets for a given deploy group.
+type TerminalDeployPlan =
+    {
+        /// List of activated rollout stages and device counts. For non-progressive plans, `rollout_percent` defaults to `100` and device counts default to `0`. `0` means the count is unavailable, not that no devices checked for or received updates. To see device counts by stage for your next deployment, create a new plan with progressive rollout.
+        ActivatedRolloutStages: TerminalDeployPlanDeployPlanResourceRolloutStageInfo list
+        /// Time at which the object was created. Measured in seconds since the Unix epoch.
+        Created: DateTime
+        CurrentRolloutStage: TerminalDeployPlanDeployPlanResourceRolloutStageInfo
+        /// Detailed explanation about changes brought by this deploy plan
+        Description: string option
+        /// A list of IDs of DeviceAssetVersion objects to install.
+        DeviceAssetVersionsToInstall: string list
+        /// A list of IDs of DeviceAsset objects to uninstall. Any version of this asset will be uninstalled.
+        DeviceAssetsToUninstall: string list
+        /// The ID of DeviceDeployGroup this deploy plan points to
+        DeviceDeployGroup: string
+        /// Unique identifier for the object.
+        Id: string
+        /// Aggregate installation status for each DeviceAssetVersion in this deploy plan. Defaults to an empty array when stats are unavailable.
+        InstallDeployStatuses: TerminalDeployPlanDeployPlanResourceInstallationStatus list
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
+        Livemode: bool
+        MandatoryUpdateConfiguration: TerminalDeployPlanDeployPlanResourceMandatoryUpdateConfigurationV2
+        /// Brief explanation about changes brought by this deploy plan
+        Name: string
+        PreferredDeviceAssets: TerminalPreferredDeviceAssetsV2
+        /// List of stages in percentages which deploy plan should follow
+        RolloutPercentages: int list
+        /// The current status of the deploy plan.
+        Status: TerminalDeployPlanStatus
+        /// Total device count affected by this deploy plan. Defaults to 0 when stats are unavailable.
+        TotalDeviceCount: int
+        /// Aggregate uninstallation status for each DeviceAsset in this deploy plan. Defaults to an empty array when stats are unavailable.
+        UninstallDeployStatuses: TerminalDeployPlanDeployPlanResourceUninstallationStatus list
+    }
+
+type TerminalDeployPlan with
+    static member New(activatedRolloutStages: TerminalDeployPlanDeployPlanResourceRolloutStageInfo list, created: DateTime, currentRolloutStage: TerminalDeployPlanDeployPlanResourceRolloutStageInfo, description: string option, deviceAssetVersionsToInstall: string list, deviceAssetsToUninstall: string list, deviceDeployGroup: string, id: string, installDeployStatuses: TerminalDeployPlanDeployPlanResourceInstallationStatus list, livemode: bool, mandatoryUpdateConfiguration: TerminalDeployPlanDeployPlanResourceMandatoryUpdateConfigurationV2, name: string, preferredDeviceAssets: TerminalPreferredDeviceAssetsV2, rolloutPercentages: int list, status: TerminalDeployPlanStatus, totalDeviceCount: int, uninstallDeployStatuses: TerminalDeployPlanDeployPlanResourceUninstallationStatus list) =
+        {
+            ActivatedRolloutStages = activatedRolloutStages
+            Created = created
+            CurrentRolloutStage = currentRolloutStage
+            Description = description
+            DeviceAssetVersionsToInstall = deviceAssetVersionsToInstall
+            DeviceAssetsToUninstall = deviceAssetsToUninstall
+            DeviceDeployGroup = deviceDeployGroup
+            Id = id
+            InstallDeployStatuses = installDeployStatuses
+            Livemode = livemode
+            MandatoryUpdateConfiguration = mandatoryUpdateConfiguration
+            Name = name
+            PreferredDeviceAssets = preferredDeviceAssets
+            RolloutPercentages = rolloutPercentages
+            Status = status
+            TotalDeviceCount = totalDeviceCount
+            UninstallDeployStatuses = uninstallDeployStatuses
+        }
+
+module TerminalDeployPlan =
+    ///String representing the object's type. Objects of the same type share the same value.
+    let object = "terminal.deploy_plan"
+
+type TerminalDeviceAssetDeviceAssetResourceAndroidApk =
+    {
+        /// Package name of this Android APK
+        PackageName: string
+    }
+
+type TerminalDeviceAssetDeviceAssetResourceAndroidApk with
+    static member New(packageName: string) =
+        {
+            PackageName = packageName
+        }
+
+[<Struct>]
+type TerminalDeviceAssetStatus =
+    | Active
+    | Archived
+
+/// A DeviceAsset includes metadata to define an asset class for a device.
+type TerminalDeviceAsset =
+    {
+        AndroidApk: TerminalDeviceAssetDeviceAssetResourceAndroidApk option
+        /// Time at which the object was created. Measured in seconds since the Unix epoch.
+        Created: DateTime
+        /// Unique identifier for the object.
+        Id: string
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
+        Livemode: bool
+        /// Name of this device asset
+        Name: string
+        /// Status of this device asset
+        Status: TerminalDeviceAssetStatus
+    }
+
+type TerminalDeviceAsset with
+    static member New(created: DateTime, id: string, livemode: bool, name: string, status: TerminalDeviceAssetStatus, ?androidApk: TerminalDeviceAssetDeviceAssetResourceAndroidApk) =
+        {
+            Created = created
+            Id = id
+            Livemode = livemode
+            Name = name
+            Status = status
+            AndroidApk = androidApk
+        }
+
+module TerminalDeviceAsset =
+    ///String representing the object's type. Objects of the same type share the same value.
+    let object = "terminal.device_asset"
+
+    ///Type of this device asset
+    let ``type`` = "android_apk"
+
+type TerminalDeviceAssetVersionCompatibleDeviceTypes =
+    | [<JsonPropertyName("stripe_s700")>] StripeS700
+    | [<JsonPropertyName("stripe_s700_devkit")>] StripeS700Devkit
+    | [<JsonPropertyName("stripe_s710")>] StripeS710
+    | [<JsonPropertyName("stripe_s710_devkit")>] StripeS710Devkit
+    | [<JsonPropertyName("stripe_t600")>] StripeT600
+    | [<JsonPropertyName("stripe_t600_devkit")>] StripeT600Devkit
+    | [<JsonPropertyName("verifone_ux700")>] VerifoneUx700
+    | [<JsonPropertyName("verifone_ux700_devkit")>] VerifoneUx700Devkit
+    | [<JsonPropertyName("verifone_v660p")>] VerifoneV660p
+    | [<JsonPropertyName("verifone_v660p_devkit")>] VerifoneV660pDevkit
+
+[<Struct>]
+type TerminalDeviceAssetVersionDeviceAssetVersionResourceAppReviewP2peComplianceStatus =
+    | Compliant
+    | NonCompliant
+    | Unverified
+
+type TerminalDeviceAssetVersionDeviceAssetVersionResourceAppReview =
+    {
+        /// Optional instructions and test credentials for the app reviewer to complete review
+        Instructions: string option
+        /// Current P2PE compliance status.
+        [<JsonPropertyName("p2pe_compliance_status")>]
+        P2peComplianceStatus: TerminalDeviceAssetVersionDeviceAssetVersionResourceAppReviewP2peComplianceStatus
+    }
+
+type TerminalDeviceAssetVersionDeviceAssetVersionResourceAppReview with
+    static member New(p2peComplianceStatus: TerminalDeviceAssetVersionDeviceAssetVersionResourceAppReviewP2peComplianceStatus, ?instructions: string) =
+        {
+            P2peComplianceStatus = p2peComplianceStatus
+            Instructions = instructions
+        }
+
+type TerminalDeviceAssetVersionDeviceAssetVersionResourceAndroidApk =
+    {
+        AppReview: TerminalDeviceAssetVersionDeviceAssetVersionResourceAppReview
+        /// Positive integer used to determine whether one version is more recent than another, with higher numbers indicating more recent versions
+        VersionCode: int option
+        /// String version number shown to users
+        VersionName: string option
+    }
+
+type TerminalDeviceAssetVersionDeviceAssetVersionResourceAndroidApk with
+    static member New(appReview: TerminalDeviceAssetVersionDeviceAssetVersionResourceAppReview, versionCode: int option, versionName: string option) =
+        {
+            AppReview = appReview
+            VersionCode = versionCode
+            VersionName = versionName
+        }
+
+[<Struct>]
+type TerminalDeviceAssetVersionStatus =
+    | Approved
+    | Archived
+    | AwaitingReview
+    | Rejected
+
+/// A DeviceAssetVersion defines a unique version of a DeviceAsset.
+type TerminalDeviceAssetVersion =
+    {
+        AndroidApk: TerminalDeviceAssetVersionDeviceAssetVersionResourceAndroidApk option
+        /// List of compatible device types for this object
+        CompatibleDeviceTypes: TerminalDeviceAssetVersionCompatibleDeviceTypes list
+        /// Time at which the object was created. Measured in seconds since the Unix epoch.
+        Created: DateTime
+        /// ID of this object's DeviceAsset
+        DeviceAsset: string
+        /// ID of the File containing the APK used to create this DeviceAssetVersion.
+        File: string
+        /// Unique identifier for the object.
+        Id: string
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
+        Livemode: bool
+        /// The status of this device asset version.
+        Status: TerminalDeviceAssetVersionStatus
+    }
+
+type TerminalDeviceAssetVersion with
+    static member New(compatibleDeviceTypes: TerminalDeviceAssetVersionCompatibleDeviceTypes list, created: DateTime, deviceAsset: string, file: string, id: string, livemode: bool, status: TerminalDeviceAssetVersionStatus, ?androidApk: TerminalDeviceAssetVersionDeviceAssetVersionResourceAndroidApk) =
+        {
+            CompatibleDeviceTypes = compatibleDeviceTypes
+            Created = created
+            DeviceAsset = deviceAsset
+            File = file
+            Id = id
+            Livemode = livemode
+            Status = status
+            AndroidApk = androidApk
+        }
+
+module TerminalDeviceAssetVersion =
+    ///String representing the object's type. Objects of the same type share the same value.
+    let object = "terminal.device_asset_version"
+
+    ///The asset type of the File object used when creating this object
+    let ``type`` = "android_apk"
+
+/// Occurs whenever a device asset version has been reviewed and approved.
+type TerminalDeviceAssetVersionAppReviewApproved = { Object: TerminalDeviceAssetVersion }
+
+type TerminalDeviceAssetVersionAppReviewApproved with
+    static member New(object: TerminalDeviceAssetVersion) =
+        {
+            Object = object
+        }
+
+/// Occurs whenever a device asset version has been reviewed and rejected.
+type TerminalDeviceAssetVersionAppReviewRejected = { Object: TerminalDeviceAssetVersion }
+
+type TerminalDeviceAssetVersionAppReviewRejected with
+    static member New(object: TerminalDeviceAssetVersion) =
+        {
+            Object = object
+        }
+
+type TerminalDeviceDeployGroupCompatibleDeviceTypes =
+    | [<JsonPropertyName("stripe_s700")>] StripeS700
+    | [<JsonPropertyName("stripe_s700_devkit")>] StripeS700Devkit
+    | [<JsonPropertyName("stripe_s710")>] StripeS710
+    | [<JsonPropertyName("stripe_s710_devkit")>] StripeS710Devkit
+    | [<JsonPropertyName("stripe_t600")>] StripeT600
+    | [<JsonPropertyName("stripe_t600_devkit")>] StripeT600Devkit
+    | [<JsonPropertyName("verifone_ux700")>] VerifoneUx700
+    | [<JsonPropertyName("verifone_ux700_devkit")>] VerifoneUx700Devkit
+    | [<JsonPropertyName("verifone_v660p")>] VerifoneV660p
+    | [<JsonPropertyName("verifone_v660p_devkit")>] VerifoneV660pDevkit
+
+/// A device deploy group represents the deployable device assets for a set of readers with the same device type at a particular location.
+type TerminalDeviceDeployGroup =
+    {
+        /// List of compatible device types for this deploy group
+        CompatibleDeviceTypes: TerminalDeviceDeployGroupCompatibleDeviceTypes list
+        /// Number of devices served assets from this device deploy group within the last 24 hours.
+        [<JsonPropertyName("connected_devices_last_24_hours_count")>]
+        ConnectedDevicesLast24HoursCount: int
+        /// Time at which the object was created. Measured in seconds since the Unix epoch.
+        Created: DateTime
+        /// A list of device asset versions currently in this device deploy group
+        CurrentDeviceAssetVersions: StripeId<Markers.TerminalDeviceAssetVersion> list
+        /// Unique identifier for the object.
+        Id: string
+        /// Whether or not this is the default device deploy group
+        IsDefault: bool
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
+        Livemode: bool
+        /// Name of this device deploy group
+        Name: string
+        PreferredDeviceAssets: TerminalPreferredDeviceAssetsV2
+        /// Number of devices assigned to this device deploy group.
+        TotalDeviceCount: int
+    }
+
+type TerminalDeviceDeployGroup with
+    static member New(compatibleDeviceTypes: TerminalDeviceDeployGroupCompatibleDeviceTypes list, connectedDevicesLast24HoursCount: int, created: DateTime, currentDeviceAssetVersions: StripeId<Markers.TerminalDeviceAssetVersion> list, id: string, isDefault: bool, livemode: bool, name: string, preferredDeviceAssets: TerminalPreferredDeviceAssetsV2, totalDeviceCount: int) =
+        {
+            CompatibleDeviceTypes = compatibleDeviceTypes
+            ConnectedDevicesLast24HoursCount = connectedDevicesLast24HoursCount
+            Created = created
+            CurrentDeviceAssetVersions = currentDeviceAssetVersions
+            Id = id
+            IsDefault = isDefault
+            Livemode = livemode
+            Name = name
+            PreferredDeviceAssets = preferredDeviceAssets
+            TotalDeviceCount = totalDeviceCount
+        }
+
+module TerminalDeviceDeployGroup =
+    ///String representing the object's type. Objects of the same type share the same value.
+    let object = "terminal.device_deploy_group"
+
 /// A Location represents a grouping of readers.
 /// Related guide: [Fleet management](https://docs.stripe.com/terminal/fleet/locations)
 type TerminalLocation =
@@ -433,6 +913,10 @@ type TerminalLocation =
         AddressKanji: LegalEntityJapanAddress option
         /// The ID of a configuration that will be used to customize all readers in this location.
         ConfigurationOverrides: string option
+        /// A hash with key as device_type, value as ID of a device deploy group.
+        DeviceDeployGroupDetails: RawJson option
+        /// An array of device deploy groups.
+        DeviceDeployGroups: string list option
         /// The display name of the location.
         DisplayName: string
         /// The Kana variation of the display name of the location.
@@ -441,7 +925,7 @@ type TerminalLocation =
         DisplayNameKanji: string option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string>
@@ -450,7 +934,7 @@ type TerminalLocation =
     }
 
 type TerminalLocation with
-    static member New(address: AddressApiResourceTerminal, displayName: string, id: string, livemode: bool, metadata: Map<string, string>, ?addressKana: LegalEntityJapanAddress, ?addressKanji: LegalEntityJapanAddress, ?configurationOverrides: string, ?displayNameKana: string, ?displayNameKanji: string, ?phone: string) =
+    static member New(address: AddressApiResourceTerminal, displayName: string, id: string, livemode: bool, metadata: Map<string, string>, ?addressKana: LegalEntityJapanAddress, ?addressKanji: LegalEntityJapanAddress, ?configurationOverrides: string, ?deviceDeployGroupDetails: RawJson, ?deviceDeployGroups: string list, ?displayNameKana: string, ?displayNameKanji: string, ?phone: string) =
         {
             Address = address
             DisplayName = displayName
@@ -460,6 +944,8 @@ type TerminalLocation with
             AddressKana = addressKana
             AddressKanji = addressKanji
             ConfigurationOverrides = configurationOverrides
+            DeviceDeployGroupDetails = deviceDeployGroupDetails
+            DeviceDeployGroups = deviceDeployGroups
             DisplayNameKana = displayNameKana
             DisplayNameKanji = displayNameKanji
             Phone = phone
@@ -504,7 +990,7 @@ type TerminalOnboardingLink =
         LinkOptions: TerminalOnboardingLinkLinkOptions
         /// Stripe account ID to generate the link for.
         OnBehalfOf: string option
-        /// The link passed back to the user for their onboarding.
+        /// The link passed back to the user for their onboarding. This URL expires 30 minutes after creation. If it expires, create a new onboarding link.
         RedirectUrl: string
     }
 
@@ -537,13 +1023,44 @@ type TerminalReaderDeviceType =
     | [<JsonPropertyName("simulated_wisepos_e")>] SimulatedWiseposE
     | [<JsonPropertyName("stripe_m2")>] StripeM2
     | [<JsonPropertyName("stripe_s700")>] StripeS700
+    | [<JsonPropertyName("stripe_s700_devkit")>] StripeS700Devkit
     | [<JsonPropertyName("stripe_s710")>] StripeS710
+    | [<JsonPropertyName("stripe_s710_devkit")>] StripeS710Devkit
     | [<JsonPropertyName("stripe_t600")>] StripeT600
+    | [<JsonPropertyName("stripe_t600_devkit")>] StripeT600Devkit
     | [<JsonPropertyName("verifone_P400")>] VerifoneP400
     | [<JsonPropertyName("verifone_m425")>] VerifoneM425
     | [<JsonPropertyName("verifone_p630")>] VerifoneP630
     | [<JsonPropertyName("verifone_ux700")>] VerifoneUx700
+    | [<JsonPropertyName("verifone_ux700_devkit")>] VerifoneUx700Devkit
     | [<JsonPropertyName("verifone_v660p")>] VerifoneV660p
+    | [<JsonPropertyName("verifone_v660p_devkit")>] VerifoneV660pDevkit
+
+type TerminalReaderReaderResourceDeploymentDetailsCompletionStatus =
+    | DeferredBatteryInsufficient
+    | DeferredUser
+    | FailedDownload
+    | FailedInstall
+    | FailedUnknown
+    | Pending
+    | Served
+    | Success
+
+/// Details about the last deployment for this Reader
+type TerminalReaderReaderResourceDeploymentDetails =
+    {
+        /// The result of the update
+        CompletionStatus: TerminalReaderReaderResourceDeploymentDetailsCompletionStatus
+        /// The DeployPlan this reader most recently checked for updates against
+        LatestDeployPlan: string
+    }
+
+type TerminalReaderReaderResourceDeploymentDetails with
+    static member New(completionStatus: TerminalReaderReaderResourceDeploymentDetailsCompletionStatus, latestDeployPlan: string) =
+        {
+            CompletionStatus = completionStatus
+            LatestDeployPlan = latestDeployPlan
+        }
 
 /// Represents custom text to be displayed when collecting the input using a reader
 type TerminalReaderReaderResourceCustomText =
@@ -1117,6 +1634,22 @@ type TerminalReaderReaderResourceReaderAction with
             SetReaderDisplay = setReaderDisplay
         }
 
+/// Represents an upstream software bundle installed on this reader
+type TerminalReaderReaderResourceSoftware =
+    {
+        /// list of installed android apks on this reader
+        DeviceAssetVersions: StripeId<Markers.TerminalDeviceAssetVersion> list option
+        /// A description of software versions on this reader
+        Version: string
+    }
+
+type TerminalReaderReaderResourceSoftware with
+    static member New(version: string, ?deviceAssetVersions: StripeId<Markers.TerminalDeviceAssetVersion> list) =
+        {
+            Version = version
+            DeviceAssetVersions = deviceAssetVersions
+        }
+
 [<Struct>]
 type TerminalReaderStatus =
     | Offline
@@ -1128,6 +1661,10 @@ type TerminalReader =
     {
         /// The most recent action performed by the reader.
         Action: TerminalReaderReaderResourceReaderAction option
+        /// Details about the last deployment for this Reader.
+        DeploymentDetails: TerminalReaderReaderResourceDeploymentDetails option
+        /// The DeviceDeployGroup which this reader belongs to.
+        DeviceDeployGroup: StripeId<Markers.TerminalDeviceDeployGroup> option
         /// The current software version of the reader.
         DeviceSwVersion: string option
         /// Device type of the reader.
@@ -1138,9 +1675,11 @@ type TerminalReader =
         IpAddress: string option
         /// Custom label given to the reader for easier identification.
         Label: string
+        /// The last time this reader reported to Stripe backend. Measured in seconds since the Unix epoch.
+        LastReportedAt: DateTime option
         /// The last time this reader reported to Stripe backend. Timestamp is measured in milliseconds since the Unix epoch. Unlike most other Stripe timestamp fields which use seconds, this field uses milliseconds.
         LastSeenAt: DateTime option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The location identifier of the reader.
         Location: StripeId<Markers.TerminalLocation> option
@@ -1148,24 +1687,30 @@ type TerminalReader =
         Metadata: Map<string, string>
         /// Serial number of the reader.
         SerialNumber: string
+        /// A description of software versions on this reader.
+        Software: TerminalReaderReaderResourceSoftware option
         /// The networking status of the reader. This value is `null` for mobile readers. We do not recommend using this field in flows that may block taking payments.
         Status: TerminalReaderStatus option
     }
 
 type TerminalReader with
-    static member New(action: TerminalReaderReaderResourceReaderAction option, deviceSwVersion: string option, deviceType: TerminalReaderDeviceType, id: string, ipAddress: string option, label: string, lastSeenAt: DateTime option, livemode: bool, location: StripeId<Markers.TerminalLocation> option, metadata: Map<string, string>, serialNumber: string, status: TerminalReaderStatus option) =
+    static member New(action: TerminalReaderReaderResourceReaderAction option, deploymentDetails: TerminalReaderReaderResourceDeploymentDetails option, deviceDeployGroup: StripeId<Markers.TerminalDeviceDeployGroup> option, deviceSwVersion: string option, deviceType: TerminalReaderDeviceType, id: string, ipAddress: string option, label: string, lastReportedAt: DateTime option, lastSeenAt: DateTime option, livemode: bool, location: StripeId<Markers.TerminalLocation> option, metadata: Map<string, string>, serialNumber: string, software: TerminalReaderReaderResourceSoftware option, status: TerminalReaderStatus option) =
         {
             Action = action
+            DeploymentDetails = deploymentDetails
+            DeviceDeployGroup = deviceDeployGroup
             DeviceSwVersion = deviceSwVersion
             DeviceType = deviceType
             Id = id
             IpAddress = ipAddress
             Label = label
+            LastReportedAt = lastReportedAt
             LastSeenAt = lastSeenAt
             Livemode = livemode
             Location = location
             Metadata = metadata
             SerialNumber = serialNumber
+            Software = software
             Status = status
         }
 
@@ -1195,6 +1740,33 @@ type TerminalReaderActionSucceeded with
 type TerminalReaderActionUpdated = { Object: TerminalReader }
 
 type TerminalReaderActionUpdated with
+    static member New(object: TerminalReader) =
+        {
+            Object = object
+        }
+
+/// Occurs whenever a reader's asset deployment has deferred
+type TerminalReaderDeploymentDeferred = { Object: TerminalReader }
+
+type TerminalReaderDeploymentDeferred with
+    static member New(object: TerminalReader) =
+        {
+            Object = object
+        }
+
+/// Occurs whenever a reader's asset deployment has failed.
+type TerminalReaderDeploymentFailed = { Object: TerminalReader }
+
+type TerminalReaderDeploymentFailed with
+    static member New(object: TerminalReader) =
+        {
+            Object = object
+        }
+
+/// Occurs whenever a reader's asset deployment has succeeded.
+type TerminalReaderDeploymentSucceeded = { Object: TerminalReader }
+
+type TerminalReaderDeploymentSucceeded with
     static member New(object: TerminalReader) =
         {
             Object = object

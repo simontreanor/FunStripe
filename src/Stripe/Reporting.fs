@@ -5,7 +5,7 @@ open FunStripe
 open System
 open Stripe.File
 
-[<Struct; System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<Struct; System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type FinancialReportingFinanceReportRunRunParametersTimezone =
     | IntervalStart
     | IntervalEnd
@@ -26,12 +26,14 @@ type FinancialReportingFinanceReportRunRunParameters =
         Payout: string option
         /// Category of balance transactions to be included in the report run.
         ReportingCategory: string option
+        /// The tax invoice month in YYYY-MM format.
+        TaxInvoiceMonth: string option
         /// Defaults to `Etc/UTC`. The output timezone for all timestamps in the report. A list of possible time zone values is maintained at the [IANA Time Zone Database](http://www.iana.org/time-zones). Has no effect on `interval_start` or `interval_end`.
         Timezone: FinancialReportingFinanceReportRunRunParametersTimezone option
     }
 
 type FinancialReportingFinanceReportRunRunParameters with
-    static member New(?columns: string list, ?connectedAccount: string, ?currency: IsoTypes.IsoCurrencyCode, ?intervalEnd: DateTime, ?intervalStart: DateTime, ?payout: string, ?reportingCategory: string, ?timezone: FinancialReportingFinanceReportRunRunParametersTimezone) =
+    static member New(?columns: string list, ?connectedAccount: string, ?currency: IsoTypes.IsoCurrencyCode, ?intervalEnd: DateTime, ?intervalStart: DateTime, ?payout: string, ?reportingCategory: string, ?taxInvoiceMonth: string, ?timezone: FinancialReportingFinanceReportRunRunParametersTimezone) =
         {
             Columns = columns
             ConnectedAccount = connectedAccount
@@ -40,6 +42,7 @@ type FinancialReportingFinanceReportRunRunParameters with
             IntervalStart = intervalStart
             Payout = payout
             ReportingCategory = reportingCategory
+            TaxInvoiceMonth = taxInvoiceMonth
             Timezone = timezone
         }
 
@@ -48,7 +51,7 @@ type FinancialReportingFinanceReportRunRunParameters with
 /// When the report has finished running, it will give you a reference to a file
 /// where you can retrieve your results. For an overview, see
 /// [API Access to Reports](https://docs.stripe.com/reporting/statements/api).
-/// Note that certain report types can only be run based on your live-mode data (not test-mode
+/// Certain report types can only be run based on your live-mode data (not sandbox
 /// data), and will error when queried without a [live-mode API key](https://docs.stripe.com/keys#test-live-modes).
 type ReportingReportRun =
     {
@@ -117,7 +120,7 @@ type ReportingReportRunSucceeded with
 /// identified by an ID belonging to a set of enumerated values. See
 /// [API Access to Reports documentation](https://docs.stripe.com/reporting/statements/api)
 /// for those Report Type IDs, along with required and optional parameters.
-/// Note that certain report types can only be run based on your live-mode data (not test-mode
+/// Certain report types can only be run based on your live-mode data (not sandbox
 /// data), and will error when queried without a [live-mode API key](https://docs.stripe.com/keys#test-live-modes).
 type ReportingReportType =
     {
@@ -129,7 +132,7 @@ type ReportingReportType =
         DefaultColumns: string list option
         /// The [ID of the Report Type](https://docs.stripe.com/reporting/statements/api#available-report-types), such as `balance.summary.1`.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Human-readable name of the Report Type
         Name: string

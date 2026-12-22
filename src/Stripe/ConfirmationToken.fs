@@ -5,8 +5,9 @@ open FunStripe
 open System
 open Stripe.FundingInstructions
 open Stripe.PaymentMethod
+open Stripe.ThreeDSecure
 
-[<Struct; System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<Struct; System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type ConfirmationTokenSetupFutureUsage =
     | OffSession
     | OnSession
@@ -91,6 +92,156 @@ type ConfirmationTokensResourcePaymentMethodOptions with
             Card = card
         }
 
+type ConfirmationTokenPaymentMethodPreviewCardBrand =
+    | Amex
+    | CartesBancaires
+    | Diners
+    | Discover
+    | EftposAu
+    | Jcb
+    | Link
+    | Mastercard
+    | Unionpay
+    | Visa
+    | Unknown
+
+[<Struct>]
+type ConfirmationTokenPaymentMethodPreviewCardFunding =
+    | Credit
+    | Debit
+    | Prepaid
+    | Unknown
+
+[<Struct>]
+type ConfirmationTokenPaymentMethodPreviewCardRegulatedStatus =
+    | Regulated
+    | Unregulated
+
+type ConfirmationTokenPaymentMethodPreviewCardWalletLink =
+    { ConfirmationTokenPaymentMethodPreviewCardWalletLink: string option }
+
+type ConfirmationTokenPaymentMethodPreviewCardWalletLink with
+    static member New(?confirmationTokenPaymentMethodPreviewCardWalletLink: string option) =
+        {
+            ConfirmationTokenPaymentMethodPreviewCardWalletLink = confirmationTokenPaymentMethodPreviewCardWalletLink |> Option.flatten
+        }
+
+type ConfirmationTokenPaymentMethodPreviewCardWalletType =
+    | AmexExpressCheckout
+    | ApplePay
+    | GooglePay
+    | Link
+    | Masterpass
+    | SamsungPay
+    | VisaCheckout
+
+type ConfirmationTokenPaymentMethodPreviewCardWallet =
+    {
+        AmexExpressCheckout: PaymentMethodCardWalletAmexExpressCheckout option
+        ApplePay: PaymentMethodCardWalletApplePay option
+        /// (For tokenized numbers only.) The last four digits of the device account number.
+        [<JsonPropertyName("dynamic_last4")>]
+        DynamicLast4: string option
+        GooglePay: PaymentMethodCardWalletGooglePay option
+        Link: ConfirmationTokenPaymentMethodPreviewCardWalletLink option
+        Masterpass: PaymentMethodCardWalletMasterpass option
+        SamsungPay: PaymentMethodCardWalletSamsungPay option
+        /// The type of the card wallet, one of `amex_express_checkout`, `apple_pay`, `google_pay`, `masterpass`, `samsung_pay`, `visa_checkout`, or `link`. An additional hash is included on the Wallet subhash with a name matching this value. It contains additional information specific to the card wallet type.
+        Type: ConfirmationTokenPaymentMethodPreviewCardWalletType
+        VisaCheckout: PaymentMethodCardWalletVisaCheckout option
+    }
+
+type ConfirmationTokenPaymentMethodPreviewCardWallet with
+    static member New(dynamicLast4: string option, ``type``: ConfirmationTokenPaymentMethodPreviewCardWalletType, ?amexExpressCheckout: PaymentMethodCardWalletAmexExpressCheckout, ?applePay: PaymentMethodCardWalletApplePay, ?googlePay: PaymentMethodCardWalletGooglePay, ?link: ConfirmationTokenPaymentMethodPreviewCardWalletLink, ?masterpass: PaymentMethodCardWalletMasterpass, ?samsungPay: PaymentMethodCardWalletSamsungPay, ?visaCheckout: PaymentMethodCardWalletVisaCheckout) =
+        {
+            DynamicLast4 = dynamicLast4
+            Type = ``type``
+            AmexExpressCheckout = amexExpressCheckout
+            ApplePay = applePay
+            GooglePay = googlePay
+            Link = link
+            Masterpass = masterpass
+            SamsungPay = samsungPay
+            VisaCheckout = visaCheckout
+        }
+
+type ConfirmationTokenPaymentMethodPreviewCard =
+    {
+        /// Card brand. Can be `amex`, `cartes_bancaires`, `diners`, `discover`, `eftpos_au`, `jcb`, `link`, `mastercard`, `unionpay`, `visa` or `unknown`.
+        Brand: ConfirmationTokenPaymentMethodPreviewCardBrand
+        /// Checks on Card address and CVC if provided.
+        Checks: PaymentMethodCardChecks option
+        /// Two-letter ISO code representing the country of the card. You could use this attribute to get a sense of the international breakdown of cards you've collected.
+        Country: IsoTypes.IsoCountryCode option
+        /// A high-level description of the type of cards issued in this range. (For internal use only and not typically available in standard API requests.)
+        Description: string option
+        /// The brand to use when displaying the card, this accounts for customer's brand choice on dual-branded cards. Can be `american_express`, `cartes_bancaires`, `diners_club`, `discover`, `eftpos_australia`, `interac`, `jcb`, `mastercard`, `union_pay`, `visa`, or `other` and may contain more values in the future.
+        DisplayBrand: string option
+        /// Two-digit number representing the card's expiration month.
+        ExpMonth: int
+        /// Four-digit number representing the card's expiration year.
+        ExpYear: int
+        /// Uniquely identifies this particular card number. You can use this attribute to check whether two customers who’ve signed up with you are using the same card number, for example. For payment methods that tokenize card information (Apple Pay, Google Pay), the tokenized number might be provided instead of the underlying card number.
+        /// *As of May 1, 2021, card fingerprint in India for Connect changed to allow two fingerprints for the same card---one for India and one for the rest of the world.*
+        Fingerprint: string option
+        /// Card funding type. Can be `credit`, `debit`, `prepaid`, or `unknown`.
+        Funding: ConfirmationTokenPaymentMethodPreviewCardFunding
+        /// Details of the original PaymentMethod that created this object.
+        GeneratedFrom: PaymentMethodCardGeneratedCard option
+        /// Issuer identification number of the card. (For internal use only and not typically available in standard API requests.)
+        Iin: string option
+        /// The name of the card's issuing bank. (For internal use only and not typically available in standard API requests.)
+        Issuer: string option
+        /// The last four digits of the card.
+        [<JsonPropertyName("last4")>]
+        Last4: string
+        /// Contains information about card networks that can be used to process the payment.
+        Networks: Networks option
+        /// Status of a card based on the card issuer.
+        RegulatedStatus: ConfirmationTokenPaymentMethodPreviewCardRegulatedStatus option
+        /// Contains details on how this Card may be used for 3D Secure authentication.
+        ThreeDSecureUsage: ThreeDSecureUsage option
+        /// If this Card is part of a card wallet, this contains the details of the card wallet.
+        Wallet: ConfirmationTokenPaymentMethodPreviewCardWallet option
+    }
+
+type ConfirmationTokenPaymentMethodPreviewCard with
+    static member New(brand: ConfirmationTokenPaymentMethodPreviewCardBrand, checks: PaymentMethodCardChecks option, country: IsoTypes.IsoCountryCode option, displayBrand: string option, expMonth: int, expYear: int, funding: ConfirmationTokenPaymentMethodPreviewCardFunding, generatedFrom: PaymentMethodCardGeneratedCard option, last4: string, networks: Networks option, regulatedStatus: ConfirmationTokenPaymentMethodPreviewCardRegulatedStatus option, threeDSecureUsage: ThreeDSecureUsage option, wallet: ConfirmationTokenPaymentMethodPreviewCardWallet option, ?description: string option, ?fingerprint: string option, ?iin: string option, ?issuer: string option) =
+        {
+            Brand = brand
+            Checks = checks
+            Country = country
+            DisplayBrand = displayBrand
+            ExpMonth = expMonth
+            ExpYear = expYear
+            Funding = funding
+            GeneratedFrom = generatedFrom
+            Last4 = last4
+            Networks = networks
+            RegulatedStatus = regulatedStatus
+            ThreeDSecureUsage = threeDSecureUsage
+            Wallet = wallet
+            Description = description |> Option.flatten
+            Fingerprint = fingerprint |> Option.flatten
+            Iin = iin |> Option.flatten
+            Issuer = issuer |> Option.flatten
+        }
+
+type ConfirmationTokenPaymentMethodPreviewLink =
+    {
+        /// Account owner's email address.
+        Email: string option
+        /// [Deprecated] This is a legacy parameter that no longer has any function.
+        PersistentToken: string option
+    }
+
+type ConfirmationTokenPaymentMethodPreviewLink with
+    static member New(email: string option, ?persistentToken: string) =
+        {
+            Email = email
+            PersistentToken = persistentToken
+        }
+
 [<Struct>]
 type ConfirmationTokensResourcePaymentMethodPreviewAllowRedisplay =
     | Always
@@ -156,6 +307,7 @@ type ConfirmationTokensResourcePaymentMethodPreviewType =
     | Upi
     | UsBankAccount
     | WechatPay
+    | Wero
     | Zip
 
 /// Details of the PaymentMethod collected by Payment Element
@@ -177,7 +329,7 @@ type ConfirmationTokensResourcePaymentMethodPreview =
         Bizum: PaymentMethodBizum option
         Blik: PaymentMethodBlik option
         Boleto: PaymentMethodBoleto option
-        Card: PaymentMethodCard option
+        Card: ConfirmationTokenPaymentMethodPreviewCard option
         CardPresent: PaymentMethodCardPresent option
         Cashapp: PaymentMethodCashapp option
         Crypto: PaymentMethodCrypto option
@@ -195,7 +347,7 @@ type ConfirmationTokensResourcePaymentMethodPreview =
         Klarna: PaymentMethodKlarna option
         Konbini: PaymentMethodKonbini option
         KrCard: PaymentMethodKrCard option
-        Link: PaymentMethodLink option
+        Link: ConfirmationTokenPaymentMethodPreviewLink option
         MbWay: PaymentMethodMbWay option
         Mobilepay: PaymentMethodMobilepay option
         Multibanco: PaymentMethodMultibanco option
@@ -227,11 +379,12 @@ type ConfirmationTokensResourcePaymentMethodPreview =
         Upi: PaymentMethodUpi option
         UsBankAccount: PaymentMethodUsBankAccount option
         WechatPay: PaymentMethodWechatPay option
+        Wero: PaymentMethodWero option
         Zip: PaymentMethodZip option
     }
 
 type ConfirmationTokensResourcePaymentMethodPreview with
-    static member New(billingDetails: BillingDetails, customer: StripeId<Markers.Customer> option, customerAccount: string option, ``type``: ConfirmationTokensResourcePaymentMethodPreviewType, ?acssDebit: PaymentMethodAcssDebit, ?affirm: PaymentMethodAffirm, ?afterpayClearpay: PaymentMethodAfterpayClearpay, ?alipay: PaymentFlowsPrivatePaymentMethodsAlipay, ?allowRedisplay: ConfirmationTokensResourcePaymentMethodPreviewAllowRedisplay, ?alma: PaymentMethodAlma, ?amazonPay: PaymentMethodAmazonPay, ?auBecsDebit: PaymentMethodAuBecsDebit, ?bacsDebit: PaymentMethodBacsDebit, ?bancontact: PaymentMethodBancontact, ?billie: PaymentMethodBillie, ?bizum: PaymentMethodBizum, ?blik: PaymentMethodBlik, ?boleto: PaymentMethodBoleto, ?card: PaymentMethodCard, ?cardPresent: PaymentMethodCardPresent, ?cashapp: PaymentMethodCashapp, ?crypto: PaymentMethodCrypto, ?customerBalance: PaymentMethodCustomerBalance, ?eps: PaymentMethodEps, ?fpx: PaymentMethodFpx, ?giropay: PaymentMethodGiropay, ?grabpay: PaymentMethodGrabpay, ?ideal: PaymentMethodIdeal, ?interacPresent: PaymentMethodInteracPresent, ?kakaoPay: PaymentMethodKakaoPay, ?klarna: PaymentMethodKlarna, ?konbini: PaymentMethodKonbini, ?krCard: PaymentMethodKrCard, ?link: PaymentMethodLink, ?mbWay: PaymentMethodMbWay, ?mobilepay: PaymentMethodMobilepay, ?multibanco: PaymentMethodMultibanco, ?naverPay: PaymentMethodNaverPay, ?nzBankAccount: PaymentMethodNzBankAccount, ?oxxo: PaymentMethodOxxo, ?p24: PaymentMethodP24, ?payByBank: PaymentMethodPayByBank, ?payco: PaymentMethodPayco, ?paynow: PaymentMethodPaynow, ?paypal: PaymentMethodPaypal, ?paypay: PaymentMethodPaypay, ?payto: PaymentMethodPayto, ?pix: PaymentMethodPix, ?promptpay: PaymentMethodPromptpay, ?revolutPay: PaymentMethodRevolutPay, ?samsungPay: PaymentMethodSamsungPay, ?satispay: PaymentMethodSatispay, ?scalapay: PaymentMethodScalapay, ?sepaDebit: PaymentMethodSepaDebit, ?sequra: PaymentMethodSequra, ?sofort: PaymentMethodSofort, ?sunbit: PaymentMethodSunbit, ?swish: PaymentMethodSwish, ?twint: PaymentMethodTwint, ?upi: PaymentMethodUpi, ?usBankAccount: PaymentMethodUsBankAccount, ?wechatPay: PaymentMethodWechatPay, ?zip: PaymentMethodZip) =
+    static member New(billingDetails: BillingDetails, customer: StripeId<Markers.Customer> option, customerAccount: string option, ``type``: ConfirmationTokensResourcePaymentMethodPreviewType, ?acssDebit: PaymentMethodAcssDebit, ?affirm: PaymentMethodAffirm, ?afterpayClearpay: PaymentMethodAfterpayClearpay, ?alipay: PaymentFlowsPrivatePaymentMethodsAlipay, ?allowRedisplay: ConfirmationTokensResourcePaymentMethodPreviewAllowRedisplay, ?alma: PaymentMethodAlma, ?amazonPay: PaymentMethodAmazonPay, ?auBecsDebit: PaymentMethodAuBecsDebit, ?bacsDebit: PaymentMethodBacsDebit, ?bancontact: PaymentMethodBancontact, ?billie: PaymentMethodBillie, ?bizum: PaymentMethodBizum, ?blik: PaymentMethodBlik, ?boleto: PaymentMethodBoleto, ?card: ConfirmationTokenPaymentMethodPreviewCard, ?cardPresent: PaymentMethodCardPresent, ?cashapp: PaymentMethodCashapp, ?crypto: PaymentMethodCrypto, ?customerBalance: PaymentMethodCustomerBalance, ?eps: PaymentMethodEps, ?fpx: PaymentMethodFpx, ?giropay: PaymentMethodGiropay, ?grabpay: PaymentMethodGrabpay, ?ideal: PaymentMethodIdeal, ?interacPresent: PaymentMethodInteracPresent, ?kakaoPay: PaymentMethodKakaoPay, ?klarna: PaymentMethodKlarna, ?konbini: PaymentMethodKonbini, ?krCard: PaymentMethodKrCard, ?link: ConfirmationTokenPaymentMethodPreviewLink, ?mbWay: PaymentMethodMbWay, ?mobilepay: PaymentMethodMobilepay, ?multibanco: PaymentMethodMultibanco, ?naverPay: PaymentMethodNaverPay, ?nzBankAccount: PaymentMethodNzBankAccount, ?oxxo: PaymentMethodOxxo, ?p24: PaymentMethodP24, ?payByBank: PaymentMethodPayByBank, ?payco: PaymentMethodPayco, ?paynow: PaymentMethodPaynow, ?paypal: PaymentMethodPaypal, ?paypay: PaymentMethodPaypay, ?payto: PaymentMethodPayto, ?pix: PaymentMethodPix, ?promptpay: PaymentMethodPromptpay, ?revolutPay: PaymentMethodRevolutPay, ?samsungPay: PaymentMethodSamsungPay, ?satispay: PaymentMethodSatispay, ?scalapay: PaymentMethodScalapay, ?sepaDebit: PaymentMethodSepaDebit, ?sequra: PaymentMethodSequra, ?sofort: PaymentMethodSofort, ?sunbit: PaymentMethodSunbit, ?swish: PaymentMethodSwish, ?twint: PaymentMethodTwint, ?upi: PaymentMethodUpi, ?usBankAccount: PaymentMethodUsBankAccount, ?wechatPay: PaymentMethodWechatPay, ?wero: PaymentMethodWero, ?zip: PaymentMethodZip) =
         {
             BillingDetails = billingDetails
             Customer = customer
@@ -295,6 +448,7 @@ type ConfirmationTokensResourcePaymentMethodPreview with
             Upi = upi
             UsBankAccount = usBankAccount
             WechatPay = wechatPay
+            Wero = wero
             Zip = zip
         }
 
@@ -318,6 +472,7 @@ type ConfirmationTokensResourceShipping with
 /// ConfirmationTokens help transport client side data collected by Stripe JS over
 /// to your server for confirming a PaymentIntent or SetupIntent. If the confirmation
 /// is successful, values present on the ConfirmationToken are written onto the Intent.
+/// If unused, the ConfirmationToken expires 12 hours after creation.
 /// To learn more about how to use ConfirmationToken, visit the related guides:
 /// - [Finalize payments on the server](https://docs.stripe.com/payments/finalize-payments-on-the-server)
 /// - [Build two-step confirmation](https://docs.stripe.com/payments/build-a-two-step-confirmation).
@@ -325,11 +480,11 @@ type ConfirmationToken =
     {
         /// Time at which the object was created. Measured in seconds since the Unix epoch.
         Created: DateTime
-        /// Time at which this ConfirmationToken expires and can no longer be used to confirm a PaymentIntent or SetupIntent.
+        /// Time at which this ConfirmationToken expires and can no longer be used to confirm a PaymentIntent or SetupIntent. If unused, the ConfirmationToken expires 12 hours after creation.
         ExpiresAt: DateTime option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Data used for generating a Mandate.
         MandateData: ConfirmationTokensResourceMandateData option

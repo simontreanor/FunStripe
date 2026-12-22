@@ -8,7 +8,7 @@ open Stripe.TaxId
 open Stripe.TaxRate
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module TaxAssociationsFind =
 
     type FindOptions =
@@ -267,14 +267,14 @@ module TaxCalculations =
 
     type Create'LineItems =
         {
-            /// A positive integer representing the line item's total price in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units).
+            /// A non-negative integer representing the line item's total price in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units).
             /// If `tax_behavior=inclusive`, then this amount includes taxes. Otherwise, taxes are calculated on top of this amount.
             [<Config.Form>]
             Amount: int option
             /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
             [<Config.Form>]
             Metadata: Map<string, string> option
-            /// A tax location ID. Depending on the [tax code](/tax/tax-for-tickets/reference/tax-location-performance), this is required, optional, or not supported.
+            /// A tax location ID. Depending on the [tax code](/tax/tax-codes), this is required, optional, or not supported.
             [<Config.Form>]
             PerformanceLocation: string option
             /// If provided, the product's `tax_code` will be used as the line item's `tax_code`.
@@ -359,7 +359,7 @@ module TaxCalculations =
 
     type Create'ShippingCost =
         {
-            /// A positive integer in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units) representing the shipping charge. If `tax_behavior=inclusive`, then this amount includes taxes. Otherwise, taxes are calculated on top of this amount.
+            /// A non-negative integer in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units) representing the shipping charge. If `tax_behavior=inclusive`, then this amount includes taxes. Otherwise, taxes are calculated on top of this amount.
             [<Config.Form>]
             Amount: int option
             /// If provided, the [shipping rate](https://docs.stripe.com/api/shipping_rates/object)'s `amount`, `tax_code` and `tax_behavior` are used. If you provide a shipping rate, then you cannot pass the `amount`, `tax_code`, or `tax_behavior` parameters.
@@ -405,7 +405,7 @@ module TaxCalculations =
             /// Shipping cost details to be used for the calculation.
             [<Config.Form>]
             ShippingCost: Create'ShippingCost option
-            /// The calculation uses the tax rules and rates that are in effect at this timestamp. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window.
+            /// The calculation uses the tax rules and rates that are in effect at this timestamp, expressed in seconds since the Unix epoch (January 1, 1970, at 00:00 UTC). Stripe Tax interprets this timestamp in each taxing jurisdiction's timezone to determine the applicable rules and rates. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window.
             [<Config.Form>]
             TaxDate: int option
         }
@@ -1674,6 +1674,23 @@ module TaxRegistrations =
                 Type = type'
             }
 
+    type Create'CountryOptionsEsIgicPlaceOfSupplyScheme =
+        | InboundGoods
+        | Standard
+
+    type Create'CountryOptionsEsIgic =
+        {
+            /// Place of supply scheme used in an IGIC registration.
+            [<Config.Form>]
+            PlaceOfSupplyScheme: Create'CountryOptionsEsIgicPlaceOfSupplyScheme option
+        }
+
+    type Create'CountryOptionsEsIgic with
+        static member New(?placeOfSupplyScheme: Create'CountryOptionsEsIgicPlaceOfSupplyScheme) =
+            {
+                PlaceOfSupplyScheme = placeOfSupplyScheme
+            }
+
     type Create'CountryOptionsEsStandardPlaceOfSupplyScheme =
         | InboundGoods
         | SmallSeller
@@ -1693,6 +1710,7 @@ module TaxRegistrations =
             }
 
     type Create'CountryOptionsEsType =
+        | Igic
         | Ioss
         | OssNonUnion
         | OssUnion
@@ -1700,6 +1718,9 @@ module TaxRegistrations =
 
     type Create'CountryOptionsEs =
         {
+            /// Options for the IGIC registration.
+            [<Config.Form>]
+            Igic: Create'CountryOptionsEsIgic option
             /// Options for the standard registration.
             [<Config.Form>]
             Standard: Create'CountryOptionsEsStandard option
@@ -1709,8 +1730,9 @@ module TaxRegistrations =
         }
 
     type Create'CountryOptionsEs with
-        static member New(?standard: Create'CountryOptionsEsStandard, ?type': Create'CountryOptionsEsType) =
+        static member New(?igic: Create'CountryOptionsEsIgic, ?standard: Create'CountryOptionsEsStandard, ?type': Create'CountryOptionsEsType) =
             {
+                Igic = igic
                 Standard = standard
                 Type = type'
             }
@@ -4538,10 +4560,10 @@ module TaxTransactionsCreateReversal =
 
     type CreateReversal'LineItems =
         {
-            /// The amount to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units) in negative.
+            /// The amount to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units), as a negative integer or zero. At least one of `amount` or `amount_tax` must be nonzero.
             [<Config.Form>]
             Amount: int option
-            /// The amount of tax to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units) in negative.
+            /// The amount of tax to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units), as a negative integer or zero. At least one of `amount` or `amount_tax` must be nonzero.
             [<Config.Form>]
             AmountTax: int option
             /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
@@ -4575,10 +4597,10 @@ module TaxTransactionsCreateReversal =
 
     type CreateReversal'ShippingCost =
         {
-            /// The amount to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units) in negative.
+            /// The amount to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units), as a negative integer or zero.
             [<Config.Form>]
             Amount: int option
-            /// The amount of tax to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units) in negative.
+            /// The amount of tax to reverse, in the [smallest currency unit](https://docs.stripe.com/currencies#minor-units), as a negative integer or zero.
             [<Config.Form>]
             AmountTax: int option
         }

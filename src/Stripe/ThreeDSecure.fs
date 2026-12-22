@@ -4,7 +4,7 @@ open System.Text.Json.Serialization
 open FunStripe
 open System
 
-[<Struct; System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<Struct; System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type ThreeDSecureAuthenticationDirectoryServer =
     | AmericanExpress
     | CartesBancaires
@@ -405,7 +405,7 @@ type ThreeDSecureStandaloneResourceOutcomeDetails =
         NetworkDetails: ThreeDSecureStandaloneResourceNetworkDetails option
         /// The 3DS protocol version used for this 3DS Authentication.
         ProtocolVersion: ThreeDSecureStandaloneResourceOutcomeDetailsProtocolVersion
-        /// The indicator provided to the issuer by Stripe in the AReq that indicates whether a challenge is requested for this Authentication. This indicator should match the flow_preference you specified but may be overridden (for compliance reasons for example).
+        /// The indicator provided to the issuer by Stripe in the AReq that indicates whether a challenge is requested for this Authentication. This indicator should match the flow_preference you specified but may be overridden (for compliance reasons or protocol version supportability for example).
         RequestorChallengeIndicator: ThreeDSecureStandaloneResourceOutcomeDetailsRequestorChallengeIndicator option
         /// The Results Request Message (RReq) communicates the results of the authentication or verification.
         Rreq: string option
@@ -484,7 +484,7 @@ type ThreeDSecureAuthentication =
         FutureUsage: ThreeDSecureStandaloneResourceFutureUsage option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Indicates whether this 3DS Authentication is being performed for a payment or non-payment use case.
         MessageCategory: ThreeDSecureAuthenticationMessageCategory

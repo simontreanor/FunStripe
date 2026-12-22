@@ -6,19 +6,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 Version numbers follow the `FunStripeLite` package from v1.0.0 onward. Where the same change was released for `FunStripe`, the equivalent version is noted in brackets, e.g. `[FunStripe 0.9.2]`. Entries marked `FunStripe only` have no `FunStripeLite` equivalent.
 
-## [Unreleased]
+## [3.4.0] - 2026-12-21
 
 ### Upgrade notes
 - Requests send the library's API version as their `Stripe-Version` header (see Changed). Where your account's default version is the library's, nothing changes. Where it differs, Stripe now handles each request under the library's version. The API version sets behaviour as well as the shape of responses: default parameters, payment flows and validation can change, and the compiler can't show you where. Read Stripe's upgrade notes for the versions between your account's default and the library's. To keep the account's version, set `StripeVersion = None` on the settings.
+- Some generated types change shape with the new spec:
+  - `Balance.Available` is a list of `BalanceAmountAvailable` (was `BalanceAmount`)
+  - a confirmation token preview's `Card` and `Link` are `ConfirmationTokenPaymentMethodPreviewCard` and `ConfirmationTokenPaymentMethodPreviewLink` (were `PaymentMethodCard` and `PaymentMethodLink`)
+  - `PaymentIntentNextActionPixDisplayQrCode`'s `Data`, `ExpiresAt`, `HostedInstructionsUrl`, `ImageUrlPng` and `ImageUrlSvg` are no longer options
+  - `PaymentLink.ManagedPayments` is a `SmorResourceManagedPayments`, and the account session's `NotificationBanner` a `ConnectEmbeddedNotificationBannerConfig`
+  - a subscription's UPI payment method options have their own type, `SubscriptionPaymentMethodOptionsUpi`, in place of the invoice one
+  - some nested request types are renamed to match, in capturing payment intents, payment links, subscriptions and Treasury outbound transfers
 - A call whose answer can't be read returns an `Error` where it threw (see Fixed). Code that caught an exception around a request (a `JsonException`, or a plain `Exception` for an enum value the models don't list) now finds the failure in the `Error`, by its `Code`: `funstripe_unreadable_success` for a 2xx, `funstripe_unreadable_error` otherwise. Don't send a request again after `funstripe_unreadable_success`: Stripe has done the work.
 - `Util.deserialise` and `Util.deserialiseRaw` (webhook events) fail with a `JsonException` for JSON the converters can't read, where they failed with a plain `Exception`. Code that catches `Exception` is unaffected.
-- This ships as a minor release. No signature changes, and the generated request and response types already target the library's version.
+- This ships as a minor release. The hand-written API's signatures don't change.
 
 ### Changed
+- Regenerated against Stripe OpenAPI spec `2026-12-16.endive` (was `2026-10-28.endive`)
 - **Requests send the API version the models were generated from.** `StripeApiSettings.New` sets `StripeVersion` to `Config.DefaultStripeApiVersion` unless given another `stripeVersion`. Without the header Stripe answered in the account's default version, whose responses can differ in shape from the models and fail to read. Webhook events still follow each endpoint's API version: the README shows how to set it.
 
+### Added
+- **Terminal app deployment**: `/v1/terminal/device_assets`, `device_asset_versions`, `device_deploy_groups` and `deploy_plans`, with readers' `Software` and `DeploymentDetails` and the matching webhook events
+- **Wero** as a payment method, and the `vipps_payments` account capability
+- **Lodging and car rental data** in payment details
+- Funding sources on Link payments, `CollectionDetails` on subscriptions, bot and card testing signals on Radar payment evaluations, and Spain's IGIC in tax registrations
+
 ### Fixed
-- **An answer that can't be read is an `Error`, not an exception.** The request functions return a `Result`, but a body that isn't JSON (a proxy's HTML page, an empty body), an error body without an `error`, or an enum value the models don't list threw from the deserialiser. The `Error` has a fixed `Code`, `StripeError.UnreadableSuccessCode` (`funstripe_unreadable_success`) for a 2xx and `StripeError.UnreadableErrorCode` (`funstripe_unreadable_error`) for a 4xx or 5xx, and its `Metadata` has the `http_status` and, when Stripe sent one, the `request_id`. A 2xx has no `Type`, as Stripe has done the work and the request must not be sent again; a 4xx or 5xx is an `api_error`.
+- **The generator keeps namespaces where they are when a spec adds references to shared schemas.** `address` and `networks` went to whichever module referenced them most, so this spec would have moved them and merged `Stripe.Price`, `Stripe.Product`, `Stripe.Tax`, `Stripe.IssuingCard` and five others into `Stripe.PaymentMethod`. Both are now pinned.
+- **An answer that can't be read is an `Error`, not an exception** ([#66](https://github.com/simontreanor/FunStripe/pull/66), thanks [Thorium](https://github.com/Thorium)). The request functions return a `Result`, but a body that isn't JSON (a proxy's HTML page, an empty body), an error body without an `error`, or an enum value the models don't list threw from the deserialiser. The `Error` has a fixed `Code`, `StripeError.UnreadableSuccessCode` (`funstripe_unreadable_success`) for a 2xx and `StripeError.UnreadableErrorCode` (`funstripe_unreadable_error`) for a 4xx or 5xx, and its `Metadata` has the `http_status` and, when Stripe sent one, the `request_id`. A 2xx has no `Type`, as Stripe has done the work and the request must not be sent again; a 4xx or 5xx is an `api_error`.
 - **Stripe's own error survives a value the models don't list.** An error embeds a payment intent, payment method, setup intent and source, and one unknown value in any of them failed the whole error, so a decline could not be told from a server error. Its `type`, `code`, `decline_code`, `message`, `param`, `doc_url`, `charge` and `payment_method_type` are then read on their own, without the embedded objects.
 - **The JSON converters fail with a `JsonException`**, as the serialiser's own failures do, where they failed with a plain `Exception`, a `FormatException` or an `ArgumentNullException`: an unknown enum value, an expanded object without an `id`, a date that can't be read, an `object` that is null. Any other exception from a request is a fault in the library.
 - **`WebhookSigning.verifySignature` refuses an empty secret.** An HMAC keyed with nothing is one anyone can compute, so a header signed that way verified. It is now a `SignatureMismatch`.

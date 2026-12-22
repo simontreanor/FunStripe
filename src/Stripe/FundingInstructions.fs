@@ -4,7 +4,7 @@ open System.Text.Json.Serialization
 open FunStripe
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type Address =
     {
         /// City, district, suburb, town, or village.
@@ -257,8 +257,8 @@ type FundingInstructionsBankTransferFinancialAddress with
 [<Struct>]
 type FundingInstructionsBankTransferType =
     | EuBankTransfer
-    | JpBankTransfer
     | GbBankTransfer
+    | JpBankTransfer
     | MxBankTransfer
     | UsBankTransfer
 
@@ -290,7 +290,7 @@ type FundingInstructions =
         BankTransfer: FundingInstructionsBankTransfer
         /// Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).
         Currency: IsoTypes.IsoCurrencyCode
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
     }
 

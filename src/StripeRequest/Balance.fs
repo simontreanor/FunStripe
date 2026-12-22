@@ -6,7 +6,7 @@ open Stripe.Balance
 open Stripe.PaymentMethod
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module Balance =
 
     type RetrieveOptions =
@@ -48,10 +48,10 @@ module BalanceTransactions =
             /// A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.
             [<Config.Query>]
             Limit: int option
-            /// For automatic Stripe payouts only, only returns transactions that were paid out on the specified payout ID.
+            /// For automatic Stripe payouts only, only returns transactions that were paid out on the specified payout ID. You can't combine this parameter with `source`.
             [<Config.Query>]
             Payout: string option
-            /// Only returns transactions associated with the given object.
+            /// Only returns transactions associated with the given object. You can't combine this parameter with `payout`.
             [<Config.Query>]
             Source: string option
             /// A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list.

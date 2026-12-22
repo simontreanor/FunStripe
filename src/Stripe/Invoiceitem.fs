@@ -6,7 +6,7 @@ open System
 open Stripe.PaymentMethod
 open Stripe.TaxRate
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type DeletedInvoiceitem =
     {
         /// Always true for a deleted object
@@ -69,7 +69,7 @@ type ProrationDetails with
 /// Related guides: [Integrate with the Invoicing API](https://docs.stripe.com/invoicing/integration), [Subscription Invoices](https://docs.stripe.com/billing/invoices/subscription#adding-upcoming-invoice-items).
 type Invoiceitem =
     {
-        /// Amount (in the `currency` specified) of the invoice item. This should always be equal to `unit_amount * quantity`.
+        /// Amount (in the `currency` specified) of the invoice item.
         Amount: int
         /// Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).
         Currency: IsoTypes.IsoCurrencyCode
@@ -93,7 +93,7 @@ type Invoiceitem =
         Invoice: StripeId<Markers.Invoice> option
         /// The rules that control when this invoice item is eligible for invoicing. All rules must be satisfied for the item to be invoiced.
         InvoicingRules: InvoicingRule list option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string> option

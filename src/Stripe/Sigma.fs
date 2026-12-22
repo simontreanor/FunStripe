@@ -5,7 +5,7 @@ open FunStripe
 open System
 open Stripe.File
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type SigmaScheduledQueryRunError =
     {
         /// Information about the run failure.
@@ -33,7 +33,7 @@ type ScheduledQueryRun =
         File: File option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Time at which the result expires and is no longer available for download.
         ResultAvailableUntil: DateTime

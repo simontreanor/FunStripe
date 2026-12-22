@@ -5,7 +5,7 @@ open FunStripe
 open System
 open Stripe.Application
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type BillingPortalConfigurationApplication'AnyOf =
     | String of string
     | Application of Application
@@ -27,6 +27,18 @@ type PortalBusinessProfile with
             Headline = headline
             PrivacyPolicyUrl = privacyPolicyUrl
             TermsOfServiceUrl = termsOfServiceUrl
+        }
+
+type PortalBrowserBinding =
+    {
+        /// Whether the feature is enabled.
+        Enabled: bool
+    }
+
+type PortalBrowserBinding with
+    static member New(enabled: bool) =
+        {
+            Enabled = enabled
         }
 
 type PortalCustomerUpdateAllowedUpdates =
@@ -236,7 +248,7 @@ type PortalSubscriptionUpdateDefaultAllowedUpdates =
 
 type PortalSubscriptionUpdateProductAdjustableQuantity =
     {
-        /// If true, the quantity can be adjusted to any non-negative integer.
+        /// If true, the quantity can be adjusted to any integer between `minimum` and `maximum`.
         Enabled: bool
         /// The maximum quantity that can be set for the product.
         Maximum: int option
@@ -310,7 +322,8 @@ type PortalSubscriptionUpdate with
         }
 
 type PortalFeatures =
-    { CustomerUpdate: PortalCustomerUpdate
+    { BrowserBinding: PortalBrowserBinding option
+      CustomerUpdate: PortalCustomerUpdate
       InvoiceHistory: PortalInvoiceList
       PaymentMethodUpdate: PortalPaymentMethodUpdate
       SubscriptionCancel: PortalSubscriptionCancel
@@ -318,7 +331,7 @@ type PortalFeatures =
       SubscriptionUpdate: PortalSubscriptionUpdate }
 
 type PortalFeatures with
-    static member New(customerUpdate: PortalCustomerUpdate, invoiceHistory: PortalInvoiceList, paymentMethodUpdate: PortalPaymentMethodUpdate, subscriptionCancel: PortalSubscriptionCancel, subscriptionPause: PortalSubscriptionPause, subscriptionUpdate: PortalSubscriptionUpdate) =
+    static member New(customerUpdate: PortalCustomerUpdate, invoiceHistory: PortalInvoiceList, paymentMethodUpdate: PortalPaymentMethodUpdate, subscriptionCancel: PortalSubscriptionCancel, subscriptionPause: PortalSubscriptionPause, subscriptionUpdate: PortalSubscriptionUpdate, ?browserBinding: PortalBrowserBinding) =
         {
             CustomerUpdate = customerUpdate
             InvoiceHistory = invoiceHistory
@@ -326,6 +339,7 @@ type PortalFeatures with
             SubscriptionCancel = subscriptionCancel
             SubscriptionPause = subscriptionPause
             SubscriptionUpdate = subscriptionUpdate
+            BrowserBinding = browserBinding
         }
 
 type PortalLoginPage =
@@ -361,7 +375,7 @@ type BillingPortalConfiguration =
         Id: string
         /// Whether the configuration is the default. If `true`, this configuration can be managed in the Dashboard and portal sessions will use this configuration unless it is overriden when creating the session.
         IsDefault: bool
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         LoginPage: PortalLoginPage
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
@@ -728,7 +742,7 @@ type BillingPortalSession =
         Flow: PortalFlowsFlow option
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The IETF language tag of the locale Customer Portal is displayed in. If blank or auto, the customer’s `preferred_locales` or browser’s locale is used.
         Locale: BillingPortalSessionLocale option

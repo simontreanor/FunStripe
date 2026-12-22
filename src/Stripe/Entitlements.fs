@@ -5,14 +5,14 @@ open FunStripe
 open System
 
 /// An active entitlement describes access to a feature for a customer.
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type EntitlementsActiveEntitlement =
     {
         /// The [Feature](https://docs.stripe.com/api/entitlements/feature) that the customer is entitled to.
         Feature: StripeId<Markers.EntitlementsFeature>
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// A unique key you provide as your own system identifier. This may be up to 80 characters.
         LookupKey: string
@@ -60,7 +60,7 @@ type EntitlementsActiveEntitlementSummary =
         Customer: string
         /// The list of entitlements this customer has.
         Entitlements: EntitlementsActiveEntitlementSummaryEntitlements
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
     }
 
@@ -90,11 +90,11 @@ type EntitlementsActiveEntitlementSummaryUpdated with
 /// Features can be assigned to products, and when those products are purchased, Stripe will create an entitlement to the feature for the purchasing customer.
 type EntitlementsFeature =
     {
-        /// Inactive features cannot be attached to new products and will not be returned from the features list endpoint.
+        /// Inactive features cannot be attached to new products. The features list endpoint returns them unless you set `archived` to `false`.
         Active: bool
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// A unique key you provide as your own system identifier. This may be up to 80 characters.
         LookupKey: string

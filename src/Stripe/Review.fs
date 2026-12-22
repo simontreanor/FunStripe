@@ -5,7 +5,7 @@ open FunStripe
 open System
 open Stripe.Radar
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type ReviewClosedReason =
     | Acknowledged
     | Approved
@@ -52,7 +52,7 @@ type Review =
         IpAddress: string option
         /// Information related to the location of the payment. Note that this information is an approximation and attempts to locate the nearest population center - it should not be used to determine a specific address.
         IpAddressLocation: RadarReviewResourceLocation option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// If `true`, the review needs action.
         Open: bool

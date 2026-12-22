@@ -5,7 +5,7 @@ open FunStripe
 open System
 open Stripe.PaymentMethod
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type DeletedTestHelpersTestClock =
     {
         /// Always true for a deleted object
@@ -31,7 +31,7 @@ type TestHelpersTestClockStatus =
     | InternalFailure
     | Ready
 
-/// A test clock enables deterministic control over objects in testmode. With a test clock, you can create
+/// A test clock enables deterministic control over objects in a sandbox. With a test clock, you can create
 /// objects at a frozen time in the past or future, and advance to a specific future time to observe webhooks and state changes. After the clock advances,
 /// you can either validate the current state of your scenario (and test your assumptions), change the current state of your scenario (and test more complex scenarios), or keep advancing forward in time.
 type TestHelpersTestClock =
@@ -44,7 +44,7 @@ type TestHelpersTestClock =
         FrozenTime: DateTime
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The custom name supplied at creation.
         Name: string option

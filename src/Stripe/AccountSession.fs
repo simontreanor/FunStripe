@@ -10,7 +10,7 @@ open Stripe.PaymentMethod
 /// to your user. Do not save AccountSessions to your database as they expire relatively
 /// quickly, and cannot be used more than once.
 /// Related guide: [Connect embedded components](https://docs.stripe.com/connect/get-started-connect-embedded-components)
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type AccountSession =
     {
         /// The ID of the account the AccountSession was created for
@@ -22,7 +22,7 @@ type AccountSession =
         Components: ConnectEmbeddedAccountSessionCreateComponents
         /// The timestamp at which this AccountSession will expire.
         ExpiresAt: DateTime
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
     }
 

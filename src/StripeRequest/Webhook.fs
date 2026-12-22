@@ -5,7 +5,7 @@ open System.Text.Json.Serialization
 open Stripe.WebhookEndpoint
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module WebhookEndpoints =
 
     type ListOptions =
@@ -163,6 +163,8 @@ module WebhookEndpoints =
         | [<JsonPropertyName("2026-08-26.dahlia")>] Numeric20260826Dahlia
         | [<JsonPropertyName("2026-09-30.endive")>] Numeric20260930Endive
         | [<JsonPropertyName("2026-10-28.endive")>] Numeric20261028Endive
+        | [<JsonPropertyName("2026-11-18.endive")>] Numeric20261118Endive
+        | [<JsonPropertyName("2026-12-16.endive")>] Numeric20261216Endive
 
     type Create'EnabledEvents =
         | Asterix
@@ -388,9 +390,14 @@ module WebhookEndpoints =
         | [<JsonPropertyName("tax.settings.updated")>] TaxSettingsUpdated
         | [<JsonPropertyName("tax_rate.created")>] TaxRateCreated
         | [<JsonPropertyName("tax_rate.updated")>] TaxRateUpdated
+        | [<JsonPropertyName("terminal.device_asset_version.app_review_approved")>] TerminalDeviceAssetVersionAppReviewApproved
+        | [<JsonPropertyName("terminal.device_asset_version.app_review_rejected")>] TerminalDeviceAssetVersionAppReviewRejected
         | [<JsonPropertyName("terminal.reader.action_failed")>] TerminalReaderActionFailed
         | [<JsonPropertyName("terminal.reader.action_succeeded")>] TerminalReaderActionSucceeded
         | [<JsonPropertyName("terminal.reader.action_updated")>] TerminalReaderActionUpdated
+        | [<JsonPropertyName("terminal.reader.deployment_deferred")>] TerminalReaderDeploymentDeferred
+        | [<JsonPropertyName("terminal.reader.deployment_failed")>] TerminalReaderDeploymentFailed
+        | [<JsonPropertyName("terminal.reader.deployment_succeeded")>] TerminalReaderDeploymentSucceeded
         | [<JsonPropertyName("test_helpers.test_clock.advancing")>] TestHelpersTestClockAdvancing
         | [<JsonPropertyName("test_helpers.test_clock.created")>] TestHelpersTestClockCreated
         | [<JsonPropertyName("test_helpers.test_clock.deleted")>] TestHelpersTestClockDeleted
@@ -720,9 +727,14 @@ module WebhookEndpoints =
         | [<JsonPropertyName("tax.settings.updated")>] TaxSettingsUpdated
         | [<JsonPropertyName("tax_rate.created")>] TaxRateCreated
         | [<JsonPropertyName("tax_rate.updated")>] TaxRateUpdated
+        | [<JsonPropertyName("terminal.device_asset_version.app_review_approved")>] TerminalDeviceAssetVersionAppReviewApproved
+        | [<JsonPropertyName("terminal.device_asset_version.app_review_rejected")>] TerminalDeviceAssetVersionAppReviewRejected
         | [<JsonPropertyName("terminal.reader.action_failed")>] TerminalReaderActionFailed
         | [<JsonPropertyName("terminal.reader.action_succeeded")>] TerminalReaderActionSucceeded
         | [<JsonPropertyName("terminal.reader.action_updated")>] TerminalReaderActionUpdated
+        | [<JsonPropertyName("terminal.reader.deployment_deferred")>] TerminalReaderDeploymentDeferred
+        | [<JsonPropertyName("terminal.reader.deployment_failed")>] TerminalReaderDeploymentFailed
+        | [<JsonPropertyName("terminal.reader.deployment_succeeded")>] TerminalReaderDeploymentSucceeded
         | [<JsonPropertyName("test_helpers.test_clock.advancing")>] TestHelpersTestClockAdvancing
         | [<JsonPropertyName("test_helpers.test_clock.created")>] TestHelpersTestClockCreated
         | [<JsonPropertyName("test_helpers.test_clock.deleted")>] TestHelpersTestClockDeleted

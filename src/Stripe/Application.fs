@@ -4,7 +4,8 @@ open System.Text.Json.Serialization
 open FunStripe
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+/// A Connect platform application.
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type Application =
     {
         /// Unique identifier for the object.

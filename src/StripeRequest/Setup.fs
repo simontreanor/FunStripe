@@ -6,7 +6,7 @@ open Stripe.PaymentMethod
 open Stripe.SetupAttempt
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module SetupAttempts =
 
     type ListOptions =
@@ -65,7 +65,7 @@ module SetupIntents =
             /// Only return SetupIntents for the customer specified by this customer ID.
             [<Config.Query>]
             Customer: string option
-            /// Only return SetupIntents for the account specified by this customer ID.
+            /// Only return SetupIntents for the account representing the customer that this ID specifies.
             [<Config.Query>]
             CustomerAccount: string option
             /// A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list.
@@ -277,6 +277,7 @@ module SetupIntents =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Create'FlowDirections =
@@ -850,6 +851,7 @@ module SetupIntents =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Create'PaymentMethodDataUpiMandateOptionsAmountType =
@@ -919,16 +921,20 @@ module SetupIntents =
             /// Routing number of the bank account.
             [<Config.Form>]
             RoutingNumber: string option
+            /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+            [<Config.Form>]
+            Token: string option
         }
 
     type Create'PaymentMethodDataUsBankAccount with
-        static member New(?accountHolderType: Create'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Create'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string) =
+        static member New(?accountHolderType: Create'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Create'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string, ?token: string) =
             {
                 AccountHolderType = accountHolderType
                 AccountNumber = accountNumber
                 AccountType = accountType
                 FinancialConnectionsAccount = financialConnectionsAccount
                 RoutingNumber = routingNumber
+                Token = token
             }
 
     type Create'PaymentMethodData =
@@ -1113,13 +1119,16 @@ module SetupIntents =
             /// If this is an `wechat_pay` PaymentMethod, this hash contains details about the wechat_pay payment method.
             [<Config.Form>]
             WechatPay: string option
+            /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+            [<Config.Form>]
+            Wero: string option
             /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
             [<Config.Form>]
             Zip: string option
         }
 
     type Create'PaymentMethodData with
-        static member New(?acssDebit: Create'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Create'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Create'PaymentMethodDataAuBecsDebit, ?bacsDebit: Create'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Create'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Create'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Create'PaymentMethodDataEps, ?fpx: Create'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Create'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Create'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Create'PaymentMethodDataNaverPay, ?nzBankAccount: Create'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Create'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Create'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Create'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Create'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Create'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Create'PaymentMethodDataType, ?upi: Create'PaymentMethodDataUpi, ?usBankAccount: Create'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?zip: string) =
+        static member New(?acssDebit: Create'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Create'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Create'PaymentMethodDataAuBecsDebit, ?bacsDebit: Create'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Create'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Create'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Create'PaymentMethodDataEps, ?fpx: Create'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Create'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Create'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Create'PaymentMethodDataNaverPay, ?nzBankAccount: Create'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Create'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Create'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Create'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Create'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Create'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Create'PaymentMethodDataType, ?upi: Create'PaymentMethodDataUpi, ?usBankAccount: Create'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?wero: string, ?zip: string) =
             {
                 AcssDebit = acssDebit
                 Affirm = affirm
@@ -1181,6 +1190,7 @@ module SetupIntents =
                 Upi = upi
                 UsBankAccount = usBankAccount
                 WechatPay = wechatPay
+                Wero = wero
                 Zip = zip
             }
 
@@ -2146,6 +2156,19 @@ module SetupIntents =
                 UsBankAccount = usBankAccount
             }
 
+    type Create'RadarOptions =
+        {
+            /// Whether this transaction starts a free trial. Set to `true` for a free trial or `false` otherwise. If omitted, retains the previously set value. If never set, Stripe uses Billing or metadata to determine trial status.
+            [<Config.Form>]
+            IsFreeTrial: bool option
+        }
+
+    type Create'RadarOptions with
+        static member New(?isFreeTrial: bool) =
+            {
+                IsFreeTrial = isFreeTrial
+            }
+
     type Create'SingleUse =
         {
             /// Amount the customer is granting permission to collect later. A positive integer representing how much to charge in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency). The minimum amount is $0.50 US or [equivalent in charge currency](https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts). The amount value supports up to eight digits (e.g., a value of 99999999 for a USD charge of $999,999.99).
@@ -2213,7 +2236,7 @@ module SetupIntents =
             /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`.
             [<Config.Form>]
             Metadata: Map<string, string> option
-            /// The Stripe account ID created for this SetupIntent.
+            /// The Stripe account ID for which this SetupIntent is created.
             [<Config.Form>]
             OnBehalfOf: string option
             /// The ID of a PaymentMethod to attach to this SetupIntent.
@@ -2229,11 +2252,14 @@ module SetupIntents =
             /// Payment method-specific configuration for this SetupIntent.
             [<Config.Form>]
             PaymentMethodOptions: Create'PaymentMethodOptions option
+            /// Options to configure Radar.
+            [<Config.Form>]
+            RadarOptions: Create'RadarOptions option
             /// The URL to redirect your customer back to after they authenticate or cancel their payment on the payment method's app or site. To redirect to a mobile application, you can alternatively supply an application URI scheme. This parameter can only be used with [`confirm=true`](https://docs.stripe.com/api/setup_intents/create#create_setup_intent-confirm).
             [<Config.Form>]
             ReturnUrl: string option
             /// If you populate this hash, this SetupIntent generates a `single_use` mandate after successful completion.
-            /// Single-use mandates are only valid for the following payment methods: `acss_debit`, `alipay`, `au_becs_debit`, `bacs_debit`, `bancontact`, `boleto`, `ideal`, `link`, `sepa_debit`, and `us_bank_account`.
+            /// Single-use mandates are only valid for the following payment methods: `acss_debit`, `alipay`, `au_becs_debit`, `bacs_debit`, `bancontact`, `boleto`, `ideal`, `link`, `nz_bank_account`, `sepa_debit`, and `us_bank_account`.
             [<Config.Form>]
             SingleUse: Create'SingleUse option
             /// Indicates how the payment method is intended to be used in the future. If not provided, this value defaults to `off_session`.
@@ -2245,7 +2271,7 @@ module SetupIntents =
         }
 
     type CreateOptions with
-        static member New(?allowedPaymentMethodTypes: Create'AllowedPaymentMethodTypes list, ?attachToSelf: bool, ?automaticPaymentMethods: Create'AutomaticPaymentMethods, ?confirm: bool, ?confirmationToken: string, ?customer: string, ?customerAccount: string, ?description: string, ?excludedPaymentMethodTypes: Create'ExcludedPaymentMethodTypes list, ?expand: string list, ?flowDirections: Create'FlowDirections list, ?mandateData: Choice<Create'MandateDataSecretKey,string>, ?metadata: Map<string, string>, ?onBehalfOf: string, ?paymentMethod: string, ?paymentMethodConfiguration: string, ?paymentMethodData: Create'PaymentMethodData, ?paymentMethodOptions: Create'PaymentMethodOptions, ?returnUrl: string, ?singleUse: Create'SingleUse, ?usage: Create'Usage, ?useStripeSdk: bool) =
+        static member New(?allowedPaymentMethodTypes: Create'AllowedPaymentMethodTypes list, ?attachToSelf: bool, ?automaticPaymentMethods: Create'AutomaticPaymentMethods, ?confirm: bool, ?confirmationToken: string, ?customer: string, ?customerAccount: string, ?description: string, ?excludedPaymentMethodTypes: Create'ExcludedPaymentMethodTypes list, ?expand: string list, ?flowDirections: Create'FlowDirections list, ?mandateData: Choice<Create'MandateDataSecretKey,string>, ?metadata: Map<string, string>, ?onBehalfOf: string, ?paymentMethod: string, ?paymentMethodConfiguration: string, ?paymentMethodData: Create'PaymentMethodData, ?paymentMethodOptions: Create'PaymentMethodOptions, ?radarOptions: Create'RadarOptions, ?returnUrl: string, ?singleUse: Create'SingleUse, ?usage: Create'Usage, ?useStripeSdk: bool) =
             {
                 AllowedPaymentMethodTypes = allowedPaymentMethodTypes
                 AttachToSelf = attachToSelf
@@ -2265,6 +2291,7 @@ module SetupIntents =
                 PaymentMethodConfiguration = paymentMethodConfiguration
                 PaymentMethodData = paymentMethodData
                 PaymentMethodOptions = paymentMethodOptions
+                RadarOptions = radarOptions
                 ReturnUrl = returnUrl
                 SingleUse = singleUse
                 Usage = usage
@@ -2448,6 +2475,7 @@ module SetupIntents =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Update'FlowDirections =
@@ -2962,6 +2990,7 @@ module SetupIntents =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Update'PaymentMethodDataUpiMandateOptionsAmountType =
@@ -3031,16 +3060,20 @@ module SetupIntents =
             /// Routing number of the bank account.
             [<Config.Form>]
             RoutingNumber: string option
+            /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+            [<Config.Form>]
+            Token: string option
         }
 
     type Update'PaymentMethodDataUsBankAccount with
-        static member New(?accountHolderType: Update'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Update'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string) =
+        static member New(?accountHolderType: Update'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Update'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string, ?token: string) =
             {
                 AccountHolderType = accountHolderType
                 AccountNumber = accountNumber
                 AccountType = accountType
                 FinancialConnectionsAccount = financialConnectionsAccount
                 RoutingNumber = routingNumber
+                Token = token
             }
 
     type Update'PaymentMethodData =
@@ -3225,13 +3258,16 @@ module SetupIntents =
             /// If this is an `wechat_pay` PaymentMethod, this hash contains details about the wechat_pay payment method.
             [<Config.Form>]
             WechatPay: string option
+            /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+            [<Config.Form>]
+            Wero: string option
             /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
             [<Config.Form>]
             Zip: string option
         }
 
     type Update'PaymentMethodData with
-        static member New(?acssDebit: Update'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Update'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Update'PaymentMethodDataAuBecsDebit, ?bacsDebit: Update'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Update'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Update'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Update'PaymentMethodDataEps, ?fpx: Update'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Update'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Update'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Update'PaymentMethodDataNaverPay, ?nzBankAccount: Update'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Update'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Update'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Update'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Update'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Update'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Update'PaymentMethodDataType, ?upi: Update'PaymentMethodDataUpi, ?usBankAccount: Update'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?zip: string) =
+        static member New(?acssDebit: Update'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Update'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Update'PaymentMethodDataAuBecsDebit, ?bacsDebit: Update'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Update'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Update'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Update'PaymentMethodDataEps, ?fpx: Update'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Update'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Update'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Update'PaymentMethodDataNaverPay, ?nzBankAccount: Update'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Update'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Update'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Update'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Update'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Update'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Update'PaymentMethodDataType, ?upi: Update'PaymentMethodDataUpi, ?usBankAccount: Update'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?wero: string, ?zip: string) =
             {
                 AcssDebit = acssDebit
                 Affirm = affirm
@@ -3293,6 +3329,7 @@ module SetupIntents =
                 Upi = upi
                 UsBankAccount = usBankAccount
                 WechatPay = wechatPay
+                Wero = wero
                 Zip = zip
             }
 
@@ -5107,6 +5144,7 @@ module SetupIntentsConfirm =
         | Upi
         | UsBankAccount
         | WechatPay
+        | Wero
         | Zip
 
     type Confirm'PaymentMethodDataUpiMandateOptionsAmountType =
@@ -5176,16 +5214,20 @@ module SetupIntentsConfirm =
             /// Routing number of the bank account.
             [<Config.Form>]
             RoutingNumber: string option
+            /// The ID of a bank account [Token](/api/tokens/object) to use as a payment method.
+            [<Config.Form>]
+            Token: string option
         }
 
     type Confirm'PaymentMethodDataUsBankAccount with
-        static member New(?accountHolderType: Confirm'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Confirm'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string) =
+        static member New(?accountHolderType: Confirm'PaymentMethodDataUsBankAccountAccountHolderType, ?accountNumber: string, ?accountType: Confirm'PaymentMethodDataUsBankAccountAccountType, ?financialConnectionsAccount: string, ?routingNumber: string, ?token: string) =
             {
                 AccountHolderType = accountHolderType
                 AccountNumber = accountNumber
                 AccountType = accountType
                 FinancialConnectionsAccount = financialConnectionsAccount
                 RoutingNumber = routingNumber
+                Token = token
             }
 
     type Confirm'PaymentMethodData =
@@ -5370,13 +5412,16 @@ module SetupIntentsConfirm =
             /// If this is an `wechat_pay` PaymentMethod, this hash contains details about the wechat_pay payment method.
             [<Config.Form>]
             WechatPay: string option
+            /// If this is a Wero PaymentMethod, this hash contains details about the Wero payment method.
+            [<Config.Form>]
+            Wero: string option
             /// If this is a `zip` PaymentMethod, this hash contains details about the Zip payment method.
             [<Config.Form>]
             Zip: string option
         }
 
     type Confirm'PaymentMethodData with
-        static member New(?acssDebit: Confirm'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Confirm'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Confirm'PaymentMethodDataAuBecsDebit, ?bacsDebit: Confirm'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Confirm'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Confirm'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Confirm'PaymentMethodDataEps, ?fpx: Confirm'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Confirm'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Confirm'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Confirm'PaymentMethodDataNaverPay, ?nzBankAccount: Confirm'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Confirm'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Confirm'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Confirm'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Confirm'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Confirm'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Confirm'PaymentMethodDataType, ?upi: Confirm'PaymentMethodDataUpi, ?usBankAccount: Confirm'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?zip: string) =
+        static member New(?acssDebit: Confirm'PaymentMethodDataAcssDebit, ?affirm: string, ?afterpayClearpay: string, ?alipay: string, ?allowRedisplay: Confirm'PaymentMethodDataAllowRedisplay, ?alma: string, ?amazonPay: string, ?auBecsDebit: Confirm'PaymentMethodDataAuBecsDebit, ?bacsDebit: Confirm'PaymentMethodDataBacsDebit, ?bancontact: string, ?billie: string, ?billingDetails: Confirm'PaymentMethodDataBillingDetails, ?bizum: string, ?blik: string, ?boleto: Confirm'PaymentMethodDataBoleto, ?cashapp: string, ?crypto: string, ?customerBalance: string, ?eps: Confirm'PaymentMethodDataEps, ?fpx: Confirm'PaymentMethodDataFpx, ?giropay: string, ?grabpay: string, ?ideal: Confirm'PaymentMethodDataIdeal, ?interacPresent: string, ?kakaoPay: string, ?klarna: Confirm'PaymentMethodDataKlarna, ?konbini: string, ?krCard: string, ?link: string, ?mbWay: string, ?metadata: Map<string, string>, ?mobilepay: string, ?multibanco: string, ?naverPay: Confirm'PaymentMethodDataNaverPay, ?nzBankAccount: Confirm'PaymentMethodDataNzBankAccount, ?oxxo: string, ?p24: Confirm'PaymentMethodDataP24, ?payByBank: string, ?payco: string, ?paynow: string, ?paypal: string, ?paypay: string, ?payto: Confirm'PaymentMethodDataPayto, ?pix: string, ?promptpay: string, ?radarOptions: Confirm'PaymentMethodDataRadarOptions, ?revolutPay: string, ?samsungPay: string, ?satispay: string, ?scalapay: string, ?sepaDebit: Confirm'PaymentMethodDataSepaDebit, ?sequra: string, ?sofort: Confirm'PaymentMethodDataSofort, ?sunbit: string, ?swish: string, ?twint: string, ?type': Confirm'PaymentMethodDataType, ?upi: Confirm'PaymentMethodDataUpi, ?usBankAccount: Confirm'PaymentMethodDataUsBankAccount, ?wechatPay: string, ?wero: string, ?zip: string) =
             {
                 AcssDebit = acssDebit
                 Affirm = affirm
@@ -5438,6 +5483,7 @@ module SetupIntentsConfirm =
                 Upi = upi
                 UsBankAccount = usBankAccount
                 WechatPay = wechatPay
+                Wero = wero
                 Zip = zip
             }
 
@@ -6403,6 +6449,19 @@ module SetupIntentsConfirm =
                 UsBankAccount = usBankAccount
             }
 
+    type Confirm'RadarOptions =
+        {
+            /// Whether this transaction starts a free trial. Set to `true` for a free trial or `false` otherwise. If omitted, retains the previously set value. If never set, Stripe uses Billing or metadata to determine trial status.
+            [<Config.Form>]
+            IsFreeTrial: bool option
+        }
+
+    type Confirm'RadarOptions with
+        static member New(?isFreeTrial: bool) =
+            {
+                IsFreeTrial = isFreeTrial
+            }
+
     type ConfirmOptions =
         {
             /// Unique identifier for the object.
@@ -6430,6 +6489,9 @@ module SetupIntentsConfirm =
             /// Payment method-specific configuration for this SetupIntent.
             [<Config.Form>]
             PaymentMethodOptions: Confirm'PaymentMethodOptions option
+            /// Options to configure Radar.
+            [<Config.Form>]
+            RadarOptions: Confirm'RadarOptions option
             /// The URL to redirect your customer back to after they authenticate on the payment method's app or site.
             /// If you'd prefer to redirect to a mobile application, you can alternatively supply an application URI scheme.
             /// This parameter is only used for cards and other redirect-based payment methods.
@@ -6441,7 +6503,7 @@ module SetupIntentsConfirm =
         }
 
     type ConfirmOptions with
-        static member New(intent: string, ?allowedPaymentMethodTypes: Confirm'AllowedPaymentMethodTypes list, ?confirmationToken: string, ?expand: string list, ?mandateData: Choice<Confirm'MandateDataSecretKey,string,Confirm'MandateDataClientKey>, ?paymentMethod: string, ?paymentMethodData: Confirm'PaymentMethodData, ?paymentMethodOptions: Confirm'PaymentMethodOptions, ?returnUrl: string, ?useStripeSdk: bool) =
+        static member New(intent: string, ?allowedPaymentMethodTypes: Confirm'AllowedPaymentMethodTypes list, ?confirmationToken: string, ?expand: string list, ?mandateData: Choice<Confirm'MandateDataSecretKey,string,Confirm'MandateDataClientKey>, ?paymentMethod: string, ?paymentMethodData: Confirm'PaymentMethodData, ?paymentMethodOptions: Confirm'PaymentMethodOptions, ?radarOptions: Confirm'RadarOptions, ?returnUrl: string, ?useStripeSdk: bool) =
             {
                 Intent = intent
                 AllowedPaymentMethodTypes = allowedPaymentMethodTypes
@@ -6451,6 +6513,7 @@ module SetupIntentsConfirm =
                 PaymentMethod = paymentMethod
                 PaymentMethodData = paymentMethodData
                 PaymentMethodOptions = paymentMethodOptions
+                RadarOptions = radarOptions
                 ReturnUrl = returnUrl
                 UseStripeSdk = useStripeSdk
             }

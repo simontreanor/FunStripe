@@ -6,7 +6,7 @@ open System
 open Stripe.FundingInstructions
 open Stripe.IssuingCardholder
 
-[<Struct; System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<Struct; System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type IssuingCardAuthorizationControlsAllowedCardPresences =
     | NotPresent
     | Present
@@ -1054,8 +1054,8 @@ type IssuingCardShippingAddressValidation with
             Result = result
         }
 
-[<Struct>]
 type IssuingCardShippingCarrier =
+    | AustraliaPost
     | Correos
     | Dhl
     | Fedex
@@ -1113,7 +1113,7 @@ type IssuingCardShipping =
         Name: string
         /// The phone number of the receiver of the shipment. Our courier partners will use this number to contact you in the event of card delivery issues. For individual shipments to the EU/UK, if this field is empty, we will provide them with the phone number provided when the cardholder was initially created.
         PhoneNumber: string option
-        /// Whether a signature is required for card delivery. This feature is only supported for US users. Standard shipping service does not support signature on delivery. The default value for standard shipping service is false and for express and priority services is true.
+        /// Whether a signature is required for card delivery. This feature is only supported for US users. Standard shipping service does not support signature on delivery. Defaults to `false` for `standard`, `express`, and `priority` shipping; set it to `true` to require a signature for `express` or `priority` shipments.
         RequireSignature: bool option
         /// Shipment service, such as `standard` or `express`.
         Service: IssuingCardShippingService
@@ -1130,24 +1130,24 @@ type IssuingCardShipping =
     }
 
 type IssuingCardShipping with
-    static member New(address: Address, addressValidation: IssuingCardShippingAddressValidation option, businessName: string option, carrier: IssuingCardShippingCarrier option, customs: IssuingCardShippingCustoms option, eta: DateTime option, name: string, phoneNumber: string option, requireSignature: bool option, service: IssuingCardShippingService, status: IssuingCardShippingStatus option, trackingNumber: string option, trackingUrl: string option, ``type``: IssuingCardShippingType, ?deliveredAt: DateTime option, ?shippedAt: DateTime option) =
+    static member New(address: Address, addressValidation: IssuingCardShippingAddressValidation option, businessName: string option, carrier: IssuingCardShippingCarrier option, customs: IssuingCardShippingCustoms option, deliveredAt: DateTime option, eta: DateTime option, name: string, phoneNumber: string option, requireSignature: bool option, service: IssuingCardShippingService, shippedAt: DateTime option, status: IssuingCardShippingStatus option, trackingNumber: string option, trackingUrl: string option, ``type``: IssuingCardShippingType) =
         {
             Address = address
             AddressValidation = addressValidation
             BusinessName = businessName
             Carrier = carrier
             Customs = customs
+            DeliveredAt = deliveredAt
             Eta = eta
             Name = name
             PhoneNumber = phoneNumber
             RequireSignature = requireSignature
             Service = service
+            ShippedAt = shippedAt
             Status = status
             TrackingNumber = trackingNumber
             TrackingUrl = trackingUrl
             Type = ``type``
-            DeliveredAt = deliveredAt |> Option.flatten
-            ShippedAt = shippedAt |> Option.flatten
         }
 
 [<Struct>]
@@ -1244,11 +1244,11 @@ type IssuingCard =
         /// The last 4 digits of the card number.
         [<JsonPropertyName("last4")>]
         Last4: string
-        /// Stripe’s assessment of whether this card’s details have been compromised. If this property isn't null, cancel and reissue the card to prevent fraudulent activity risk.
+        /// Stripe’s assessment of whether this card’s details have been compromised. If this property isn’t null, cancel and reissue the card to reduce the risk of fraudulent activity. Stripe may remove a fraud warning if the cardholder confirms that the activity on the card is legitimate.
         LatestFraudWarning: IssuingCardFraudWarning option
         /// Rules that control the lifecycle of this card, such as automatic cancellation. Refer to our [documentation](/issuing/controls/lifecycle-controls) for more details.
         LifecycleControls: IssuingCardLifecycleControls option
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
         Metadata: Map<string, string>

@@ -6,7 +6,7 @@ open Stripe.PaymentMethod
 open Stripe.TransferReversal
 open System
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 module Transfers =
 
     type ListOptions =
@@ -233,6 +233,7 @@ module TransfersReversals =
             /// Unique identifier for the object.
             [<Config.Path>]
             Id: string
+            /// The ID of the [Transfer](/api/transfers) that the reversal belongs to.
             [<Config.Path>]
             Transfer: string
         }
@@ -250,6 +251,7 @@ module TransfersReversals =
             /// Unique identifier for the object.
             [<Config.Path>]
             Id: string
+            /// The ID of the [Transfer](/api/transfers) that the reversal belongs to.
             [<Config.Path>]
             Transfer: string
             /// Specifies which fields in the response should be expanded.

@@ -5,7 +5,7 @@ open FunStripe
 open System
 open Stripe.Tax
 
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type DeletedProduct =
     {
         /// Always true for a deleted object
@@ -48,13 +48,16 @@ type PackageDimensions with
 
 type ProductMarketingFeature =
     {
+        /// Optional text that describes what a customer loses by canceling, shown for this marketing feature in the Customer Portal cancellation flow. Up to 80 characters long. If you omit it when you update `marketing_features`, Stripe keeps the message stored for the feature with the same name. Duplicate names are matched in order. Set it to an empty string to remove the override. When no override is stored, eligible cancellation flows use the marketing feature name. A renamed feature is treated as a new feature, so send the message again to keep it.
+        LossMessage: string option
         /// The marketing feature name. Up to 80 characters long.
         Name: string option
     }
 
 type ProductMarketingFeature with
-    static member New(?name: string) =
+    static member New(?lossMessage: string, ?name: string) =
         {
+            LossMessage = lossMessage
             Name = name
         }
 
@@ -84,7 +87,7 @@ type Product =
         Id: string
         /// A list of up to 8 URLs of images for this product, meant to be displayable to the customer.
         Images: string list
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// A list of up to 15 marketing features for this product. These are displayed in [pricing tables](https://docs.stripe.com/payments/checkout/pricing-table).
         MarketingFeatures: ProductMarketingFeature list

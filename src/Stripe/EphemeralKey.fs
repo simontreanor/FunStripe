@@ -7,7 +7,7 @@ open System
 /// Ephemeral keys give the SDKs (like Stripe's mobile SDKs and Issuing Elements) temporary, scoped access to a specific
 /// resource, such as a Customer, Issuing Card, or Identity VerificationSession, without exposing your secret API key.
 /// Related guides: [Using Issuing Elements](https://docs.stripe.com/issuing/elements).
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type EphemeralKey =
     {
         /// Time at which the object was created. Measured in seconds since the Unix epoch.
@@ -16,7 +16,7 @@ type EphemeralKey =
         Expires: DateTime
         /// Unique identifier for the object.
         Id: string
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         /// The key's secret. You can use this value to make authorized requests to the Stripe API.
         Secret: string option

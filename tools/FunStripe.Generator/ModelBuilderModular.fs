@@ -59,6 +59,11 @@ module ModelBuilderModular =
             // Payment-method brand sub-prefixes
             "amazon",        "payment_method"
             "revolut",       "payment_method"
+            // Shared schemas with no domain of their own. Unpinned, each goes to the module that
+            // references it most, so a new spec can move it, close a module cycle and merge whole
+            // namespaces into payment_method (as 2026-12-16.endive did)
+            "address",       "funding_instructions"
+            "networks",      "payment_method"
             // Misc
             "error",         "misc"
         ]
@@ -99,6 +104,8 @@ module ModelBuilderModular =
             "api_errors",                                    "payment_method"
             // linked_account_options_*: financial_connections concepts
             "linked_account_options",                        "financial_connections"
+            // the Terminal variant of address (plain address is pinned to funding_instructions)
+            "address_api_resource_terminal",                 "terminal"
             // legal_entity_*: account/person territory (already handled by `legal` token alias)
         ]
         |> List.sortByDescending (fun (k, _) -> k.Length)

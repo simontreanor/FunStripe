@@ -5,7 +5,7 @@ open FunStripe
 open System
 
 /// Contains additional details about the status of a payment method for a specific payment method domain.
-[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.3.0")>]
+[<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type PaymentMethodDomainResourcePaymentMethodStatusDetails =
     {
         /// The error message associated with the status of the payment method on the domain.
@@ -56,7 +56,7 @@ type PaymentMethodDomain =
         Id: string
         Klarna: PaymentMethodDomainResourcePaymentMethodStatus
         Link: PaymentMethodDomainResourcePaymentMethodStatus
-        /// If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+        /// If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
         Livemode: bool
         Paypal: PaymentMethodDomainResourcePaymentMethodStatus
     }
