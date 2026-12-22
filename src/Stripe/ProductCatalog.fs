@@ -3,7 +3,7 @@ namespace Stripe.ProductCatalog
 open System.Text.Json.Serialization
 open FunStripe
 open System
-open Stripe.PaymentMethod
+open Stripe.Price
 
 [<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
 type ProductCatalogImplEndpointsTrialOfferResourceRelativeDuration =

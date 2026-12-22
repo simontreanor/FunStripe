@@ -2,7 +2,7 @@ namespace StripeRequest.Confirmation
 
 open FunStripe
 open System.Text.Json.Serialization
-open Stripe.PaymentMethod
+open Stripe.ConfirmationToken
 open System
 
 [<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]

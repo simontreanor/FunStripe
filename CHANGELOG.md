@@ -10,11 +10,27 @@ Version numbers follow the `FunStripeLite` package from v1.0.0 onward. Where the
 
 ### Upgrade notes
 - Requests send the library's API version as their `Stripe-Version` header (see Changed). Where your account's default version is the library's, nothing changes. Where it differs, Stripe now handles each request under the library's version. The API version sets behaviour as well as the shape of responses: default parameters, payment flows and validation can change, and the compiler can't show you where. Read Stripe's upgrade notes for the versions between your account's default and the library's. To keep the account's version, set `StripeVersion = None` on the settings.
-- This ships as a minor release. No signature changes, and the generated request and response types already target the library's version.
+- Some generated types change shape with the new spec:
+  - `Balance.Available` is a list of `BalanceAmountAvailable` (was `BalanceAmount`)
+  - a confirmation token preview's `Card` and `Link` are `ConfirmationTokenPaymentMethodPreviewCard` and `ConfirmationTokenPaymentMethodPreviewLink` (were `PaymentMethodCard` and `PaymentMethodLink`)
+  - `PaymentIntentNextActionPixDisplayQrCode`'s `Data`, `ExpiresAt`, `HostedInstructionsUrl`, `ImageUrlPng` and `ImageUrlSvg` are no longer options
+  - `PaymentLink.ManagedPayments` is a `SmorResourceManagedPayments`, and the account session's `NotificationBanner` a `ConnectEmbeddedNotificationBannerConfig`
+  - a subscription's UPI payment method options have their own type, `SubscriptionPaymentMethodOptionsUpi`, in place of the invoice one
+  - some nested request types are renamed to match, in capturing payment intents, payment links, subscriptions and Treasury outbound transfers
+- This ships as a minor release. The hand-written API's signatures don't change.
 
 ### Changed
 - Regenerated against Stripe OpenAPI spec `2026-12-16.endive` (was `2026-10-28.endive`)
 - **Requests send the API version the models were generated from.** `StripeApiSettings.New` sets `StripeVersion` to `Config.DefaultStripeApiVersion` unless given another `stripeVersion`. Without the header Stripe answered in the account's default version, whose responses can differ in shape from the models and fail to read. Webhook events still follow each endpoint's API version: the README shows how to set it.
+
+### Added
+- **Terminal app deployment**: `/v1/terminal/device_assets`, `device_asset_versions`, `device_deploy_groups` and `deploy_plans`, with readers' `Software` and `DeploymentDetails` and the matching webhook events
+- **Wero** as a payment method, and the `vipps_payments` account capability
+- **Lodging and car rental data** in payment details
+- Funding sources on Link payments, `CollectionDetails` on subscriptions, bot and card testing signals on Radar payment evaluations, and Spain's IGIC in tax registrations
+
+### Fixed
+- **The generator keeps namespaces where they are when a spec adds references to shared schemas.** `address` and `networks` went to whichever module referenced them most, so this spec would have moved them and merged `Stripe.Price`, `Stripe.Product`, `Stripe.Tax`, `Stripe.IssuingCard` and five others into `Stripe.PaymentMethod`. Both are now pinned.
 
 ## [3.3.0] - 2026-11-05
 

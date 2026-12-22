@@ -2,6 +2,9 @@ namespace StripeRequest.TestHelpers
 
 open FunStripe
 open System.Text.Json.Serialization
+open Stripe.ConfirmationToken
+open Stripe.FundingInstructions
+open Stripe.IssuingCard
 open Stripe.IssuingPersonalizationDesign
 open Stripe.PaymentMethod
 open Stripe.Terminal

@@ -3,6 +3,7 @@ namespace Stripe.Treasury
 open System.Text.Json.Serialization
 open FunStripe
 open System
+open Stripe.FundingInstructions
 open Stripe.PaymentMethod
 
 [<Struct; System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]

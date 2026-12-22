@@ -3,7 +3,7 @@ namespace Stripe.Identity
 open System.Text.Json.Serialization
 open FunStripe
 open System
-open Stripe.PaymentMethod
+open Stripe.FundingInstructions
 
 /// Point in Time
 [<System.CodeDom.Compiler.GeneratedCode("FunStripe", "3.4.0")>]
